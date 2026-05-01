@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Binohash: Transaction Introspection Without Softforks</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #f78166;
+    --accent3: #7ee787;
+    --accent4: #d2a8ff;
+    --code-bg: #1c2128;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 2rem 1rem;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 3rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  header h1 {
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent4));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  header .subtitle {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+  }
+
+  header .author {
+    margin-top: 0.75rem;
+    color: var(--accent);
+    font-size: 0.95rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 2.5rem 0 1rem;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  h2 .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 0.85rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  h3 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 1.5rem 0 0.5rem;
+    color: var(--text);
+  }
+
+  p {
+    margin-bottom: 1rem;
+    color: var(--text);
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .card-accent {
+    border-left: 3px solid var(--accent);
+  }
+
+  .card-warn {
+    border-left: 3px solid var(--accent2);
+  }
+
+  .card-success {
+    border-left: 3px solid var(--accent3);
+  }
+
+  .card-purple {
+    border-left: 3px solid var(--accent4);
+  }
+
+  .card h4 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+
+  .card p:last-child {
+    margin-bottom: 0;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin: 1.25rem 0;
+  }
+
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+    text-align: center;
+  }
+
+  .stat .value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--accent3);
+    display: block;
+  }
+
+  .stat .label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 0.25rem;
+  }
+
+  .flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 1.25rem 0;
+  }
+
+  .flow-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    position: relative;
+    padding-bottom: 1.25rem;
+  }
+
+  .flow-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 17px;
+    top: 36px;
+    bottom: 0;
+    width: 2px;
+    background: var(--border);
+  }
+
+  .flow-dot {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .flow-content {
+    flex: 1;
+    padding-top: 0.35rem;
+  }
+
+  .flow-content strong {
+    color: var(--accent);
+  }
+
+  code {
+    font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+    background: var(--code-bg);
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.88rem;
+    color: var(--accent2);
+  }
+
+  .tricks-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin: 1.25rem 0;
+  }
+
+  @media (max-width: 640px) {
+    .tricks-grid { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    header h1 { font-size: 1.6rem; }
+  }
+
+  .trick-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+  }
+
+  .trick-card h4 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--accent4);
+    margin-bottom: 0.4rem;
+  }
+
+  .trick-card p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  ul {
+    margin: 0.5rem 0 1rem 1.25rem;
+    color: var(--text);
+  }
+
+  ul li {
+    margin-bottom: 0.4rem;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 0.92rem;
+  }
+
+  th, td {
+    padding: 0.6rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  th {
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  td {
+    color: var(--text);
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .tag-green { background: rgba(126,231,135,0.15); color: var(--accent3); }
+  .tag-orange { background: rgba(247,129,102,0.15); color: var(--accent2); }
+  .tag-blue { background: rgba(88,166,255,0.15); color: var(--accent); }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 2.5rem 0;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  footer a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  footer a:hover {
+    text-decoration: underline;
+  }
+
+  /* ─── txbook cross-references ─── */
+  a.txref {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px dashed rgba(88, 166, 255, 0.4);
+    transition: border-color 0.15s, color 0.15s;
+  }
+  a.txref:hover {
+    color: var(--accent3);
+    border-bottom-color: var(--accent3);
+  }
+  .see-also {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    margin: 2rem 0 1rem;
+  }
+  .see-also h4 {
+    font-size: 1.05rem;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+  .see-also ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .see-also li {
+    padding: 0.3rem 0;
+    font-size: 0.9rem;
+  }
+  .see-also li a { color: var(--text); text-decoration: none; border-bottom: 1px dashed var(--border); }
+  .see-also li a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  .see-also .tag {
+    display: inline-block;
+    min-width: 5.5em;
+    color: var(--text-muted);
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 0.78rem;
+    margin-right: 0.6rem;
+  }
+
+  /* ─── Interactive demos ─── */
+  .demo-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent3);
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0;
+  }
+  .demo-block h4 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--accent3);
+  }
+  .demo-block .hint {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+  }
+  .demo-controls {
+    margin: 0.6rem 0;
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: 0.85rem;
+  }
+  .demo-controls label { color: var(--text-muted); }
+  .demo-controls button {
+    background: var(--accent);
+    color: var(--bg);
+    border: 0;
+    padding: 0.4rem 0.9rem;
+    border-radius: 5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.82rem;
+  }
+  .demo-controls button:hover { opacity: 0.88; }
+  .demo-controls button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .demo-controls button.secondary {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .demo-controls button.secondary:hover { border-color: var(--accent); }
+  .demo-controls input[type="range"] { flex: 1; max-width: 260px; min-width: 160px; }
+  .demo-out {
+    background: var(--code-bg);
+    border-radius: 4px;
+    padding: 0.75rem;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 0.82rem;
+    min-height: 3.5em;
+    white-space: pre-wrap;
+    line-height: 1.45;
+    color: var(--text);
+    margin-top: 0.75rem;
+  }
+
+  /* Widget 1: sighash matrix */
+  .sh-matrix {
+    display: grid;
+    grid-template-columns: 1.3fr repeat(4, 1fr);
+    gap: 4px;
+    margin: 0.75rem 0;
+    font-size: 0.8rem;
+  }
+  .sh-matrix > div {
+    padding: 0.5rem 0.55rem;
+    background: var(--code-bg);
+    border-radius: 4px;
+  }
+  .sh-matrix .sh-head {
+    font-weight: 600;
+    text-align: center;
+    background: var(--surface);
+    font-size: 0.72rem;
+    line-height: 1.25;
+  }
+  .sh-matrix .sh-row-label { font-weight: 500; font-size: 0.8rem; }
+  .sh-matrix .sh-yes { color: var(--accent3); text-align: center; font-weight: 700; }
+  .sh-matrix .sh-no  { color: var(--text-muted); text-align: center; }
+  .sh-matrix .sh-active {
+    outline: 2px solid var(--accent2);
+    background: rgba(247, 129, 102, 0.18);
+  }
+  .sh-attack-row { display: flex; gap: 0.4rem; margin: 0.6rem 0; flex-wrap: wrap; align-items: center; }
+  .sh-attack-row button {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 0.35rem 0.7rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.78rem;
+  }
+  .sh-attack-row button:hover { border-color: var(--accent2); }
+  .sh-attack-row button.sh-picked {
+    background: var(--accent2);
+    color: var(--bg);
+    border-color: var(--accent2);
+    font-weight: 600;
+  }
+
+  /* Widget 2: subset grid */
+  .subset-grid {
+    display: grid;
+    grid-template-columns: repeat(20, 1fr);
+    gap: 3px;
+    margin: 0.75rem 0;
+  }
+  .subset-dot {
+    aspect-ratio: 1;
+    border-radius: 3px;
+    background: var(--code-bg);
+    transition: background 0.15s;
+  }
+  .subset-dot.picked { background: var(--accent); }
+  .subset-dot.win    { background: var(--accent3); box-shadow: 0 0 6px rgba(126, 231, 135, 0.5); }
+
+  /* Widget 3: DER byte viz */
+  .der-viz {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin: 0.75rem 0;
+    padding: 0.5rem;
+    background: var(--code-bg);
+    border-radius: 4px;
+  }
+  .der-byte {
+    padding: 0.25rem 0.4rem;
+    border-radius: 3px;
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 0.72rem;
+    color: var(--bg);
+    font-weight: 600;
+    min-width: 1.75rem;
+    text-align: center;
+  }
+  .der-byte.hdr        { background: var(--text-muted); }
+  .der-byte.r-marker   { background: var(--accent); }
+  .der-byte.r-len      { background: var(--accent); opacity: 0.72; }
+  .der-byte.r-data     { background: var(--accent); opacity: 0.48; }
+  .der-byte.s-marker   { background: var(--accent4); }
+  .der-byte.s-len      { background: var(--accent4); opacity: 0.72; }
+  .der-byte.s-data     { background: var(--accent4); opacity: 0.48; }
+  .der-byte.sighash    { background: var(--accent2); }
+  .der-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+  }
+  .der-legend span { display: inline-flex; align-items: center; gap: 0.3rem; }
+  .der-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>Binohash</h1>
+  <div class="subtitle">Transaction Introspection Without Softforks</div>
+  <div class="author">Robin Linus &mdash; ZeroSync, Stanford University</div>
+</header>
+
+<!-- THE PROBLEM -->
+<h2><span class="num">1</span> The Problem</h2>
+
+<div class="card card-warn">
+  <h4>Bitcoin Script is blind to its own transactions</h4>
+  <p><a class="txref" href="https://txbook.magicinternetmath.com/ch02.html" target="_blank" rel="noopener">Bitcoin Script</a> cannot natively read transaction data&mdash;inputs, outputs, amounts, or any other field. There is no <code>OP_TXHASH</code>. This means scripts cannot trustlessly verify properties of the transaction they are part of, forcing protocols like BitVM bridges to rely on trusted oracles or accept weaker security models.</p>
+</div>
+
+<!-- THE SOLUTION -->
+<h2><span class="num">2</span> The Solution: Binohash</h2>
+
+<p>Binohash is a <strong>collision-resistant hash function for Bitcoin transactions</strong> that produces a digest directly readable in Script&mdash;without any consensus changes. Named after the binomial coefficient C(n, t) central to its construction, it achieves three properties simultaneously:</p>
+
+<div class="stats-grid">
+  <div class="stat">
+    <span class="value">Readable</span>
+    <span class="label">Extractable in Script</span>
+  </div>
+  <div class="stat">
+    <span class="value">~84-bit</span>
+    <span class="label">Collision resistance</span>
+  </div>
+  <div class="stat">
+    <span class="value">Signable</span>
+    <span class="label">Lamport-compatible for BitVM</span>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<h2><span class="num">3</span> How It Works</h2>
+
+<p>The scheme operates in two stages across a single Bitcoin transaction:</p>
+
+<div class="flow">
+  <div class="flow-step">
+    <div class="flow-dot">S1</div>
+    <div class="flow-content">
+      <strong>Transaction Pinning</strong><br>
+      Four <a class="txref" href="https://txbook.magicinternetmath.com/ch03.html" target="_blank" rel="noopener">ECDSA signature</a> puzzles (proof-of-work constraints on signature size) lock down every transaction field. Each puzzle uses a different <a class="txref" href="https://txbook.magicinternetmath.com/ch03.html#sighash-flags" target="_blank" rel="noopener">sighash mode</a>&mdash;ALL, NONE, ANYONECANPAY|ALL, ANYONECANPAY|NONE&mdash;so that modifying <em>any</em> field forces the attacker to redo at least one 2<sup>42</sup>-work puzzle.
+    </div>
+  </div>
+  <div class="flow-step">
+    <div class="flow-dot">S2a</div>
+    <div class="flow-content">
+      <strong>Nonce Extraction Round 1</strong><br>
+      120 tiny (9-byte) dummy signatures are embedded in the locking script. The spender picks a subset of 8. Due to the <code>FindAndDelete</code> quirk in <a class="txref" href="https://txbook.magicinternetmath.com/ch07.html" target="_blank" rel="noopener"><code>OP_CHECKMULTISIG</code></a>, each different subset produces a different sighash. The spender grinds through C(120, 8) &asymp; 2<sup>40</sup> subsets until finding one whose sighash satisfies a proof-of-work puzzle. The <strong>winning indices become the first half of the Binohash</strong>.
+    </div>
+  </div>
+  <div class="flow-step">
+    <div class="flow-dot">S2b</div>
+    <div class="flow-content">
+      <strong>Nonce Extraction Round 2</strong><br>
+      A second pool of 120 signatures provides another ~40 bits of entropy via the same process. The combined 16 indices (8 from each round) form the full <strong>~79-bit Binohash</strong>&mdash;readable directly from the unlocking script.
+    </div>
+  </div>
+</div>
+
+<div class="card card-success">
+  <h4>Key Insight</h4>
+  <p>The grinding requires <strong>no elliptic curve math</strong>&mdash;only double SHA-256 hashing. By choosing a special private key d = r<sub>min</sub><sup>-1</sup>, the signature s-value simplifies to s = 2(z + 1), so checking the puzzle reduces to checking whether the sighash z has enough leading zero bits.</p>
+</div>
+
+<!-- WIDGET 1: SIGHASH PINNING -->
+<div class="demo-block">
+  <h4>Demo 1 &mdash; Why Four Sighash Puzzles Pin Every Field</h4>
+  <p class="hint">Click an &ldquo;Attacker modifies&rdquo; button. The grid lights up the sighash puzzles that would detect the change &mdash; forcing the attacker to redo at least one 2<sup>42</sup>-work puzzle. No single field escapes all four.</p>
+
+  <div class="sh-attack-row">
+    <span style="color:var(--text-muted);font-size:0.8rem;margin-right:0.3rem">Attacker modifies:</span>
+    <button data-attack="version">version</button>
+    <button data-attack="thisinput">this input</button>
+    <button data-attack="otherinputs">other inputs</button>
+    <button data-attack="outputs">outputs</button>
+    <button data-attack="locktime">locktime</button>
+  </div>
+
+  <div class="sh-matrix" id="sh-matrix">
+    <div class="sh-head">Field committed to by mode</div>
+    <div class="sh-head">ALL</div>
+    <div class="sh-head">NONE</div>
+    <div class="sh-head">ANYONECANPAY<br>| ALL</div>
+    <div class="sh-head">ANYONECANPAY<br>| NONE</div>
+
+    <div class="sh-row-label">version / this input / locktime</div>
+    <div class="sh-yes" data-cell="const-all">&#10003;</div>
+    <div class="sh-yes" data-cell="const-none">&#10003;</div>
+    <div class="sh-yes" data-cell="const-aall">&#10003;</div>
+    <div class="sh-yes" data-cell="const-anone">&#10003;</div>
+
+    <div class="sh-row-label">other inputs</div>
+    <div class="sh-yes" data-cell="other-all">&#10003;</div>
+    <div class="sh-yes" data-cell="other-none">&#10003;</div>
+    <div class="sh-no"  data-cell="other-aall">&#10005;</div>
+    <div class="sh-no"  data-cell="other-anone">&#10005;</div>
+
+    <div class="sh-row-label">outputs</div>
+    <div class="sh-yes" data-cell="out-all">&#10003;</div>
+    <div class="sh-no"  data-cell="out-none">&#10005;</div>
+    <div class="sh-yes" data-cell="out-aall">&#10003;</div>
+    <div class="sh-no"  data-cell="out-anone">&#10005;</div>
+  </div>
+
+  <div class="demo-out" id="sh-out">Click a button above to see which puzzles detect the change.</div>
+</div>
+
+<!-- WIDGET 2: SUBSET GRINDER -->
+<div class="demo-block">
+  <h4>Demo 2 &mdash; Grinding Through 120-Choose-8 Subsets</h4>
+  <p class="hint">120 dummy signatures live in the locking script (shown below). FindAndDelete makes each subset of 8 produce a different sighash. Pick a toy target and grind until the sighash has enough leading zero bits. (Real Binohash targets &asymp;&nbsp;2<sup>40</sup>; the slider caps at 2<sup>22</sup> so your browser stays responsive.)</p>
+
+  <div class="demo-controls">
+    <label for="sg-diff">Target: <strong id="sg-diff-val">18</strong> leading zero bits &nbsp;(&asymp;&nbsp;2<sup id="sg-diff-exp">18</sup> subsets expected)</label>
+    <input type="range" id="sg-diff" min="12" max="22" value="18">
+  </div>
+  <div class="demo-controls">
+    <button id="sg-grind">Grind</button>
+    <button id="sg-reset" class="secondary">Reset</button>
+  </div>
+
+  <div class="subset-grid" id="sg-grid"></div>
+
+  <div class="demo-out" id="sg-out">Click Grind to iterate through subsets.</div>
+</div>
+
+<!-- BITCOIN QUIRKS EXPLOITED -->
+<h2><span class="num">4</span> Bitcoin Quirks Exploited</h2>
+
+<div class="tricks-grid">
+  <div class="trick-card">
+    <h4>Variable-Length ECDSA</h4>
+    <p>Signature size depends on the magnitude of r and s values. Smaller values = shorter signatures, verified in Script via <a class="txref" href="https://txbook.magicinternetmath.com/appA.html" target="_blank" rel="noopener"><code>OP_SIZE</code></a>.</p>
+  </div>
+  <div class="trick-card">
+    <h4>Smallest Known R-Value</h4>
+    <p>R<sub>min</sub> = 2<sup>-1</sup>G has a 21-byte x-coordinate. Finding anything smaller takes ~97 bits of work, so the spender is forced to use it.</p>
+  </div>
+  <div class="trick-card">
+    <h4>SIGHASH_SINGLE Bug</h4>
+    <p>When input_idx &ge; num_outputs, <a class="txref" href="https://txbook.magicinternetmath.com/ch03.html" target="_blank" rel="noopener">sighash</a> returns z = 1 for any transaction. This enables 9-byte transaction-independent dummy signatures for the nonce pool.</p>
+  </div>
+  <div class="trick-card">
+    <h4>FindAndDelete</h4>
+    <p>A historical quirk: <code>OP_CHECKMULTISIG</code> removes selected signatures from the scriptCode before hashing, creating controllable sighash variation from subset selection.</p>
+  </div>
+  <div class="trick-card">
+    <h4>HORS Subset Signatures</h4>
+    <p>Instead of per-bit Lamport signatures (which would exceed the 201 opcode limit), subset preimage revelation signs the Binohash with only 48 opcodes.</p>
+  </div>
+  <div class="trick-card">
+    <h4>256 Sighash Flags</h4>
+    <p>All 256 sighash byte values are consensus-valid (only 6 are standard). This gives the honest spender more grinding freedom per sighash mode.</p>
+  </div>
+</div>
+
+<!-- WIDGET 3: DER SIGNATURE SIZE -->
+<div class="demo-block">
+  <h4>Demo 3 &mdash; ECDSA Signature Size vs r / s Magnitude</h4>
+  <p class="hint">DER-encoded ECDSA signatures are <em>variable length</em> &mdash; the bytes used for r and s shrink with their magnitude. Move the sliders to see the byte layout react. The locking script's <code>OP_SIZE</code> check is what forces the spender to find a small-r / small-s signature, which requires PoW grinding. For byte-level dissection of a real DER signature, see the <a class="txref" href="https://txbook.magicinternetmath.com/tools/der-autopsy.html" target="_blank" rel="noopener">DER Autopsy tool</a>.</p>
+
+  <div class="demo-controls">
+    <label>r: <strong id="dv-r-val">33</strong> bytes</label>
+    <input type="range" id="dv-r" min="1" max="33" value="33">
+  </div>
+  <div class="demo-controls">
+    <label>s: <strong id="dv-s-val">33</strong> bytes</label>
+    <input type="range" id="dv-s" min="1" max="33" value="33">
+  </div>
+  <div class="demo-controls">
+    <button data-preset="standard">Standard signature</button>
+    <button data-preset="rmin" class="secondary">R<sub>min</sub> only</button>
+    <button data-preset="both-small" class="secondary">R<sub>min</sub> + grinded s</button>
+    <button data-preset="min" class="secondary">Theoretical min</button>
+  </div>
+
+  <div class="der-viz" id="dv-bytes"></div>
+  <div class="der-legend">
+    <span><i style="background:var(--text-muted)"></i>DER header</span>
+    <span><i style="background:var(--accent)"></i>r (marker / length / bytes)</span>
+    <span><i style="background:var(--accent4)"></i>s (marker / length / bytes)</span>
+    <span><i style="background:var(--accent2)"></i>sighash flag</span>
+  </div>
+
+  <div class="demo-out" id="dv-out"></div>
+</div>
+
+<!-- PERFORMANCE -->
+<h2><span class="num">5</span> Performance &amp; Cost</h2>
+
+<div class="stats-grid">
+  <div class="stat">
+    <span class="value">~84 bits</span>
+    <span class="label">Collision resistance</span>
+  </div>
+  <div class="stat">
+    <span class="value">~44.6 bits</span>
+    <span class="label">Honest work</span>
+  </div>
+  <div class="stat">
+    <span class="value">~3.8 hrs</span>
+    <span class="label">10&times; RTX 4090</span>
+  </div>
+  <div class="stat">
+    <span class="value">&lt;$15</span>
+    <span class="label">Cloud GPU cost</span>
+  </div>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Metric</th>
+      <th>Basic (W=42)</th>
+      <th>High Security (W=50)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Collision resistance</td>
+      <td>~84 bits</td>
+      <td>~92 bits</td>
+    </tr>
+    <tr>
+      <td>Honest work</td>
+      <td>~44.6 bits</td>
+      <td>~52.6 bits</td>
+    </tr>
+    <tr>
+      <td>GPU time (10&times; RTX 4090)</td>
+      <td>~3.8 hours</td>
+      <td>~40 days</td>
+    </tr>
+    <tr>
+      <td>Cloud cost (vast.ai)</td>
+      <td>&lt;$15</td>
+      <td>~$3,100</td>
+    </tr>
+    <tr>
+      <td>Script size</td>
+      <td colspan="2">~8 KB (locking script)</td>
+    </tr>
+    <tr>
+      <td>Transaction fee</td>
+      <td colspan="2">~$40 at current rates</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- USE CASE -->
+<h2><span class="num">6</span> Primary Use Case: BitVM Bridges</h2>
+
+<div class="card card-purple">
+  <h4>Trustless Bridge Verification</h4>
+  <p>BitVM bridges need to verify transaction properties&mdash;e.g., "Did this peg-out transaction actually pay the right address?" or "Did the rollup sequencer publish the correct state diff?" By Lamport-signing the Binohash in Script and feeding it into BitVM's off-chain verification, operators can prove transaction properties <strong>without trusted oracles</strong>.</p>
+</div>
+
+<h3>The Bridge Flow</h3>
+<div class="flow">
+  <div class="flow-step">
+    <div class="flow-dot">1</div>
+    <div class="flow-content">
+      Rollup state diffs are published on Bitcoin as a chain of transactions (data availability layer).
+    </div>
+  </div>
+  <div class="flow-step">
+    <div class="flow-dot">2</div>
+    <div class="flow-content">
+      The operator creates a ReadTx that spends both a Binohash output and the DA chain's read output. The Binohash transitively commits to the entire rollup state history.
+    </div>
+  </div>
+  <div class="flow-step">
+    <div class="flow-dot">3</div>
+    <div class="flow-content">
+      The Binohash is Lamport-signed and fed into BitVM, which verifies the transaction properties off-chain via SNARK verification.
+    </div>
+  </div>
+  <div class="flow-step">
+    <div class="flow-dot">4</div>
+    <div class="flow-content">
+      Collision resistance (~84 bits) prevents an attacker from executing one transaction on-chain but presenting a different one to BitVM.
+    </div>
+  </div>
+</div>
+
+<!-- ATTACKS -->
+<h2><span class="num">7</span> Security Analysis</h2>
+
+<div class="card card-warn">
+  <h4>Attack: Skipping Transaction Pinning</h4>
+  <p>An attacker could try using only <code>ANYONECANPAY|NONE</code> for the puzzle signature, bypassing pinning entirely. This would reduce security to ~42 bits. <strong>Mitigation:</strong> BitVM verifies the full transaction off-chain and rejects proofs using non-<code>SIGHASH_ALL</code> flags in the puzzle signatures.</p>
+</div>
+
+<div class="card card-accent">
+  <h4>Attack: Sighash Byte Entropy</h4>
+  <p>All 256 sighash flag bytes are consensus-valid, giving an attacker 16 extra bits of grinding freedom across 2 rounds. <strong>Impact:</strong> Only ~0.6 bits of security reduction because pinning work (4 &times; 2<sup>42</sup>) dominates sample cost, making the puzzle work reduction negligible. BitVM enforcement of canonical <code>SIGHASH_ALL</code> further mitigates this.</p>
+</div>
+
+<!-- LIMITATIONS -->
+<h2><span class="num">8</span> Limitations</h2>
+
+<ul>
+  <li><strong>Non-standard transactions</strong> &mdash; Cannot enter regular mempools; requires cooperative miners (Marathon Slipstream, Antpool, F2Pool, SpiderPool have committed to BitVM support)</li>
+  <li><strong>Legacy bare scripts only</strong> &mdash; ECDSA signatures, SIGHASH_SINGLE bug, and FindAndDelete only work in pre-SegWit legacy scripts</li>
+  <li><strong>201 opcode limit</strong> &mdash; Constrains the scheme to t = 8 per round and n = 120, capping W<sub>2</sub> at 42 bits</li>
+  <li><strong>10 KB script size limit</strong> &mdash; The locking script is ~8 KB, leaving little room for expansion</li>
+  <li><strong>Computational cost</strong> &mdash; Honest spenders need ~4 hours of GPU grinding per transaction</li>
+  <li><strong>Consensus fragility</strong> &mdash; Relies on FindAndDelete and SIGHASH_SINGLE bug remaining consensus-valid (BIP-54 currently preserves them)</li>
+</ul>
+
+<!-- STATUS -->
+<h2><span class="num">9</span> Current Status</h2>
+
+<div class="card card-success">
+  <h4>Proof-of-Concept Deployed</h4>
+  <p>Transactions demonstrating a 4-byte Binohash have been successfully executed on both <strong>Testnet4</strong> and <strong>Bitcoin Mainnet</strong>, mined via Marathon's Slipstream service. The paper includes a Polyglot Digest optimization (Appendix D) that could reduce script size by ~3.7 KB by merging dummy signatures with HORS hash commitments.</p>
+</div>
+
+<h3>Future Work</h3>
+<ul>
+  <li>Optimize script size and opcode count</li>
+  <li>Integration with BitVM bridge implementations</li>
+  <li>Variant that violates fewer standardness rules</li>
+  <li>Improve collision resistance to at least 100 bits</li>
+</ul>
+
+<div class="see-also">
+  <h4>See Also: Background from <em>Every Byte Tells a Story</em></h4>
+  <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:0.75rem">Binohash composes several primitives in subtle ways. For the underlying mechanics:</p>
+  <ul>
+    <li><span class="tag">Ch 2</span><a href="https://txbook.magicinternetmath.com/ch02.html" target="_blank" rel="noopener">The Script Machine</a> &mdash; stack model, opcode execution, why Script is stateless and not Turing-complete.</li>
+    <li><span class="tag">Ch 3</span><a href="https://txbook.magicinternetmath.com/ch03.html" target="_blank" rel="noopener">Hashing and Signing</a> &mdash; ECDSA, DER encoding, sighash preimages, SIGHASH_ALL / NONE / SINGLE / ANYONECANPAY, and the SIGHASH_SINGLE bug.</li>
+    <li><span class="tag">Ch 7</span><a href="https://txbook.magicinternetmath.com/ch07.html" target="_blank" rel="noopener">Multisig</a> &mdash; OP_CHECKMULTISIG, the off-by-one bug, and the FindAndDelete quirk that Binohash weaponizes.</li>
+    <li><span class="tag">App A</span><a href="https://txbook.magicinternetmath.com/appA.html" target="_blank" rel="noopener">Complete Opcode Reference</a> &mdash; every Script opcode by category, including OP_SIZE, OP_CHECKMULTISIG, and OP_CHECKSIG.</li>
+    <li><span class="tag">Tool</span><a href="https://txbook.magicinternetmath.com/tools/der-autopsy.html" target="_blank" rel="noopener">DER Autopsy</a> &mdash; dissect every byte of a real DER-encoded ECDSA signature.</li>
+    <li><span class="tag">Tool</span><a href="https://txbook.magicinternetmath.com/tools/sighash-surgeon.html" target="_blank" rel="noopener">Sighash Surgeon</a> &mdash; build the exact sighash preimage for any flag combination.</li>
+  </ul>
+</div>
+
+<hr class="divider">
+
+<footer>
+  Paper: <em>Binohash: Transaction Introspection Without Softforks</em> by Robin Linus<br>
+  Affiliations: ZeroSync &amp; Stanford University
+</footer>
+
+</div>
+
+<script>
+// ─── Widget 1: Sighash mode matrix ───
+(function () {
+  const ATTACK = {
+    version:     { row: 'const', modes: ['all', 'none', 'aall', 'anone'] },
+    thisinput:   { row: 'const', modes: ['all', 'none', 'aall', 'anone'] },
+    locktime:    { row: 'const', modes: ['all', 'none', 'aall', 'anone'] },
+    otherinputs: { row: 'other', modes: ['all', 'none'] },
+    outputs:     { row: 'out',   modes: ['all', 'aall'] },
+  };
+  const MODE_LABEL = { all: 'ALL', none: 'NONE', aall: 'ANYONECANPAY|ALL', anone: 'ANYONECANPAY|NONE' };
+  const FIELD_LABEL = {
+    version:     'version',
+    thisinput:   'the spending input (prevout / scriptSig / sequence)',
+    locktime:    'locktime',
+    otherinputs: 'any other input',
+    outputs:     'any output',
+  };
+
+  const buttons = document.querySelectorAll('.sh-attack-row button[data-attack]');
+  const cells = document.querySelectorAll('.sh-matrix [data-cell]');
+  const out = document.getElementById('sh-out');
+  if (!buttons.length) return;
+
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      buttons.forEach(b => b.classList.remove('sh-picked'));
+      cells.forEach(c => c.classList.remove('sh-active'));
+      btn.classList.add('sh-picked');
+
+      const attack = btn.dataset.attack;
+      const { row, modes } = ATTACK[attack];
+      modes.forEach(m => {
+        const cell = document.querySelector(`[data-cell="${row}-${m}"]`);
+        if (cell) cell.classList.add('sh-active');
+      });
+      const names = modes.map(m => MODE_LABEL[m]).join(', ');
+      const n = modes.length;
+      if (n === 4) {
+        out.textContent =
+          `Modifying ${FIELD_LABEL[attack]} invalidates ALL FOUR puzzles.\n` +
+          `Attacker must re-grind every sighash-mode's 2^42 PoW → infeasible. ✓ Field is locked.`;
+      } else {
+        out.textContent =
+          `Modifying ${FIELD_LABEL[attack]} invalidates ${n} of 4 puzzles: ${names}.\n` +
+          `Attacker must re-grind those ${n} PoWs → still infeasible. ✓ Field is locked.`;
+      }
+    });
+  });
+})();
+
+// ─── Shared SHA-256 (pure JS, ~350 kH/s in browser) ───
+const _SHA = (function () {
+  const K = new Uint32Array([
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ]);
+  const W = new Uint32Array(64);
+  function sha256(msg) {
+    const bitlen = msg.length * 8;
+    const padLen = (msg.length + 9 + 63) & ~63;
+    const buf = new Uint8Array(padLen);
+    buf.set(msg);
+    buf[msg.length] = 0x80;
+    buf[padLen - 4] = (bitlen >>> 24) & 0xff;
+    buf[padLen - 3] = (bitlen >>> 16) & 0xff;
+    buf[padLen - 2] = (bitlen >>> 8) & 0xff;
+    buf[padLen - 1] = bitlen & 0xff;
+
+    let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a,
+        h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+
+    for (let b = 0; b < padLen; b += 64) {
+      for (let i = 0; i < 16; i++) {
+        const o = b + i * 4;
+        W[i] = (buf[o] << 24) | (buf[o + 1] << 16) | (buf[o + 2] << 8) | buf[o + 3];
+      }
+      for (let i = 16; i < 64; i++) {
+        const x = W[i - 15], y = W[i - 2];
+        const s0 = ((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3);
+        const s1 = ((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10);
+        W[i] = (W[i - 16] + s0 + W[i - 7] + s1) | 0;
+      }
+      let a = h0, b1 = h1, c = h2, d = h3, e = h4, f = h5, g = h6, hh = h7;
+      for (let i = 0; i < 64; i++) {
+        const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (hh + S1 + ch + K[i] + W[i]) | 0;
+        const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+        const mj = (a & b1) ^ (a & c) ^ (b1 & c);
+        const t2 = (S0 + mj) | 0;
+        hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b1; b1 = a; a = (t1 + t2) | 0;
+      }
+      h0 = (h0 + a)  | 0; h1 = (h1 + b1) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0;
+      h4 = (h4 + e)  | 0; h5 = (h5 + f)  | 0; h6 = (h6 + g) | 0; h7 = (h7 + hh)| 0;
+    }
+    const out = new Uint8Array(32);
+    const hs = [h0, h1, h2, h3, h4, h5, h6, h7];
+    for (let i = 0; i < 8; i++) {
+      out[i * 4]     = (hs[i] >>> 24) & 0xff;
+      out[i * 4 + 1] = (hs[i] >>> 16) & 0xff;
+      out[i * 4 + 2] = (hs[i] >>> 8)  & 0xff;
+      out[i * 4 + 3] =  hs[i]         & 0xff;
+    }
+    return out;
+  }
+  return { sha256 };
+})();
+
+// ─── Widget 2: Subset grinder ───
+(function () {
+  const N = 120, K = 8;
+  const grid = document.getElementById('sg-grid');
+  if (!grid) return;
+  for (let i = 0; i < N; i++) {
+    const d = document.createElement('div');
+    d.className = 'subset-dot';
+    grid.appendChild(d);
+  }
+  const dots = grid.children;
+
+  function render(indices, winning) {
+    for (const d of dots) d.className = 'subset-dot';
+    for (const i of indices) dots[i].className = winning ? 'subset-dot win' : 'subset-dot picked';
+  }
+  render([0, 1, 2, 3, 4, 5, 6, 7]);
+
+  function leadingZeroBits(raw) {
+    let c = 0;
+    for (let i = 0; i < raw.length; i++) {
+      const b = raw[i];
+      if (b === 0) { c += 8; continue; }
+      for (let j = 7; j >= 0; j--) {
+        if ((b >> j) & 1) return c;
+        c++;
+      }
+      return c;
+    }
+    return c;
+  }
+
+  function nextCombination(arr, n) {
+    const k = arr.length;
+    let i = k - 1;
+    while (i >= 0 && arr[i] === n - k + i) i--;
+    if (i < 0) return false;
+    arr[i]++;
+    for (let j = i + 1; j < k; j++) arr[j] = arr[j - 1] + 1;
+    return true;
+  }
+
+  const diff     = document.getElementById('sg-diff');
+  const diffVal  = document.getElementById('sg-diff-val');
+  const diffExp  = document.getElementById('sg-diff-exp');
+  const grindBtn = document.getElementById('sg-grind');
+  const resetBtn = document.getElementById('sg-reset');
+  const out      = document.getElementById('sg-out');
+
+  function updateDiff() {
+    diffVal.textContent = diff.value;
+    diffExp.textContent = diff.value;
+  }
+  diff.addEventListener('input', updateDiff);
+  updateDiff();
+
+  let running = false;
+  resetBtn.addEventListener('click', () => {
+    running = false;
+    render([0, 1, 2, 3, 4, 5, 6, 7]);
+    out.textContent = 'Click Grind to iterate through subsets.';
+  });
+
+  grindBtn.addEventListener('click', async () => {
+    if (running) return;
+    running = true;
+    grindBtn.disabled = true;
+
+    const target = +diff.value;
+    const indices = [0, 1, 2, 3, 4, 5, 6, 7];
+    let tried = 0;
+    const start = performance.now();
+    const CHUNK = 2000;
+    let lastReport = start;
+
+    while (running) {
+      for (let i = 0; i < CHUNK; i++) {
+        const bytes = new Uint8Array(indices);
+        const h = _SHA.sha256(bytes);
+        const bits = leadingZeroBits(h);
+        if (bits >= target) {
+          running = false;
+          grindBtn.disabled = false;
+          const elapsed = (performance.now() - start) / 1000;
+          render([...indices], true);
+          const hashHex = Array.from(h.slice(0, 8)).map(x => x.toString(16).padStart(2, '0')).join('');
+          out.textContent =
+            `✓ FOUND after ${(tried + 1).toLocaleString()} subsets in ${elapsed.toFixed(2)} s\n` +
+            `  rate    = ${((tried + 1) / elapsed / 1000).toFixed(1)} kH/s\n` +
+            `  subset  = {${indices.join(', ')}}\n` +
+            `  sighash = ${hashHex}...  (${bits} leading zero bits, target ${target})`;
+          return;
+        }
+        tried++;
+        if (!nextCombination(indices, N)) {
+          running = false;
+          grindBtn.disabled = false;
+          out.textContent = `Exhausted all C(120,8) ≈ 8.4×10^11 subsets without a match.`;
+          return;
+        }
+      }
+      const now = performance.now();
+      if (now - lastReport > 120) {
+        lastReport = now;
+        render([...indices]);
+        const elapsed = (now - start) / 1000;
+        out.textContent =
+          `grinding... tried=${tried.toLocaleString()}  rate=${(tried / elapsed / 1000).toFixed(1)} kH/s\n` +
+          `current subset = {${indices.join(', ')}}`;
+        await new Promise(r => setTimeout(r, 0));
+      }
+    }
+  });
+})();
+
+// ─── Widget 3: DER signature byte viz ───
+(function () {
+  const rIn    = document.getElementById('dv-r');
+  const sIn    = document.getElementById('dv-s');
+  const rLbl   = document.getElementById('dv-r-val');
+  const sLbl   = document.getElementById('dv-s-val');
+  const viz    = document.getElementById('dv-bytes');
+  const out    = document.getElementById('dv-out');
+  if (!rIn) return;
+
+  function hexByte(n) { return n.toString(16).padStart(2, '0'); }
+
+  function render() {
+    const rLen = +rIn.value;
+    const sLen = +sIn.value;
+    rLbl.textContent = rLen;
+    sLbl.textContent = sLen;
+
+    // DER: 30 <totalBody> 02 <rLen> <r...> 02 <sLen> <s...> <sighash>
+    const body = 2 + rLen + 2 + sLen;
+    const sigLen = 2 + body + 1;
+
+    viz.innerHTML = '';
+    const add = (cls, text) => {
+      const d = document.createElement('div');
+      d.className = 'der-byte ' + cls;
+      d.textContent = text;
+      viz.appendChild(d);
+    };
+    add('hdr', '30');
+    add('hdr', hexByte(body));
+    add('r-marker', '02');
+    add('r-len', hexByte(rLen));
+    for (let i = 0; i < rLen; i++) add('r-data', 'rr');
+    add('s-marker', '02');
+    add('s-len', hexByte(sLen));
+    for (let i = 0; i < sLen; i++) add('s-data', 'ss');
+    add('sighash', '01');
+
+    out.textContent =
+      `DER signature size = ${sigLen} bytes\n` +
+      `  2 B header  +  2 B (r marker+len)  +  ${rLen} B r  +  2 B (s marker+len)  +  ${sLen} B s  +  1 B sighash\n` +
+      `\n` +
+      `Reference sizes (Binohash paper):\n` +
+      `  Typical signature:       r=33 B, s=33 B  →  72 B total\n` +
+      `  R_min only:              r=21 B, s=33 B  →  60 B total\n` +
+      `  R_min + grinded s:       r=21 B, s≈5 B   →  32 B total   ← ~84 bits of PoW packed into size\n` +
+      `  Dummy nonce-pool sigs:   r=4 B,  s=1 B   →  9 B total    ← exploits SIGHASH_SINGLE bug (z=1)`;
+  }
+
+  const PRESETS = {
+    standard:    { r: 33, s: 33 },
+    rmin:        { r: 21, s: 33 },
+    'both-small':{ r: 21, s: 5  },
+    min:         { r: 4,  s: 1  },
+  };
+  document.querySelectorAll('.demo-block button[data-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = PRESETS[btn.dataset.preset];
+      rIn.value = p.r;
+      sIn.value = p.s;
+      render();
+    });
+  });
+  rIn.addEventListener('input', render);
+  sIn.addEventListener('input', render);
+  render();
+})();
+</script>
+</body>
+</html>

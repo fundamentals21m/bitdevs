@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Post-Quantum Bitcoin: A Complete Summary</title>
+<meta name="description" content="The complete guide to post-quantum cryptography in Bitcoin: proposals, the legacy coin debate, key developer positions, and the full timeline from 2018 to 2026.">
+<meta property="og:title" content="Post-Quantum Bitcoin: A Complete Summary">
+<meta property="og:description" content="PQC proposals, the legacy coin debate, key developer positions from the bitcoindev mailing list, and the full timeline from 2018 to 2026.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://post-quantum.magicinternetmath.com">
+<meta property="og:image" content="https://post-quantum.magicinternetmath.com/mim_logo_best4.png">
+<meta property="og:site_name" content="Magic Internet Math">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Post-Quantum Bitcoin: A Complete Summary">
+<meta name="twitter:description" content="The proposals, the legacy-coin debate, the timeline. From BIP-360 to Ladder Script.">
+<meta name="twitter:image" content="https://post-quantum.magicinternetmath.com/mim_logo_best4.png">
+<link rel="canonical" href="https://post-quantum.magicinternetmath.com/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #08090d;
+    --bg2: #12141c;
+    --bg3: #1a1d2a;
+    --bg-glass: rgba(18,20,28,0.85);
+    --border: #252836;
+    --border-glow: rgba(232,167,80,0.2);
+    --text: #b8bcc8;
+    --text-dim: #6b7084;
+    --heading: #f0f0f5;
+    --accent: #e8a750;
+    --accent-dim: rgba(232,167,80,0.12);
+    --accent2: #6fa3e8;
+    --accent3: #6ee7a0;
+    --quote-border: #e8a750;
+    --link: #6fa3e8;
+    --table-row: #12141c;
+    --table-row-alt: #161a24;
+    --code-bg: #0e1018;
+    --tag-bg: rgba(232,167,80,0.1);
+    --tag-text: #e8a750;
+    --glow-orange: 0 0 40px rgba(232,167,80,0.08);
+    --glow-blue: 0 0 30px rgba(111,163,232,0.06);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    font-size: 16px;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(232,167,80,0.04) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 100%, rgba(111,163,232,0.03) 0%, transparent 50%);
+    background-attachment: fixed;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 28px 100px;
+  }
+
+  /* -- Hero -- */
+  .hero {
+    text-align: center;
+    padding: 100px 0 60px;
+    margin-bottom: 56px;
+    position: relative;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 10%; right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 3.6em;
+    font-weight: 900;
+    color: var(--heading);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 20px;
+  }
+  .hero h1 span {
+    background: linear-gradient(135deg, #e8a750, #f0c878);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero .meta {
+    color: var(--text-dim);
+    font-size: 0.9em;
+    line-height: 2;
+    letter-spacing: 0.01em;
+  }
+  .hero .meta strong { color: var(--text); font-weight: 600; }
+
+  /* -- Part headers -- */
+  .part-header {
+    margin-top: 80px;
+    margin-bottom: 36px;
+    padding-bottom: 20px;
+    position: relative;
+  }
+  .part-header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 80px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    border-radius: 2px;
+  }
+  .part-header h2 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 2em;
+    font-weight: 900;
+    color: var(--heading);
+    letter-spacing: -0.02em;
+  }
+  .part-header .part-num {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent), #d4903e);
+    color: var(--bg);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.55em;
+    font-weight: 800;
+    padding: 3px 12px;
+    border-radius: 5px;
+    margin-right: 12px;
+    vertical-align: middle;
+    letter-spacing: 0.02em;
+  }
+
+  /* -- Proposal cards -- */
+  .proposal {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px 36px;
+    margin-bottom: 24px;
+    transition: border-color 0.3s, box-shadow 0.3s, transform 0.2s;
+    position: relative;
+  }
+  .proposal:hover {
+    border-color: rgba(232,167,80,0.35);
+    box-shadow: var(--glow-orange);
+    transform: translateY(-1px);
+  }
+  .proposal h3 {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.25em;
+    font-weight: 700;
+    color: var(--heading);
+    margin-bottom: 14px;
+    line-height: 1.4;
+  }
+  .proposal h3 .num {
+    font-family: 'Playfair Display', serif;
+    color: var(--accent);
+    margin-right: 8px;
+    font-weight: 900;
+    font-size: 1.1em;
+  }
+  .proposal .meta-line {
+    font-size: 0.85em;
+    color: var(--text-dim);
+    margin-bottom: 5px;
+    line-height: 1.6;
+  }
+  .proposal .meta-line strong { color: var(--text); font-weight: 600; }
+
+  /* -- Subsections -- */
+  h4 {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85em;
+    font-weight: 700;
+    color: var(--accent2);
+    margin-top: 24px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* -- Body text -- */
+  p {
+    margin-bottom: 16px;
+    font-feature-settings: 'liga' 1, 'kern' 1;
+  }
+
+  ul, ol { margin-bottom: 16px; padding-left: 24px; }
+  li { margin-bottom: 8px; }
+  li strong { color: var(--heading); }
+
+  /* -- Blockquotes -- */
+  blockquote {
+    border-left: none;
+    padding: 24px 28px 24px 48px;
+    margin: 24px 0;
+    background: linear-gradient(135deg, rgba(232,167,80,0.06), rgba(232,167,80,0.02));
+    border-radius: 8px;
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 1.05em;
+    font-style: italic;
+    color: var(--heading);
+    line-height: 1.7;
+    position: relative;
+    border: 1px solid rgba(232,167,80,0.12);
+  }
+  blockquote::before {
+    content: '\201C';
+    position: absolute;
+    top: 8px;
+    left: 14px;
+    font-family: 'Playfair Display', serif;
+    font-size: 3em;
+    color: var(--accent);
+    opacity: 0.4;
+    line-height: 1;
+  }
+  blockquote .attribution {
+    display: block;
+    font-family: 'Inter', sans-serif;
+    font-style: normal;
+    color: var(--text-dim);
+    font-size: 0.78em;
+    margin-top: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  /* -- Tables -- */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0 28px;
+    font-size: 0.9em;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  th {
+    background: var(--bg3);
+    color: var(--accent);
+    text-align: left;
+    padding: 12px 16px;
+    font-weight: 700;
+    font-size: 0.75em;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border-bottom: 1px solid var(--accent);
+  }
+  td {
+    padding: 11px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: var(--table-row-alt); }
+  tr:hover td { background: rgba(232,167,80,0.04); }
+
+  /* -- Tags -- */
+  .tag {
+    display: inline-block;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    font-size: 0.72em;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-right: 5px;
+    letter-spacing: 0.02em;
+  }
+  .tag.green { background: rgba(110,231,160,0.1); color: var(--accent3); }
+  .tag.blue { background: rgba(111,163,232,0.1); color: var(--accent2); }
+
+  /* -- Divider -- */
+  hr {
+    border: none;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 56px 0;
+  }
+
+  em { color: var(--text); }
+  strong { color: var(--heading); font-weight: 600; }
+
+  a { color: var(--link); text-decoration: none; transition: color 0.2s; }
+  a:hover { color: var(--accent); text-decoration: none; }
+
+  /* -- Back to top -- */
+  .back-top {
+    display: inline-block;
+    text-align: center;
+    margin: 56px auto 0;
+    font-size: 0.8em;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+    color: var(--text-dim);
+    padding: 10px 28px;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    transition: all 0.2s;
+    width: fit-content;
+  }
+  .back-top:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  /* -- Footer -- */
+  .footer {
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.82em;
+    margin-top: 72px;
+    padding-top: 36px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* -- Definition / warning callouts -- */
+  .def {
+    background: rgba(111,163,232,0.04);
+    border-left: 3px solid var(--accent2);
+    padding: 18px 24px;
+    margin: 20px 0;
+    border-radius: 0 8px 8px 0;
+  }
+  .def .def-title {
+    font-weight: 700;
+    color: var(--accent2);
+    font-size: 0.78em;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+  .warning {
+    background: rgba(255,85,85,0.05);
+    border-left: 3px solid #e05555;
+    padding: 18px 24px;
+    margin: 20px 0;
+    border-radius: 0 8px 8px 0;
+  }
+  .warning .warn-title {
+    font-weight: 700;
+    color: #e05555;
+    font-size: 0.78em;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+
+  sub, sup { font-size: 0.75em; }
+
+  ::selection {
+    background: rgba(232,167,80,0.25);
+    color: var(--heading);
+  }
+
+  /* -- Responsive -- */
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 2.2em; }
+    .hero { padding: 60px 0 40px; }
+    .container { padding: 0 16px 60px; }
+    .proposal { padding: 22px 20px; border-radius: 8px; }
+    blockquote { padding: 18px 20px 18px 40px; }
+    blockquote::before { font-size: 2.2em; left: 10px; }
+  }
+
+  /* -- Sidebar layout -- */
+  .page-layout {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 48px;
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 0 28px;
+  }
+  .sidebar {
+    position: sticky;
+    top: 32px;
+    align-self: start;
+    height: fit-content;
+    max-height: calc(100vh - 64px);
+    overflow-y: auto;
+    padding-right: 12px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  .sidebar h2 {
+    font-size: 0.65em;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    margin-bottom: 16px;
+    font-weight: 700;
+    padding-left: 12px;
+  }
+  .sidebar ol { list-style: none; padding-left: 0; }
+  .sidebar ol li { margin-bottom: 2px; }
+  .sidebar a {
+    display: block;
+    padding: 6px 12px;
+    color: var(--text-dim);
+    font-size: 0.78em;
+    font-weight: 500;
+    border-radius: 6px;
+    transition: all 0.2s;
+    line-height: 1.4;
+    border-left: 2px solid transparent;
+  }
+  .sidebar a:hover {
+    color: var(--heading);
+    background: rgba(255,255,255,0.03);
+    text-decoration: none;
+  }
+  .sidebar a.active {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    background: var(--accent-dim);
+  }
+  .main-content {
+    max-width: 860px;
+    padding-bottom: 100px;
+  }
+  @media (max-width: 900px) {
+    .page-layout { grid-template-columns: 1fr; gap: 0; }
+    .sidebar { display: none; }
+  }
+
+  /* -- Visual timeline -- */
+  .timeline {
+    position: relative;
+    padding-left: 40px;
+    margin: 32px 0;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 14px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    background: linear-gradient(180deg, var(--accent), var(--accent2), var(--accent3));
+    border-radius: 1px;
+  }
+  .tl-item {
+    position: relative;
+    padding: 0 0 28px 24px;
+  }
+  .tl-item::before {
+    content: '';
+    position: absolute;
+    left: -33px;
+    top: 6px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 0 3px var(--accent-dim);
+  }
+  .tl-item:nth-child(even)::before { background: var(--accent2); box-shadow: 0 0 0 3px rgba(111,163,232,0.15); }
+  .tl-item:nth-child(3n)::before { background: var(--accent3); box-shadow: 0 0 0 3px rgba(110,231,160,0.12); }
+  .tl-year {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3em;
+    font-weight: 900;
+    color: var(--heading);
+    margin-bottom: 4px;
+  }
+  .tl-text {
+    color: var(--text);
+    font-size: 0.9em;
+    line-height: 1.6;
+  }
+  .tl-text a { font-weight: 500; }
+
+  /* -- Section ornaments -- */
+  .ornament {
+    text-align: center;
+    margin: 64px 0 48px;
+    color: var(--border);
+    font-size: 1.4em;
+    letter-spacing: 0.5em;
+  }
+
+  /* -- Hero wrap -- */
+  .hero-wrap {
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 0;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23e8a750' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ HERO ============ -->
+<div class="hero-wrap">
+  <div class="hero-bg"></div>
+  <div class="hero" id="top" style="max-width:860px;margin:0 auto;padding:100px 28px 60px;">
+    <a href="https://magicinternetmath.com"><img src="mim_logo_best4.png" alt="Magic Internet Math" style="height:80px;margin-bottom:24px;"></a>
+    <h1>Post-Quantum <span>Bitcoin</span></h1>
+    <p class="meta">
+      <strong>Sources:</strong> <a href="https://gnusha.org/pi/bitcoindev/">bitcoindev mailing list</a> &middot; <a href="https://bitcoinops.org/en/topics/quantum-resistance/">Bitcoin Optech</a> &middot; <a href="https://bitcointalk.org/index.php?board=6.0">BitcoinTalk</a> &middot; <a href="https://delvingbitcoin.org/">Delving Bitcoin</a> &middot; <a href="https://stacker.news/">Stacker News</a> &middot; <a href="https://btctranscripts.com/">Bitcoin Transcripts</a><br>
+      <strong>Coverage:</strong> 2018&ndash;2026 &middot; ~200+ mailing list messages &middot; 16 Delving Bitcoin threads &middot; 15 BitcoinTalk threads &middot; 10 Stacker News threads
+    </p>
+  </div>
+</div>
+
+<!-- ============ LAYOUT ============ -->
+<div class="page-layout">
+
+<!-- Sticky sidebar -->
+<nav class="sidebar" id="sidebar">
+  <h2>Navigation</h2>
+  <ol>
+    <li><a href="#part1">Overview</a></li>
+    <li><a href="#part2">Five Questions</a></li>
+    <li><a href="#part3">Proposals</a></li>
+    <li><a href="#bip360">&emsp;BIP-360 / P2QRH</a></li>
+    <li><a href="#qramp">&emsp;QRAMP</a></li>
+    <li><a href="#agility">&emsp;Algorithm Agility</a></li>
+    <li><a href="#sphincs">&emsp;Hash-Based Sigs</a></li>
+    <li><a href="#commit-reveal">&emsp;Commit-Reveal</a></li>
+    <li><a href="#hourglass">&emsp;Hourglass</a></li>
+    <li><a href="#additional">&emsp;Additional</a></li>
+    <li><a href="#part4">Legacy Coin Debate</a></li>
+    <li><a href="#part5">Key Voices</a></li>
+    <li><a href="#part6">Timeline</a></li>
+    <li><a href="#part7">Agreed / Unresolved</a></li>
+    <li><a href="#part8">Mailing List Archive</a></li>
+    <li><a href="#part9">BitcoinTalk Archive</a></li>
+    <li><a href="#part10">Stacker News</a></li>
+    <li><a href="#part11">Sources</a></li>
+  </ol>
+</nav>
+
+<!-- Main content -->
+<div class="main-content">
+
+<!-- ============ PART I ============ -->
+<div class="part-header" id="part1">
+  <h2><span class="part-num">I</span> Overview</h2>
+</div>
+
+<blockquote>
+  &ldquo;Quantum resistance is the ability for cryptographic protocols to remain secure in the presence of fast quantum computers.&rdquo;
+  <span class="attribution">&mdash; <a href="https://bitcoinops.org/en/topics/quantum-resistance/">Bitcoin Optech canonical definition</a></span>
+</blockquote>
+
+<p>Post-quantum cryptography (PQC) is the most actively debated topic on the bitcoindev mailing list as of early 2026. The discussion landscape spans approximately 200+ messages across a dozen major threads, involving core developers (Pieter Wuille, Matt Corallo), prominent Bitcoiners (Jameson Lopp, Ethan Heilman), and dedicated PQC researchers (Hunter Beast/conduition, Dustin Ray, Agustin Cruz). Parallel deep-dive discussions run on <a href="https://delvingbitcoin.org/">Delving Bitcoin</a> with 16 quantum-resistance threads totaling 4,000+ views.</p>
+
+<h4>The Threat Landscape</h4>
+<ul>
+  <li><strong>ECDSA / Schnorr:</strong> Vulnerable to Shor's algorithm, which would completely eliminate secp256k1 security.</li>
+  <li><strong>SHA-256 / RIPEMD-160:</strong> Grover's algorithm reduces security to square root (256-bit becomes 128-bit). Mitigation: double the security bits (e.g., SHA-512).</li>
+  <li><strong>Lightning (Noise Protocol):</strong> Current implementation depends on ECDSA security; historical node communications potentially decryptable.</li>
+  <li><strong>Estimated ~25% of Bitcoin's supply</strong> sits in quantum-vulnerable addresses, including Satoshi's ~1 million BTC in P2PK outputs.</li>
+</ul>
+
+<div class="def">
+  <div class="def-title">Status (Optech)</div>
+  In development / research phase. No activation yet. Bitcoin can continue using current cryptography while gradual quantum computer development is publicly trackable, upgrading to post-quantum alternatives when necessary.
+</div>
+
+<div class="ornament">&loz; &loz; &loz;</div>
+
+<!-- ============ PART II ============ -->
+<div class="part-header" id="part2">
+  <h2><span class="part-num">II</span> The Five Fundamental Questions</h2>
+</div>
+
+<div class="proposal">
+  <h3><span class="num">1.</span> What signature schemes should Bitcoin adopt?</h3>
+
+  <p>The community broadly agrees that SPHINCS+/SLH-DSA is the most conservative choice because its security reduces to hash function security &mdash; something Bitcoin already depends on. Lattice schemes (FALCON, ML-DSA/Dilithium) offer better performance but introduce new mathematical assumptions.</p>
+
+  <h4>NIST-approved candidates under active discussion</h4>
+  <table>
+    <thead>
+      <tr>
+        <th>Scheme</th>
+        <th>Type</th>
+        <th>Public Key</th>
+        <th>Signature</th>
+        <th>Verification</th>
+        <th>Security Basis</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>SPHINCS+/SLH-DSA</td><td>Hash-based</td><td>~256 bits</td><td>3,128&ndash;7,856 B</td><td>Slower</td><td>SHA-256 collision resistance</td></tr>
+      <tr><td>FALCON-512</td><td>Lattice</td><td>897 B</td><td>655 B</td><td>57 &micro;s (faster than ECDSA)</td><td>NTRU lattice</td></tr>
+      <tr><td>ML-DSA (Dilithium)</td><td>Lattice</td><td>&mdash;</td><td>Level 3: 5,261 B</td><td>&mdash;</td><td>Module lattice</td></tr>
+      <tr><td>SHRINCS</td><td>Hash-based</td><td>&mdash;</td><td>324 B</td><td>&mdash;</td><td>Hash functions only</td></tr>
+      <tr><td>SHRIMPS</td><td>&mdash;</td><td>&mdash;</td><td>~2,500 B</td><td>&mdash;</td><td>&mdash;</td></tr>
+    </tbody>
+  </table>
+
+  <h4>Optech newsletter coverage of signature schemes</h4>
+  <ul>
+    <li><strong>2026:</strong> SHRIMPS 2.5 KB PQ signatures; SLH-DSA verification competing with ECC; SHRINCS 324-byte stateful signatures; Falcon PQ scheme; hash-based PQ signatures</li>
+    <li><strong>2025:</strong> SLH-DSA/SPHINCS optimizations; Winternitz signatures via OP_CAT; Guy Fawkes signatures protection</li>
+    <li><strong>2024:</strong> Lamport signatures consensus enforcement</li>
+    <li><strong>2022&ndash;2018:</strong> Quantum-safe key exchange discussions; BIP151/NewHope development</li>
+  </ul>
+
+  <p class="meta-line"><strong>Optech cross-references:</strong> Taproot, Version 2 P2P Transport, HTLCs</p>
+</div>
+
+<div class="proposal">
+  <h3><span class="num">2.</span> How should migration happen?</h3>
+
+  <p>The spectrum runs from voluntary opt-in to mandatory deadlines:</p>
+  <ul>
+    <li><strong>Voluntary migration:</strong> Respects sovereignty but risks leaving massive vulnerability open. Users upgrade at their own pace.</li>
+    <li><strong>Mandatory migration with deadline</strong> (QRAMP, Lopp's proposal): More secure but requires unprecedented coordinated action and raises confiscation / censorship concerns.</li>
+    <li><strong>Phased approach</strong> (Lopp's three-phase BIP): Phase A restricts new outputs; Phase B freezes legacy after ~5 years; Phase C allows ZK recovery.</li>
+    <li><strong>Commit-reveal schemes</strong> (Habovstiak, Wandersleb): Allow preparation now with no consensus changes required.</li>
+    <li><strong>Quarantine mode</strong> (bnv): Middle-ground where legacy UTXOs remain spendable but with constraints.</li>
+  </ul>
+</div>
+
+<div class="proposal">
+  <h3><span class="num">3.</span> What happens to legacy coins?</h3>
+  <p>This is the deepest split in the community. See <a href="#part4">&ldquo;The Legacy Coin Debate&rdquo;</a> below for the full analysis.</p>
+</div>
+
+<div class="proposal">
+  <h3><span class="num">4.</span> Is cryptographic agility possible in Bitcoin?</h3>
+
+  <p>Pieter Wuille argues it is fundamentally limited. His key insight: individual coin security depends on <em>collective</em> ecosystem trust assumptions. Adding a new cryptographic primitive changes Bitcoin's security model from &ldquo;secp256k1 is secure&rdquo; to &ldquo;secp256k1 AND NewScheme are both secure.&rdquo; If either breaks, all Bitcoin loses value through fungibility contagion. Individual migration does not protect against systemic value collapse.</p>
+
+  <p>Ethan Heilman disagrees: cryptographic agility remains essential regardless of Wuille's collective-security argument, because all algorithms inevitably weaken (RFC 7696). The question is preparation, not prevention.</p>
+</div>
+
+<div class="proposal">
+  <h3><span class="num">5.</span> When should Bitcoin act?</h3>
+  <ul>
+    <li><strong>Act now camp:</strong> Even quantum skeptics acknowledge preparation is prudent. The world's regulators, banks, and insurers are already implementing quantum readiness.</li>
+    <li><strong>Wait for credible threat camp:</strong> Peter Todd and others express skepticism about CRQC feasibility timelines. Adam Back estimated &ldquo;20&ndash;40 years&rdquo; before cryptographically relevant quantum computers.</li>
+    <li><strong>Canary approach</strong> (Erik Aronesty): Create a deterministic test key on a weaker curve as a quantum canary. Only respond to verified cracks, not rumors.</li>
+    <li><strong>Community consensus:</strong> No current emergency exists. The goal is preparation, not panic.</li>
+  </ul>
+</div>
+
+<div class="ornament">&loz; &loz; &loz;</div>
+
+<!-- ============ PART III ============ -->
+<div class="part-header" id="part3">
+  <h2><span class="part-num">III</span> The Competing Proposals</h2>
+</div>
+
+<!-- BIP-360 -->
+<div class="proposal" id="bip360">
+  <h3><span class="num">1.</span> BIP-360 / P2QRH (Pay to Quantum Resistant Hash)</h3>
+
+  <p class="meta-line"><strong>Author:</strong> Hunter Beast (conduition)</p>
+  <p class="meta-line"><strong>Status:</strong> <span class="tag green">Formally assigned BIP number</span> <span class="tag">Most mature PQC proposal</span></p>
+  <p class="meta-line"><strong>Date range:</strong> February 2025 &ndash; April 2026 (ongoing)</p>
+  <p class="meta-line"><strong>Key participants:</strong> Hunter Beast, Ethan Heilman, Matt Corallo, conduition, Antoine Poinsot</p>
+  <p class="meta-line"><strong>Optech:</strong> <a href="https://bitcoinops.org/en/topics/quantum-resistance/">bitcoinops.org/en/topics/quantum-resistance</a></p>
+  <p class="meta-line"><strong>Mailing list:</strong> <a href="https://gnusha.org/pi/bitcoindev/8797807d-e017-44e2-b419-803291779007n@googlegroups.com">BIP-360 update (Hunter Beast)</a></p>
+  <p class="meta-line"><strong>BitcoinTalk:</strong> <a href="https://bitcointalk.org/index.php?topic=5546090.0">Is the Proposed BIP 360 the Correct Way? (d5000, June 2025)</a> &mdash; 23+ replies</p>
+  <p class="meta-line"><strong>Transcript:</strong> <a href="https://btctranscripts.com/bitcoin-core-dev-tech/2025-02/quantum-computing">Quantum Computing &mdash; Bitcoin Core Dev Tech 2025</a></p>
+
+  <h4>Technical design (as revised July 2025)</h4>
+  <ul>
+    <li>Based on Taproot (P2TR) architecture but <strong>excludes the quantum-vulnerable key-spend pathway</strong></li>
+    <li>Commits directly to tapleaf merkle root</li>
+    <li>scriptPubKey: <code>OP_PUSHNUM_3 OP_PUSHBYTES_32 &lt;tapleaf merkle root&gt;</code></li>
+    <li>PQ signature specs moved to a separate BIP (algorithm-agnostic)</li>
+    <li>Plans to redefine OP_SUCCESSx opcodes for OP_CHECKMLSIG supporting ML-DSA and SLH-DSA</li>
+    <li>SQIsign deprecated due to &ldquo;15,000&times; slower verification compared to ECC&rdquo;</li>
+    <li>Current shortlist: FALCON, SPHINCS+, CRYSTALS-Dilithium (all NIST-approved)</li>
+  </ul>
+
+  <h4>Open challenges</h4>
+  <ul>
+    <li>BIP-32 compatibility</li>
+    <li>Multisig implementation &mdash; &ldquo;the single largest obvious omission in the spec&rdquo; (Hunter Beast)</li>
+    <li>M-of-N support</li>
+  </ul>
+
+  <h4>Evolution on BitcoinTalk</h4>
+  <p>The proposal evolved from P2QRH to <strong>Pay-to-Merkle-Root (P2MR)</strong>, eliminating quantum-vulnerable key-path consumption in Taproot while maintaining TapScript compatibility. cygan announced its acceptance into the official repository with this substantial change.</p>
+
+  <h4>Key positions</h4>
+  <ul>
+    <li><strong>Hunter Beast:</strong> Opposed mandatory confiscation. &ldquo;Bitcoin's Q-day likely won't be sudden.&rdquo; Let those with quantum computers free old coins. Most Bitcoin exists in address types (P2PKH, P2WPKH, P2SH) that don't require immediate migration.</li>
+    <li><strong>Matt Corallo:</strong> Challenged the need for a <em>separate</em> PQ output type. The critical capability is seedphrase recovery in any CRQC scenario. Adding hash-based signatures to Tapscript doesn't require consensus on disabling vulnerable paths. A PQ output type where hash-based signatures are mandatory would be &ldquo;ineffective&rdquo; &mdash; it wouldn't drive adoption.</li>
+    <li><strong>achow101 (BitcoinTalk):</strong> Criticized the proposal for not being authored by cryptographers. Offering users choice among many signature schemes creates security risks.</li>
+    <li><strong>d5000 (BitcoinTalk):</strong> Initially supporting FALCON with &ldquo;bc1r&rdquo; addresses. Key concerns: FALCON signatures ~10&times; larger than ECDSA / ~20&times; larger than Schnorr; converting all existing UTXOs would require 70+ days; potential congestion worse than 2023 Ordinals wave.</li>
+    <li><strong>stwenhao (BitcoinTalk):</strong> Proposed specialized witness space for quantum signatures with lower byte weights. Historical parallel: &ldquo;When SHA-1 was broken, people introduced hardened SHA-1 instead.&rdquo;</li>
+  </ul>
+
+  <blockquote>
+    &ldquo;SQIsign has 15,000x slower verification compared to ECC.&rdquo;
+    <span class="attribution">&mdash; Hunter Beast</span>
+  </blockquote>
+
+  <blockquote>
+    &ldquo;The single largest obvious omission in the spec.&rdquo; &mdash; on M-of-N multisig
+    <span class="attribution">&mdash; Hunter Beast</span>
+  </blockquote>
+
+  <blockquote>
+    &ldquo;When SHA-1 was broken, people introduced hardened SHA-1 instead.&rdquo;
+    <span class="attribution">&mdash; stwenhao (BitcoinTalk)</span>
+  </blockquote>
+</div>
+
+<!-- QRAMP -->
+<div class="proposal" id="qramp">
+  <h3><span class="num">2.</span> QRAMP &mdash; Quantum-Resistant Address Migration Protocol</h3>
+
+  <p class="meta-line"><strong>Author:</strong> Agustin Cruz</p>
+  <p class="meta-line"><strong>Date range:</strong> February 11 &ndash; March 9, 2025</p>
+  <p class="meta-line"><strong>Key participants:</strong> Agustin Cruz, Pieter Wuille, Hunter Beast, Dustin Ray, ArmchairCryptologist, Michal Kolesar</p>
+  <p class="meta-line"><strong>Mailing list:</strong> <a href="https://gnusha.org/pi/bitcoindev/08a544fa-a29b-45c2-8303-8c5bde8598e7n@googlegroups.com">QRAMP proposal (Cruz)</a></p>
+
+  <h4>Core proposal</h4>
+  <p>A mandatory migration deadline forcing all funds into quantum-resistant addresses.</p>
+
+  <h4>Key positions</h4>
+  <ul>
+    <li><strong>Pieter Wuille:</strong> Supported the principle. &ldquo;If and when (and that's a big if) the existence of a cryptography-breaking QC becomes a credible threat, the Bitcoin ecosystem has no other option&rdquo; but to prevent spending via vulnerable schemes. Identified overlooked risk: millions of BTC in P2PK outputs with publicly known keys, plus multisig, Lightning channels, and escrow services.</li>
+    <li><strong>Hunter Beast:</strong> Opposed mandatory confiscation. &ldquo;Bitcoin's Q-day likely won't be sudden.&rdquo; Suggested letting quantum computers free old coins.</li>
+    <li><strong>Dustin Ray:</strong> Skeptical about community consensus for outright confiscation. Proposed forced migration (moving funds, not burning them) specifically for P2PKH.</li>
+    <li><strong>ArmchairCryptologist:</strong> Legal-liability concerns. Developers implementing confiscation code could face &ldquo;several billion dollars&rdquo; in liability. Suggested restricting deactivation to UTXOs dormant 15&ndash;20+ years.</li>
+  </ul>
+
+  <blockquote>
+    &ldquo;If and when (and that's a big if) the existence of a cryptography-breaking QC becomes a credible threat, the Bitcoin ecosystem has no other option.&rdquo;
+    <span class="attribution">&mdash; Pieter Wuille</span>
+  </blockquote>
+
+  <blockquote>
+    &ldquo;Bitcoin's Q-day likely won't be sudden.&rdquo;
+    <span class="attribution">&mdash; Hunter Beast</span>
+  </blockquote>
+</div>
+
+<!-- Algorithm Agility -->
+<div class="proposal" id="agility">
+  <h3><span class="num">3.</span> Algorithm Agility</h3>
+
+  <p class="meta-line"><strong>Author:</strong> Ethan Heilman</p>
+  <p class="meta-line"><strong>Date range:</strong> February 9 &ndash; March 2026</p>
+  <p class="meta-line"><strong>Key participants:</strong> Ethan Heilman, Pieter Wuille, moonsettler, Mikhail Kudinov, Alex</p>
+  <p class="meta-line"><strong>Mailing list:</strong> <a href="https://gnusha.org/pi/bitcoindev/CAEM=y+WTqe8=uqChu2vN3HruiJCvFcDMNP+JA0AwyOkaR=z0Cw@mail.gmail.com">Heilman's proposal</a> &middot; <a href="https://gnusha.org/pi/bitcoindev/THqOJuI_s5C8B9jkklN73BB_Hzb9SsiLM6BFp4zFP3zWQoRevKoLVspdwjwh8NxxYbXwv4v6ikpStguW-QEvef4WgBZ7AQDz00P0st91FMA=@wuille.net">Wuille's response</a></p>
+  <p class="meta-line"><strong>Optech:</strong> Cryptographic algorithm-agility discussions (2026)</p>
+  <p class="meta-line"><strong>Transcript:</strong> <a href="https://btctranscripts.com/bitcoin-research-week-2024/security-assumptions-and-post-quantum">Security Assumptions and Post Quantum &mdash; Bitcoin Research Week 2024</a></p>
+
+  <h4>Heilman's proposal</h4>
+  <p>Add cryptographic algorithm agility to Bitcoin &mdash; the ability for users to protect funds with multiple signature algorithms simultaneously.</p>
+
+  <h4>Technical design</h4>
+  <ul>
+    <li><strong>Two-algorithm approach:</strong> DSA1 (Schnorr, efficient, everyday use) + DSA2 (SLH-DSA/SPHINCS+, expensive, emergency fallback)</li>
+    <li>Uses BIP-360's script-tree structure for dual spending paths:
+      <ul>
+        <li>Leaf 1: Schnorr verification (current standard)</li>
+        <li>Leaf 2: SLH-DSA verification (hash-based, ultra-secure)</li>
+      </ul>
+    </li>
+    <li>If Schnorr breaks, holders switch to Leaf 2 without exposing their Schnorr public key</li>
+  </ul>
+
+  <h4>Implementation requirements</h4>
+  <ul>
+    <li><strong>Consensus changes:</strong> Merge BIP-360; add SLH-DSA CHECKSIG opcode</li>
+    <li><strong>Non-consensus:</strong> New wallet standards, multi-algorithm key generation, public-key-reuse prevention</li>
+  </ul>
+
+  <div class="warning">
+    <div class="warn-title">Wuille's devastating counter &mdash; the FancySig thought experiment</div>
+    Adding a new cryptographic primitive changes Bitcoin's security model from &ldquo;secp256k1 is secure&rdquo; to &ldquo;secp256k1 AND FancySig are both secure.&rdquo; If either breaks, all Bitcoin loses value through fungibility contagion. This means:
+    <ul>
+      <li>Individual migration doesn't protect you from systemic value collapse</li>
+      <li>Disabling legacy schemes becomes economically necessary to shift assumptions</li>
+      <li>The resulting chain after such a change may be &ldquo;unrecognizable as Bitcoin&rdquo;</li>
+    </ul>
+  </div>
+
+  <h4>Key positions</h4>
+  <ul>
+    <li><strong>Heilman:</strong> Algorithm agility is essential regardless of CRQC timeline. Per RFC 7696, all cryptographic algorithms eventually weaken. Bitcoin as a multi-generational store of value requires upgrade paths.</li>
+    <li><strong>Wuille:</strong> &ldquo;Bitcoin as a whole, and all its users including those who migrate, are and remain dependent on secp256k1 security as long as many secp256k1-secured coins remain.&rdquo; Fear of potential theft is more damaging than actual theft.</li>
+    <li><strong>AdamISZ / waxwing:</strong> &ldquo;Every honest action of moving to safety looks identical, onchain, to theft.&rdquo; Even a <em>false claim</em> of possessing a CRQC could devastate Bitcoin's value.</li>
+    <li><strong>moonsettler:</strong> Suggested hybrid approach requiring BOTH ECC and PQC signatures simultaneously.</li>
+    <li><strong>Mikhail Kudinov (Blockstream):</strong> Cited Apple (security levels 3&ndash;5 for lattice schemes) and Cloudflare (&ldquo;We'd like to keep a margin for now&rdquo;) as precedents for conservative PQC parameter choices. Falcon level 5 = 3,073 bytes; ML-DSA level 3 = 5,261 bytes.</li>
+    <li><strong>Alex:</strong> Advocated implementing SLH-DSA now for voluntary migration. In the no-quantum scenario, it's unnecessary bloat. In the quantum scenario, without it, Bitcoin faces &ldquo;potential worthlessness.&rdquo;</li>
+    <li><strong>Erik Aronesty:</strong> &ldquo;Bitcoin cannot respond to unproven threats with protocol changes, but we <em>can</em> respond with a bip that allows us to rapidly deploy defense.&rdquo;</li>
+  </ul>
+
+  <blockquote>
+    &ldquo;I worry such an approach, as the default, might slow adoption by making transactions 3x larger prior to a CRQC being practical.&rdquo;
+    <span class="attribution">&mdash; Ethan Heilman</span>
+  </blockquote>
+
+  <blockquote>
+    &ldquo;Bitcoin as a whole, and all its users including those who migrate, are and remain dependent on secp256k1 security as long as many secp256k1-secured coins remain.&rdquo;
+    <span class="attribution">&mdash; Pieter Wuille</span>
+  </blockquote>
+
+  <blockquote>
+    &ldquo;Every honest action of moving to safety looks identical, onchain, to theft.&rdquo;
+    <span class="attribution">&mdash; waxwing / AdamISZ</span>
+  </blockquote>
+
+  <blockquote>
+    &ldquo;Uncertainty and fear about the possibility of theft poses greater risk than actual theft.&rdquo;
+    <span class="attribution">&mdash; Pieter Wuille</span>
+  </blockquote>
+</div>
+
+<!-- Hash-Based Signatures -->
+<div class="proposal" id="sphincs">
+  <h3><span class="num">4.</span> Hash-Based Signatures (SPHINCS+ / SLH-DSA)</h3>
+
+  <p class="meta-line"><strong>Date range:</strong> December 8, 2025 onward</p>
+  <p class="meta-line"><strong>Key participants:</strong> Mikhail Kudinov, Jonas Nick (Blockstream Research)</p>
+  <p class="meta-line"><strong>Mailing list:</strong> <a href="https://gnusha.org/pi/bitcoindev/3e815d03-5e21-41ed-ba1a-4f9b2120a986n@googlegroups.com">Hash-Based Signatures (Kudinov / Nick)</a></p>
+  <p class="meta-line"><strong>Optech:</strong> 2026 hash-based post-quantum signatures; SLH-DSA verification competing with ECC; 2025 SLH-DSA/SPHINCS optimizations</p>
+  <p class="meta-line"><strong>Transcript:</strong> <a href="https://btctranscripts.com/tabconf/2025/post-quantum-cisa:-signature-aggregation-for-bitcoin's-future">Post Quantum CISA: Signature Aggregation for Bitcoin's Future &mdash; TabConf 2025</a></p>
+
+  <h4>Core proposal</h4>
+  <p>Blockstream researchers advocate for SPHINCS+ (SLH-DSA) as Bitcoin's PQC signature scheme, emphasizing its security relies solely on SHA-256 collision resistance &mdash; something Bitcoin already depends on.</p>
+
+  <h4>Signature-size optimization (by adjusting signature limits)</h4>
+  <table>
+    <thead><tr><th>Signature limit</th><th>Size</th></tr></thead>
+    <tbody>
+      <tr><td>2<sup>40</sup></td><td>4,036 bytes</td></tr>
+      <tr><td>2<sup>30</sup></td><td>3,440 bytes</td></tr>
+      <tr><td>2<sup>20</sup></td><td>3,128 bytes</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Security assessment:</strong> NIST Level 1 (128-bit) is sufficient because quantum attacks require ~2<sup>78</sup> Toffoli operations with minimal parallelization gains.</p>
+
+  <p><strong>Key advantage:</strong> Public keys are ~256 bits (compact). Security assumptions reduce to hash function security, which is the most conservative possible foundation.</p>
+
+  <h4>Open questions</h4>
+  <ul>
+    <li>Hardware performance across devices (embedded, mobile, desktop)</li>
+    <li>Whether multiple schemes with different signature limits should be standardized</li>
+    <li>Value of stateful schemes (LMS) alongside stateless (SPHINCS+)</li>
+  </ul>
+
+  <h4>Related: Falcon-512 proposal (Golinelli)</h4>
+  <ul>
+    <li><strong>Date:</strong> January 21&ndash;27, 2026</li>
+    <li><strong>Source:</strong> <a href="https://gnusha.org/pi/bitcoindev/16e01530-e9dd-481f-8c7f-ca9ccafcfcden@googlegroups.com">mailing list thread</a></li>
+    <li>Working integration of Falcon-512 (lattice-based) into Bitcoin Core as a soft fork within P2WPKH mode</li>
+    <li>Falcon offers faster verification (57 &micro;s) than ECDSA (120 &micro;s) despite larger keys / signatures</li>
+    <li>Approaching FIPS standardization</li>
+    <li>Alex noted BIP-360 is a prerequisite and pointed to SHRINCS (324-byte signatures, single opcode, hash-function-only assumptions) as a potentially superior alternative</li>
+  </ul>
+</div>
+
+<!-- Commit-Reveal -->
+<div class="proposal" id="commit-reveal">
+  <h3><span class="num">5.</span> Commit-Reveal Schemes</h3>
+
+  <p>Two distinct proposals address quantum migration through commit-reveal mechanisms.</p>
+
+  <h4>Habovstiak &mdash; Hashed Keys Are Actually Fully Quantum Secure</h4>
+
+  <p class="meta-line"><strong>Date range:</strong> March 16, 2025 onward</p>
+  <p class="meta-line"><strong>Key participant:</strong> Martin Habovstiak</p>
+  <p class="meta-line"><strong>Mailing list:</strong> <a href="https://gnusha.org/pi/bitcoindev/CALkkCJY=dv6cZ_HoUNQybF4-byGOjME3Jt2DRr20yZqMmdJUnQ@mail.gmail.com">Habovstiak's proposal</a></p>
+
+  <p>Challenges the assumption that hashed public keys (P2PKH, P2WPKH) are only partially quantum-resistant. Proposes making them <em>fully</em> quantum secure through a commit-then-reveal protocol:</p>
+  <ol>
+    <li>Obtain Bitcoin on a quantum-resistant script (for fees)</li>
+    <li>Create a transaction with commitment to a QR public-key signature proving private-key knowledge &mdash; without revealing the public key</li>
+    <li>After sufficient confirmations, spend both the original and QR outputs simultaneously</li>
+    <li>Reveal is required for spending; attempting to spend the old output alone becomes invalid</li>
+  </ol>
+
+  <p><strong>Key implications:</strong></p>
+  <ul>
+    <li>Reduces urgency for deploying new PQC schemes</li>
+    <li>&ldquo;Temporarily freezing coins&rdquo; is less catastrophic than outright theft</li>
+    <li>Freezing committed coins would be &ldquo;both immoral and extremely dangerous&rdquo; for Bitcoin's reputation</li>
+    <li>Extended public keys (xpubs) would effectively function as private keys</li>
+  </ul>
+
+  <h4>Wandersleb &mdash; Pre-emptive Commit/Reveal for Quantum-Safe Migration</h4>
+
+  <p class="meta-line"><strong>Date range:</strong> June 2, 2025 onward</p>
+  <p class="meta-line"><strong>Key participant:</strong> Leo Wandersleb (WalletScrutiny)</p>
+  <p class="meta-line"><strong>Mailing list:</strong> <a href="https://gnusha.org/pi/bitcoindev/2c3b7e1c-95dd-4773-a88f-f2cdb37acf4a@gmail.com">Wandersleb's proposal</a></p>
+  <p class="meta-line"><strong>Optech:</strong> 2025 Commit/reveal post-quantum recovery</p>
+
+  <p>Users create and pre-sign transactions moving funds to quantum-safe addresses, then commit via Merkle tree roots in OP_RETURN outputs. This &ldquo;poison pill&rdquo; strategy requires no consensus changes now.</p>
+
+  <p><strong>Mechanism:</strong></p>
+  <ul>
+    <li>Commitment reveals nothing about which UTXOs you own (privacy-preserving)</li>
+    <li>Single hash commitments can cover multiple UTXOs</li>
+    <li>Upon quantum threat, a soft fork could require minimum confirmations on vulnerable transactions</li>
+    <li>Committed users execute pre-signed recovery transactions</li>
+  </ul>
+
+  <p><strong>Key advantage:</strong> Works today with no protocol changes. Preparation happens during the pre-quantum period. Activation mechanism deployed only if / when needed.</p>
+</div>
+
+<!-- Hourglass -->
+<div class="proposal" id="hourglass">
+  <h3><span class="num">6.</span> Hourglass</h3>
+
+  <p class="meta-line"><strong>Date range:</strong> February 10 &ndash; March 6, 2026</p>
+  <p class="meta-line"><strong>Key participants:</strong> Mike Casey, Jameson Lopp, Light, Bob Burnett</p>
+  <p class="meta-line"><strong>Mailing list:</strong> <a href="https://gnusha.org/pi/bitcoindev/9336f5a4-5c28-4c1b-af29-a8462b7a9377n@googlegroups.com">Hourglass V2 (Casey)</a></p>
+  <p class="meta-line"><strong>Optech:</strong> 2026 Hourglass V2 (limiting P2PK spends)</p>
+
+  <h4>Core proposal</h4>
+  <p>Mike Casey proposed limiting P2PK output spending to 1 BTC per block to mitigate potential mass liquidation of early Bitcoin (Satoshi-era) P2PK funds, particularly in a post-quantum scenario.</p>
+
+  <h4>Key positions</h4>
+  <ul>
+    <li><strong>Mike Casey:</strong> Enhanced V2 version with stricter controls; 1 BTC/block limit on P2PK spending.</li>
+    <li><strong>Jameson Lopp:</strong> Endorsed V2 over V1; questioned the arbitrary 1 BTC limit; suggested examining historical P2PK transaction volumes to inform the parameter. Noted it could complement a migration proposal with quantum-resistant spending options.</li>
+  </ul>
+</div>
+
+<!-- Additional Proposals -->
+<div class="proposal" id="additional">
+  <h3><span class="num">7.</span> Additional Proposals</h3>
+
+  <h4>Q-Lock (November 2025, Amarildo)</h4>
+  <p>Two-phase commit-reveal scheme preserving ECDSA while adding hash-based secrets. 64 random secrets per transaction with SHA-256 commitments. ~3 KB per transaction. Block-hash-determined reveal positions prevent prediction. Criticized by Alex for not engaging with existing BIP-360 work.</p>
+
+  <h4>QRAMP Quarantine Mode (January 2026, bnv)</h4>
+  <p class="meta-line"><strong>Source:</strong> <a href="https://gnusha.org/pi/bitcoindev/e2NtSyWxHaZUUHSKA4XYAr8etu7yfXwUTy6gRm456-wWa0UDz_DfoZ9W6ACIVtbMIRjL26yFRCu0iKr5wWfNf0xITLT7EiB-uPYqt2C1e28=@proton.me">mailing list thread</a></p>
+  <p>Middle ground: legacy UTXOs enter &ldquo;quarantine mode&rdquo; &mdash; still spendable but with constraints. Two-phase system: commitment phase (publish on-chain binding), then spend phase (proof of matching mature commitment). Innovative &ldquo;fee sponsorship&rdquo; allows exchanges to publish commitments on behalf of legacy holders.</p>
+
+  <h4>QSAVE &mdash; Quantum Secure Asset Verification &amp; Escrow (August 2025, James T)</h4>
+  <p class="meta-line"><strong>Source:</strong> <a href="https://gnusha.org/pi/bitcoindev/SN6PR12MB2735280A252DD62231D1320AA523A@SN6PR12MB2735.namprd12.prod.outlook.com">mailing list thread</a></p>
+  <p>Proposes a &ldquo;non-sovereign wealth fund&rdquo; providing protective custody for quantum-vulnerable Bitcoin. Identifies 3.5&ndash;5.5 million BTC (17&ndash;28% of supply) with exposed public keys. Recovery via cryptographic proof (pre-quantum) or identity verification (post-quantum). Governance via three councils with quadratic voting.</p>
+  <p><strong>Universally rejected.</strong> conduition called it &ldquo;impractical and un-scaleable.&rdquo; &ldquo;No one who owns Bitcoin would run a node which subscribes to such consensus rules.&rdquo; KYC-based recovery called &ldquo;DOA.&rdquo;</p>
+
+  <h4>Post-Quantum HD Wallets (March 2026, conduition)</h4>
+  <p class="meta-line"><strong>Source:</strong> <a href="https://gnusha.org/pi/bitcoindev/03e2dd41-7161-4779-a4ed-fad8dedd24b1n@googlegroups.com">mailing list thread</a></p>
+  <p>Framework for QR wallet standards maintaining BIP-32/39/44 compatibility. &ldquo;Quantum extended secret keys&rdquo; combining chaincode, secp256k1 key, and SPHINCS secret material. Defers expensive pk_root computation until needed. Supports MuSig2 aggregation for multisig.</p>
+
+  <h4>Post-Quantum BIP-86 Recovery via zk-STARK (April 2026, conduition / Osuntokun)</h4>
+  <p class="meta-line"><strong>Source:</strong> <a href="https://gnusha.org/pi/bitcoindev/CkPcHkjNkIGvlPHuD5JGQJNLKp09px52qracp24h3tdJFiKpd_gMzUEp5vl-p-88B1WCmn2j2XN8XxLp3v-YwRlG1CclK8jiLB5MLEV6Fls=@proton.me">mailing list thread</a></p>
+  <p>Recovery mechanism for Taproot outputs using zero-knowledge proofs of BIP-32 seed knowledge. GPU-accelerated proving in ~2 seconds, 3 GB memory. Active optimization work between conduition and Olaoluwa Osuntokun (Lightning Labs).</p>
+
+  <h4>QRMVL &mdash; Modular Verification Layer (December 2025, Karin Eunji Lee)</h4>
+  <p class="meta-line"><strong>Source:</strong> <a href="https://gnusha.org/pi/bitcoindev/3f2c308b-13c2-47c9-b39e-861236601476n@googlegroups.com">mailing list thread</a></p>
+  <p>Framework for incremental PQC adoption via soft fork. Hybrid hash-based signatures (LMS + SPHINCS+), STARK-style verification, deterministic UTXO-bound LMS indexing. Emphasizes that PQC libraries lack the engineering maturity of secp256k1.</p>
+
+  <h4>Quantum-Resistant Transition Framework (August 2025, Bitcoin Foundation)</h4>
+  <p>Four-phase plan: Phase 1 (0&ndash;2 years) activate PQ witness programs; Phase 2 (5 years) classical UTXOs non-standard; Phase 3 (~8 years) consensus-enforced classical rejection; Phase 4 (optional) ZK recovery. Recommends SPHINCS+-SHAKE256f.</p>
+
+  <h4>Ladder Script (March 2026, Defenwycke)</h4>
+  <p class="meta-line"><strong>Source:</strong> <a href="https://gnusha.org/pi/bitcoindev/590f01a8-d704-4fcc-9dd2-f7c591124575n@googlegroups.com">mailing list thread</a></p>
+  <p>Radical proposal replacing Bitcoin Script with structured &ldquo;typed spending conditions.&rdquo; 59 block types including native FALCON, Dilithium, and SPHINCS+ support. 437 unit tests, running on dedicated signet. The most ambitious but least likely to gain consensus.</p>
+</div>
+
+<div class="ornament">&loz; &loz; &loz;</div>
+
+<!-- ============ PART IV ============ -->
+<div class="part-header" id="part4">
+  <h2><span class="part-num">IV</span> The Legacy Coin Debate</h2>
+</div>
+
+<p>The deepest split in the PQC discussion &mdash; simultaneously a technical, economic, philosophical, and legal problem.</p>
+
+<div class="proposal">
+  <h3>The Philosophical Core</h3>
+
+  <p>Two legitimate Bitcoin values in direct conflict:</p>
+  <ul>
+    <li><strong>&ldquo;Your keys, your coins&rdquo; (property rights):</strong> If you hold the key, the network must honor your spending. Any deviation is confiscation. (AdamISZ, Hunter Beast)</li>
+    <li><strong>&ldquo;Your keys, ONLY your coins&rdquo; (security):</strong> If someone derives your key via quantum computing, they're not the rightful owner. The network should prevent this. (Lopp, Wuille)</li>
+  </ul>
+
+  <p>This is not a technical question. It is a question about what Bitcoin <em>is</em>.</p>
+</div>
+
+<div class="proposal">
+  <h3><span class="num">1.</span> Camp 1 &mdash; Burn / Freeze (Lopp, Wuille leans this way)</h3>
+
+  <h4>Jameson Lopp's position (mailing list)</h4>
+  <ul>
+    <li>Quantum recovery = wealth redistribution to nation-states or corporations with quantum supremacy</li>
+    <li>Proposes announcing a block height after which quantum-vulnerable script types become unspendable</li>
+    <li>4+ year migration window before enforcement</li>
+    <li>~25% of Bitcoin's supply has exposed public keys</li>
+    <li>Quantum computers could enable &ldquo;covert bleeds&rdquo; over weeks / months before detection</li>
+  </ul>
+
+  <h4>Three-phase migration framework</h4>
+  <ul>
+    <li><strong>Phase A (3 years post-BIP-360):</strong> Disallow sending to legacy ECDSA / Schnorr addresses; only P2QRH permitted for new outputs</li>
+    <li><strong>Phase B (2 years after Phase A):</strong> Disable spending from quantum-vulnerable outputs entirely. All unmigrated funds frozen.</li>
+    <li><strong>Phase C (TBD):</strong> Optional recovery via zero-knowledge proofs of BIP-39 seed-phrase possession.</li>
+  </ul>
+
+  <p class="meta-line"><strong>Mailing list sources:</strong>
+    <a href="https://gnusha.org/pi/bitcoindev/CADL_X_cF=UKVa7CitXReMq8nA_4RadCF==kU4YG+0GYN97P6hQ@mail.gmail.com">Against Quantum Recovery</a>
+    &middot;
+    <a href="https://gnusha.org/pi/bitcoindev/CADL_X_fpv-aXBxX+eJ_EVTirkAJGyPRUNqOCYdz5um8zu6ma5Q@mail.gmail.com">Post Quantum Migration</a>
+  </p>
+
+  <h4>BitcoinTalk reception (Thread by Pmalek, July 16 2025)</h4>
+  <p><a href="https://bitcointalk.org/index.php?topic=5550298.0">bitcointalk.org/index.php?topic=5550298.0</a> &mdash; 174+ replies, 16 merits on OP. Forum response was <strong>overwhelmingly against mandatory migration</strong>.</p>
+
+  <blockquote>
+    &ldquo;What flavor do you want your theft?&rdquo;
+    <span class="attribution">&mdash; Jameson Lopp</span>
+  </blockquote>
+
+  <blockquote>
+    &ldquo;Lost coins only make everyone else's coins worth slightly more.&rdquo;
+    <span class="attribution">&mdash; Jameson Lopp (citing Satoshi)</span>
+  </blockquote>
+</div>
+
+<div class="proposal">
+  <h3><span class="num">2.</span> Camp 2 &mdash; Allow Recovery / Censorship Resistance (AdamISZ, Hunter Beast)</h3>
+
+  <h4>waxwing / AdamISZ (JoinMarket creator)</h4>
+  <ul>
+    <li>&ldquo;Bitcoin will 100% fail if confiscation of <em>any</em> type becomes a thing&rdquo;</li>
+    <li>Recovery independent of outside control defines Bitcoin's function</li>
+    <li>Even if &ldquo;half a million btc get spent by someone who has recovered in an unexpected way,&rdquo; that's preferable to breaking censorship resistance</li>
+    <li>Introduces &ldquo;ethical impedance-mismatch&rdquo; &mdash; developers wanting to fix things vs. Bitcoin's core resistance to control</li>
+    <li>Warns that &ldquo;politicians and lawyers&rdquo; will exploit any breach of censorship resistance</li>
+  </ul>
+
+  <h4>Hunter Beast</h4>
+  <ul>
+    <li>Most Bitcoin exists in address types (P2PKH, P2WPKH, P2SH) that don't require immediate migration</li>
+    <li>&ldquo;Bitcoin's Q-day likely won't be sudden.&rdquo;</li>
+    <li>Suggested letting quantum computers free old coins</li>
+  </ul>
+
+  <h4>Michal Kolesar (mailing list)</h4>
+  <ul>
+    <li>Users who understand the threat will voluntarily upgrade</li>
+    <li>Wealth redistribution comparable to discovering lost treasure</li>
+  </ul>
+
+  <h4>BitcoinTalk voices against freezing</h4>
+  <ul>
+    <li><strong>Satofan44:</strong> Phase B &ldquo;would destroy all really long term cold storage setups, cause a lot of congestion and security risk.&rdquo; Establishing precedent for freezing UTXOs poses &ldquo;existential level risk.&rdquo; &ldquo;How we approach this lack of consensus will have a bigger impact on Bitcoin's future than any amount of &lsquo;stolen coins.&rsquo;&rdquo;</li>
+    <li><strong>Medusah:</strong> Freezing &ldquo;precautionarily&rdquo; removes property access, which &ldquo;differs minimally from quantum theft in outcome.&rdquo;</li>
+    <li><strong>PrivacyG:</strong> Deceased relatives, physical Bitcoin collectibles becoming unusable.</li>
+    <li><strong>mindrust:</strong> &ldquo;Hey you have an inactive account...your account will be deleted...recovery won't be possible.&rdquo;</li>
+  </ul>
+
+  <blockquote>
+    &ldquo;Bitcoin will 100% fail if confiscation of <em>any</em> type becomes a thing.&rdquo;
+    <span class="attribution">&mdash; waxwing / AdamISZ</span>
+  </blockquote>
+
+  <blockquote>
+    &ldquo;How we approach this lack of consensus will have a bigger impact on Bitcoin's future than any amount of &lsquo;stolen coins.&rsquo;&rdquo;
+    <span class="attribution">&mdash; Satofan44 (BitcoinTalk)</span>
+  </blockquote>
+
+  <blockquote>
+    &ldquo;Confiscation by the direction of the &lsquo;managers&rsquo; is possible &mdash; this would fundamentally alter Bitcoin's nature.&rdquo;
+    <span class="attribution">&mdash; Satofan44 (BitcoinTalk)</span>
+  </blockquote>
+</div>
+
+<div class="proposal">
+  <h3><span class="num">3.</span> Camp 3 &mdash; Middle Ground (Heilman, Nagaev, bnv)</h3>
+
+  <h4>Ethan Heilman &mdash; Freeze, don't burn</h4>
+  <ul>
+    <li>Vulnerable outputs could be restricted to only spend to <em>other</em> vulnerable outputs (creating separate coin classes)</li>
+    <li>&ldquo;Nothing has been confiscated. After this change, if you want to live in the quantum vulnerable world you can, you are just prevented from harming the rest of Bitcoin.&rdquo;</li>
+    <li>Quantum-vulnerable coins would naturally become worthless</li>
+  </ul>
+
+  <h4>Boris Nagaev &mdash; Temporary timelocks</h4>
+  <ul>
+    <li>Replace permanent freezing with timelocks expiring at a future block height (5&ndash;10 years)</li>
+    <li>Only soft forks needed (no hard fork)</li>
+    <li>&ldquo;If a choice must be made, temporary locking is clearly preferable to permanent freezing&rdquo;</li>
+    <li>Concrete deadlines for Phase C research</li>
+  </ul>
+
+  <h4>bnv &mdash; Quarantine mode</h4>
+  <ul>
+    <li>Legacy UTXOs still spendable but with constraints</li>
+    <li>Two-phase commitment then spend</li>
+    <li>Fee sponsorship allows exchanges to publish commitments on behalf of legacy holders</li>
+  </ul>
+
+  <blockquote>
+    &ldquo;Nothing has been confiscated. After this change, if you want to live in the quantum vulnerable world you can, you are just prevented from harming the rest of Bitcoin.&rdquo;
+    <span class="attribution">&mdash; Ethan Heilman</span>
+  </blockquote>
+</div>
+
+<div class="proposal">
+  <h3>Legal Liability Dimension</h3>
+
+  <p><strong>ArmchairCryptologist (mailing list):</strong> Developers implementing confiscation code could face &ldquo;several billion dollars&rdquo; in liability. If someone later reveals a private key that <em>would have</em> unlocked frozen funds, developers who froze them could be sued. Suggested restricting deactivation to UTXOs dormant 15&ndash;20+ years only.</p>
+
+  <blockquote>
+    &ldquo;Developers make a conscious decision to make a code change that confiscates funds, even with a reasonable heads-up, I feel like some lawyers might be tempted to make an argument that those developers should be held responsible.&rdquo;
+    <span class="attribution">&mdash; ArmchairCryptologist</span>
+  </blockquote>
+</div>
+
+<div class="proposal">
+  <h3>Satoshi's Coins</h3>
+  <ul>
+    <li><strong>Wind_FURY (BitcoinTalk):</strong> If Satoshi &ldquo;burned his private keys, then he himself can't send those large amounts of Bitcoin to a Quantum Resistant address.&rdquo;</li>
+    <li><strong>BlackHatCoiner (BitcoinTalk):</strong> &ldquo;Most of them, including J. Lopp, don't really understand quantum computing.&rdquo;</li>
+    <li>Forum consensus leaned toward accepting inevitable losses on dormant coins rather than implementing censorship mechanisms.</li>
+  </ul>
+</div>
+
+<div class="ornament">&loz; &loz; &loz;</div>
+
+<!-- ============ PART V ============ -->
+<div class="part-header" id="part5">
+  <h2><span class="part-num">V</span> Key Voices</h2>
+</div>
+
+<table>
+  <thead><tr><th>Name</th><th>Affiliation</th><th>Primary Position</th></tr></thead>
+  <tbody>
+    <tr><td>Pieter Wuille</td><td>Bitcoin Core</td><td>Cryptographic agility is limited by collective security assumptions; supports mandatory migration if threat becomes credible</td></tr>
+    <tr><td>Ethan Heilman</td><td>&mdash;</td><td>Algorithm agility is essential; freeze (don't burn) vulnerable coins; dual-algorithm design</td></tr>
+    <tr><td>Jameson Lopp</td><td>Casa</td><td>Burn quantum-vulnerable coins; mandatory three-phase migration</td></tr>
+    <tr><td>Hunter Beast / conduition</td><td>BIP-360 author</td><td>Oppose confiscation; PQ output types needed now; HD wallet standards; zk-STARK recovery</td></tr>
+    <tr><td>waxwing / AdamISZ</td><td>JoinMarket creator</td><td>Censorship resistance paramount; confiscation = Bitcoin failure</td></tr>
+    <tr><td>Matt Corallo</td><td>Spiral / Bitcoin Core</td><td>Seedphrase recovery is key; separate PQ output type unnecessary</td></tr>
+    <tr><td>Mikhail Kudinov</td><td>Blockstream Research</td><td>SPHINCS+ with optimized parameters; conservative security margins</td></tr>
+    <tr><td>Jonas Nick</td><td>Blockstream Research</td><td>Hash-based signature optimization</td></tr>
+    <tr><td>Agustin Cruz</td><td>QRAMP author</td><td>Mandatory migration with deadline</td></tr>
+    <tr><td>Dustin Ray</td><td>&mdash;</td><td>Forced migration (not confiscation) for P2PKH specifically</td></tr>
+    <tr><td>Leo Wandersleb</td><td>WalletScrutiny</td><td>Pre-emptive commit / reveal (no consensus changes needed now)</td></tr>
+    <tr><td>Erik Aronesty</td><td>&mdash;</td><td>Quantum canary via deterministic test key</td></tr>
+    <tr><td>Martin Habovstiak</td><td>&mdash;</td><td>Commit-reveal makes hashed keys fully quantum secure</td></tr>
+    <tr><td>Giulio Golinelli</td><td>&mdash;</td><td>Falcon-512 integration proof-of-concept</td></tr>
+    <tr><td>Olaoluwa Osuntokun</td><td>Lightning Labs</td><td>zk-STARK BIP-86 recovery implementation</td></tr>
+    <tr><td>Boris Nagaev</td><td>&mdash;</td><td>Temporary timelocks instead of permanent freezing</td></tr>
+    <tr><td>Mike Casey</td><td>Hourglass author</td><td>Limit P2PK spending to 1 BTC/block</td></tr>
+    <tr><td>Peter Todd</td><td>&mdash;</td><td>Skeptical about CRQC feasibility timelines</td></tr>
+    <tr><td>Adam Back</td><td>Blockstream CEO</td><td>Estimated &ldquo;20&ndash;40 years&rdquo; before CRQCs</td></tr>
+  </tbody>
+</table>
+
+<h4>BitcoinTalk recurring voices</h4>
+<table>
+  <thead><tr><th>Name</th><th>Role</th><th>Position</th></tr></thead>
+  <tbody>
+    <tr><td>d5000</td><td>&ldquo;Decentralization Maximalist&rdquo; (Legendary)</td><td>Only 5% of coins truly vulnerable; educational outreach suffices; evaluated BIP-360 technically</td></tr>
+    <tr><td>Satofan44</td><td>&mdash;</td><td>Most articulate defender of immutability; UTXO freezing = &ldquo;existential level risk&rdquo;</td></tr>
+    <tr><td>BlackHatCoiner</td><td>&mdash;</td><td>Skeptical of developer PQ claims; bridges technical and philosophical discussion</td></tr>
+    <tr><td>WhyFhy</td><td>&mdash;</td><td>Provided critical technical data on PQ signature sizes and IonQ roadmap</td></tr>
+    <tr><td>AceCryptura</td><td>&mdash;</td><td>Highlighted 25% vulnerable supply and race-condition risks</td></tr>
+    <tr><td>Medusah</td><td>&mdash;</td><td>Freezing &ldquo;differs minimally from quantum theft in outcome&rdquo;</td></tr>
+  </tbody>
+</table>
+
+<div class="ornament">&loz; &loz; &loz;</div>
+
+<!-- ============ PART VI ============ -->
+<div class="part-header" id="part6">
+  <h2><span class="part-num">VI</span> Timeline</h2>
+</div>
+
+<div class="timeline">
+  <div class="tl-item">
+    <div class="tl-year">2018&ndash;2022</div>
+    <div class="tl-text">Early quantum-safe key-exchange discussions; BIP151/NewHope; Taproot quantum-attack analysis.</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-year">2024</div>
+    <div class="tl-text">Quantum-safe address format BIP proposed; Lamport signatures consensus enforcement discussed.</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-year">Feb&ndash;Mar 2025</div>
+    <div class="tl-text">QRAMP BIP proposed (Cruz); Pieter Wuille responds supporting the principle.</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-year">Mar 2025</div>
+    <div class="tl-text">Lopp's &ldquo;Against Allowing Quantum Recovery&rdquo; thread (50+ messages); Habovstiak's commit-reveal proposal.</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-year">Jun 2025</div>
+    <div class="tl-text">d5000's BitcoinTalk evaluation of BIP-360 (23+ replies); Wandersleb's pre-emptive commit / reveal proposal.</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-year">Jul 2025</div>
+    <div class="tl-text">Lopp's three-phase migration proposal; BIP-360 revised (Taproot-based, algorithm-agnostic); Pmalek's BitcoinTalk thread on Lopp's migration BIP (174+ replies).</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-year">Aug 2025</div>
+    <div class="tl-text">QSAVE proposal (universally rejected); Quantum-Resistant Transition Framework.</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-year">Nov 2025</div>
+    <div class="tl-text">Q-Lock proposal (Amarildo).</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-year">Dec 2025</div>
+    <div class="tl-text">Hash-based signatures proposal (Kudinov / Nick, Blockstream); QRMVL (Lee).</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-year">Jan 2026</div>
+    <div class="tl-text">Falcon-512 integration demo (Golinelli); QRAMP Quarantine Mode (bnv).</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-year">Feb 2026</div>
+    <div class="tl-text">Heilman's algorithm-agility proposal (45+ messages); Hourglass V2 (Casey); Wuille's &ldquo;Limitations of Cryptographic Agility&rdquo; response (16+ messages).</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-year">Mar 2026</div>
+    <div class="tl-text">Ladder Script (Defenwycke); Post-Quantum HD Wallets (conduition).</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-year">Apr 2026</div>
+    <div class="tl-text">zk-STARK BIP-86 recovery (conduition / Osuntokun); BIP-360 development ongoing.</div>
+  </div>
+</div>
+
+<div class="ornament">&loz; &loz; &loz;</div>
+
+<!-- ============ PART VII ============ -->
+<div class="part-header" id="part7">
+  <h2><span class="part-num">VII</span> Agreed / Unresolved</h2>
+</div>
+
+<div class="proposal">
+  <h3>What the Community Broadly Agrees On</h3>
+  <ol>
+    <li><strong>Bitcoin needs PQC preparation.</strong> Even quantum skeptics like Peter Todd acknowledge preparation is prudent. The debate is about timing and mechanism, not whether to act.</li>
+    <li><strong>BIP-360 (P2QRH) is the leading infrastructure proposal.</strong> It has a formal BIP number, active development, and provides the address-format foundation regardless of which signature scheme is chosen.</li>
+    <li><strong>SPHINCS+/SLH-DSA is the most conservative PQC choice</strong> because its security reduces to hash-function security &mdash; something Bitcoin already depends on.</li>
+    <li><strong>No current emergency exists.</strong> Even proponents of urgent action acknowledge CRQCs are years to decades away. The goal is preparation, not panic.</li>
+    <li><strong>Extended public keys (xpubs) are a major vulnerability</strong> often overlooked in PQC discussions.</li>
+  </ol>
+</div>
+
+<div class="proposal">
+  <h3>What Remains Unresolved</h3>
+  <ol>
+    <li><strong>The legacy coin problem</strong> &mdash; the central unresolved conflict with no clear resolution.</li>
+    <li><strong>BIP-360 multisig support</strong> &mdash; &ldquo;the single largest obvious omission.&rdquo;</li>
+    <li><strong>BIP-32 compatibility</strong> for PQC key derivation.</li>
+    <li><strong>The &ldquo;canary&rdquo; problem</strong> &mdash; how to detect quantum threats credibly without false alarms.</li>
+    <li><strong>Signature scheme selection</strong> &mdash; SPHINCS+ vs. FALCON vs. ML-DSA vs. hybrids.</li>
+    <li><strong>The zk-STARK recovery mechanism</strong> &mdash; promising but unproven at scale.</li>
+    <li><strong>Governance</strong> &mdash; who decides when to activate emergency measures, and how?</li>
+    <li><strong>The agility question</strong> &mdash; Wuille's fungibility-interdependence argument has no clear resolution.</li>
+    <li><strong>Legal liability</strong> &mdash; ArmchairCryptologist's concern has no technical solution and could constrain action.</li>
+  </ol>
+</div>
+
+<div class="ornament">&loz; &loz; &loz;</div>
+
+<!-- ============ PART VIII ============ -->
+<div class="part-header" id="part8">
+  <h2><span class="part-num">VIII</span> bitcoindev Mailing List Deep Archive</h2>
+</div>
+
+<p>Historical threads from the bitcoindev mailing list (gnusha.org/pi/bitcoindev/), sorted by date (oldest first). These represent the core technical discourse around quantum resistance for Bitcoin, including hash-based signatures, key migration schemes, and the deep philosophical debate over whether exposed keys should be protected.</p>
+
+<ul>
+  <li><a href="https://gnusha.org/pi/bitcoindev/?t=20180301000000">Transition to post-quantum</a> &mdash; 2018-02 (11 messages) &mdash; First serious mailing list discussion of post-quantum migration paths for Bitcoin</li>
+  <li><a href="https://gnusha.org/pi/bitcoindev/?t=20191111164712">Transition to post-quantum (revisited)</a> &mdash; 2019-10 (11 messages) &mdash; Follow-up with updated quantum-computing threat assessment</li>
+  <li><a href="https://gnusha.org/pi/bitcoindev/f7a5d8436d112c01882c666f6a2/">PSA: Taproot loss of quantum protections</a> &mdash; 2021-03 (25 messages) &mdash; Warning that taproot's x-only pubkeys lose hash protection against quantum; major debate</li>
+  <li><a href="https://gnusha.org/pi/bitcoindev/CAJowKgJ5ko2Xac+-Mr9RQgdDKm/">PSA: Taproot loss of quantum protections (follow-up)</a> &mdash; 2021-08 (3 messages) &mdash; Continued discussion of taproot quantum tradeoffs</li>
+  <li><a href="https://gnusha.org/pi/bitcoindev/CAD5xwhjaHdp5Rm2O4fS_M=VX3-/">OP_CAT Makes Bitcoin Quantum Secure</a> &mdash; 2021-07 (6 messages) &mdash; Proposal that OP_CAT enables Winternitz signatures for quantum resistance</li>
+  <li><a href="https://gnusha.org/pi/bitcoindev/CAJowKgLsXnbia-5MeOveOEGVLj/">Simple step one for quantum</a> &mdash; 2022-04 (6 messages) &mdash; Pragmatic first-step proposal for quantum preparation</li>
+  <li><a href="https://gnusha.org/pi/bitcoindev/573ba0d7-522c-424e-898f-caa780c6ecf0n@googlegroups.com/">51% Attack via Difficulty Increase with a Small Quantum Miner</a> &mdash; 2024-03 (2 messages) &mdash; Analysis of quantum mining attack vectors</li>
+  <li><a href="https://gnusha.org/pi/bitcoindev/62fd28ab-e8b5-4cfc-b5ae-0d5a033af057n@googlegroups.com/">Proposing a P2QRH BIP towards a quantum resistant soft fork</a> &mdash; 2024-07 (6 messages) &mdash; Hunter Beast's BIP-360 proposal for Pay-to-Quantum-Resistant-Hash</li>
+  <li><a href="https://gnusha.org/pi/bitcoindev/?q=QRAMP+quantum">Proposal for QRAMP BIP</a> &mdash; 2025-03 (17 messages) &mdash; Quantum-Resistant Address Migration Protocol proposal</li>
+  <li><a href="https://gnusha.org/pi/bitcoindev/?q=against+allowing+quantum+recovery">Against Allowing Quantum Recovery of Bitcoin</a> &mdash; 2025-07 (50 messages) &mdash; The deepest philosophical split: should exposed-key coins be confiscatable? &ldquo;Your keys, your coins&rdquo; vs &ldquo;your keys, ONLY your coins&rdquo;</li>
+  <li><a href="https://gnusha.org/pi/bitcoindev/?q=falcon+post+quantum+signature">Falcon Post-Quantum Signature Scheme</a> &mdash; 2026-01 (13 messages) &mdash; Evaluation of NIST-selected Falcon lattice-based signatures for Bitcoin</li>
+  <li><a href="https://gnusha.org/pi/bitcoindev/?q=algorithm+agility+quantum">Algorithm Agility for Bitcoin</a> &mdash; 2026-02 (45 messages) &mdash; Designing Bitcoin's cryptographic upgrade path for unknown future threats</li>
+</ul>
+
+<!-- ============ PART IX ============ -->
+<div class="part-header" id="part9">
+  <h2><span class="part-num">IX</span> BitcoinTalk Deep Archive</h2>
+</div>
+
+<p>Historical community discussions from BitcoinTalk.org, sorted by engagement (reply count).</p>
+
+<ul>
+  <li><a href="https://bitcointalk.org/index.php?topic=5244940.0">Pollard's kangaroo ECDLP solver</a> &mdash; Jean_Luc (2,928 replies, 63,631 views)</li>
+  <li><a href="https://bitcointalk.org/index.php?topic=5517607.0">Solving ECDLP with Kangaroos: Part 1 + 2 + RCKangaroo</a> &mdash; RetiredCoder (451 replies, 17,370 views)</li>
+  <li><a href="https://bitcointalk.org/index.php?topic=5550298.0">J. Lopp's Post-Quantum Migration BIP</a> &mdash; Pmalek (179 replies, 3,518 views)</li>
+  <li><a href="https://bitcointalk.org/index.php?topic=5157696.0">I don't believe Quantum Computing will ever threaten Bitcoin</a> &mdash; Macadonian (173 replies, 5,820 views)</li>
+  <li><a href="https://bitcointalk.org/index.php?topic=5394249.0">lattice-attack &#124;&#124; how to run without error</a> &mdash; mausuv (122 replies, 3,639 views)</li>
+  <li><a href="https://bitcointalk.org/index.php?topic=5381812.0">Can Quantum Computers destroy Blockchain and Bitcoins (SHA-256 specifically)</a> &mdash; crashedanon (97 replies, 1,840 views)</li>
+  <li><a href="https://bitcointalk.org/index.php?topic=1984737.0">Will quantum computing kill crypto?</a> &mdash; crypto33 (84 replies, 9,184 views)</li>
+  <li><a href="https://bitcointalk.org/index.php?topic=5472660.0">Researcher Claims to Crack RSA-2048 With Quantum Computer</a> &mdash; larry_vw_1955 (73 replies, 1,372 views)</li>
+  <li><a href="https://bitcointalk.org/index.php?topic=5546745.0">Bitcoin must upgrade or fall victim to quantum computing in 5 years</a> &mdash; Btcalysis (70 replies, 1,357 views)</li>
+  <li><a href="https://bitcointalk.org/index.php?topic=5191219.0">Game theory involving Quantum Resistance protocol</a> &mdash; pereira4 (69 replies, 923 views)</li>
+  <li><a href="https://bitcointalk.org/index.php?topic=5177973.0">Bitcoin's race to outrun the quantum computer</a> &mdash; Hydrogen (53 replies, 1,546 views)</li>
+  <li><a href="https://bitcointalk.org/index.php?topic=5467581.0">The Quantum Threat to Bitcoin: Implications for Miners, Nodes, and Wallets</a> &mdash; Davidvictorson (51 replies, 907 views)</li>
+  <li><a href="https://bitcointalk.org/index.php?topic=5512304.0">5-7 kangaroo method</a> &mdash; kTimesG (41 replies, 1,270 views)</li>
+  <li><a href="https://bitcointalk.org/index.php?topic=5576797.0">kangaroo-wild with precomputed (and chosen) DP</a> &mdash; arulbero (39 replies, 586 views)</li>
+  <li><a href="https://bitcointalk.org/index.php?topic=1869961.0">Quantum computers to crack SHA256 &mdash; when will that become reality?</a> &mdash; onemanatatime (37 replies, 8,284 views)</li>
+</ul>
+
+<!-- ============ PART X ============ -->
+<div class="part-header" id="part10">
+  <h2><span class="part-num">X</span> Stacker News Deep Archive</h2>
+</div>
+
+<p>Community discussions from <a href="https://stacker.news/">Stacker News</a>, sorted by sats (community upvotes). Covers quantum-computing threats to Bitcoin and post-quantum cryptography proposals.</p>
+
+<ul>
+  <li><a href="https://stacker.news/items/735909">Hash-Based Signature Schemes for Post-Quantum Bitcoin</a> &mdash; conduition (16,900 sats, 9 comments)</li>
+  <li><a href="https://stacker.news/items/1468187">Quantum safe bitcoin transactions with no fork.</a> &mdash; Aardvark (2,541 sats, 5 comments)</li>
+  <li><a href="https://stacker.news/items/914792">Against Allowing Quantum Recovery of Bitcoin</a> &mdash; soggycakes (2,217 sats, 2 comments)</li>
+  <li><a href="https://stacker.news/items/995113">Quantum vs Bitcoin: A Visual Breakdown</a> &mdash; bitcoin_devs (1,531 sats, 9 comments)</li>
+  <li><a href="https://stacker.news/items/194782">Bitcoin and Quantum Computing</a> &mdash; SteveZissou (1,358 sats, 21 comments)</li>
+  <li><a href="https://stacker.news/items/1312936">Will Quantum Computing Kill Bitcoin? &mdash; Scott Aaronson with Eli Ben-Sasson</a> &mdash; Scoresby (516 sats, 9 comments)</li>
+  <li><a href="https://stacker.news/items/1419815">Quantum computing firm offers $22,500 Bitcoin prize to crack a private key</a> &mdash; Stackernerd (423 sats, 18 comments)</li>
+  <li><a href="https://stacker.news/items/990705">Bitcoin and Quantum Computing: Current Status and Future Directions [pdf]</a> &mdash; k00b (411 sats, 7 comments)</li>
+  <li><a href="https://stacker.news/items/807602">Silent transition to Post-Quantum Bitcoin outputs</a> &mdash; Rsync25 (313 sats, 0 comments)</li>
+  <li><a href="https://stacker.news/items/896229">Quantum Computing and Bitcoin</a> &mdash; soggycakes (301 sats, 2 comments)</li>
+</ul>
+
+<!-- ============ PART XI ============ -->
+<div class="part-header" id="part11">
+  <h2><span class="part-num">XI</span> Sources</h2>
+</div>
+
+<div class="proposal">
+  <h3>Mailing List (bitcoindev public-inbox)</h3>
+  <p>All at <a href="https://gnusha.org/pi/bitcoindev/"><code>https://gnusha.org/pi/bitcoindev/</code></a>:</p>
+  <table>
+    <thead><tr><th>Thread</th><th>Message ID</th></tr></thead>
+    <tbody>
+      <tr><td>Algorithm Agility (Heilman)</td><td><code>CAEM=y+WTqe8=uqChu2vN3HruiJCvFcDMNP+JA0AwyOkaR=z0Cw@mail.gmail.com</code></td></tr>
+      <tr><td>Cryptographic Agility Limitations (Wuille)</td><td><code>THqOJuI_s5C8B9jkklN73BB_Hzb9SsiLM6BFp4zFP3zWQoRevKoLVspdwjwh8NxxYbXwv4v6ikpStguW-QEvef4WgBZ7AQDz00P0st91FMA=@wuille.net</code></td></tr>
+      <tr><td>Against Quantum Recovery (Lopp)</td><td><code>CADL_X_cF=UKVa7CitXReMq8nA_4RadCF==kU4YG+0GYN97P6hQ@mail.gmail.com</code></td></tr>
+      <tr><td>Post Quantum Migration (Lopp)</td><td><code>CADL_X_fpv-aXBxX+eJ_EVTirkAJGyPRUNqOCYdz5um8zu6ma5Q@mail.gmail.com</code></td></tr>
+      <tr><td>BIP-360 Update (Hunter Beast)</td><td><code>8797807d-e017-44e2-b419-803291779007n@googlegroups.com</code></td></tr>
+      <tr><td>BIP-360 Changes (Heilman)</td><td><code>CAEM=y+W=rtU2PLmHve6pUVkMQQmqT67KOg=9hp5oMspuHrgMow@mail.gmail.com</code></td></tr>
+      <tr><td>Hash-Based Signatures (Kudinov / Nick)</td><td><code>3e815d03-5e21-41ed-ba1a-4f9b2120a986n@googlegroups.com</code></td></tr>
+      <tr><td>Falcon Proposal (Golinelli)</td><td><code>16e01530-e9dd-481f-8c7f-ca9ccafcfcden@googlegroups.com</code></td></tr>
+      <tr><td>QRAMP (Cruz)</td><td><code>08a544fa-a29b-45c2-8303-8c5bde8598e7n@googlegroups.com</code></td></tr>
+      <tr><td>Hashed Keys QR (Habovstiak)</td><td><code>CALkkCJY=dv6cZ_HoUNQybF4-byGOjME3Jt2DRr20yZqMmdJUnQ@mail.gmail.com</code></td></tr>
+      <tr><td>Commit / Reveal (Wandersleb)</td><td><code>2c3b7e1c-95dd-4773-a88f-f2cdb37acf4a@gmail.com</code></td></tr>
+      <tr><td>QSAVE (James T)</td><td><code>SN6PR12MB2735280A252DD62231D1320AA523A@SN6PR12MB2735.namprd12.prod.outlook.com</code></td></tr>
+      <tr><td>PQ HD Wallets (conduition)</td><td><code>03e2dd41-7161-4779-a4ed-fad8dedd24b1n@googlegroups.com</code></td></tr>
+      <tr><td>zk-STARK Recovery (conduition)</td><td><code>CkPcHkjNkIGvlPHuD5JGQJNLKp09px52qracp24h3tdJFiKpd_gMzUEp5vl-p-88B1WCmn2j2XN8XxLp3v-YwRlG1CclK8jiLB5MLEV6Fls=@proton.me</code></td></tr>
+      <tr><td>In Defense of PQ Output Type (conduition)</td><td><code>6wBygQ_pK40ZpU_CMXfzIy-6LkthOmEh-xd2g9bwUl-f8w2K6G4rUWJEssE2zeJgxyipGe2GrFH9y_TUUI48asqfh7dhi9A2rl7NpWyFW1o=@proton.me</code></td></tr>
+      <tr><td>Wuille on QRAMP</td><td><code>pXZj0cBHqBVPjkNPKBjiNE1BjPHhvRp-MwPaBsQu-s6RTEL9oBJearqZE33A2yz31LNRNUpZstq_q8YMN1VsCY2vByc9w4QyTOmIRCE3BFM=@wuille.net</code></td></tr>
+      <tr><td>Corallo on PQ Output Types</td><td><code>cba894e1-f830-4ad5-9498-09f04faaadf7@mattcorallo.com</code></td></tr>
+      <tr><td>Hourglass V2 (Casey)</td><td><code>9336f5a4-5c28-4c1b-af29-a8462b7a9377n@googlegroups.com</code></td></tr>
+      <tr><td>Ladder Script (Defenwycke)</td><td><code>590f01a8-d704-4fcc-9dd2-f7c591124575n@googlegroups.com</code></td></tr>
+      <tr><td>QRMVL (Lee)</td><td><code>3f2c308b-13c2-47c9-b39e-861236601476n@googlegroups.com</code></td></tr>
+      <tr><td>Quarantine Mode (bnv)</td><td><code>e2NtSyWxHaZUUHSKA4XYAr8etu7yfXwUTy6gRm456-wWa0UDz_DfoZ9W6ACIVtbMIRjL26yFRCu0iKr5wWfNf0xITLT7EiB-uPYqt2C1e28=@proton.me</code></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="proposal">
+  <h3>Bitcoin Transcripts (btctranscripts.com)</h3>
+  <table>
+    <thead><tr><th>Transcript</th><th>URL</th></tr></thead>
+    <tbody>
+      <tr><td>Quantum Computing &mdash; Bitcoin Core Dev Tech 2025</td><td><a href="https://btctranscripts.com/bitcoin-core-dev-tech/2025-02/quantum-computing">link</a></td></tr>
+      <tr><td>Security Assumptions and Post Quantum &mdash; Bitcoin Research Week 2024</td><td><a href="https://btctranscripts.com/bitcoin-research-week-2024/security-assumptions-and-post-quantum">link</a></td></tr>
+      <tr><td>Post Quantum CISA: Signature Aggregation for Bitcoin's Future &mdash; TabConf 2025</td><td><a href="https://btctranscripts.com/tabconf/2025/post-quantum-cisa:-signature-aggregation-for-bitcoin's-future">link</a></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="proposal">
+  <h3>Delving Bitcoin (delvingbitcoin.org)</h3>
+  <table>
+    <thead><tr><th>Thread</th><th>Posts</th><th>Views</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://delvingbitcoin.org/t/proposing-a-p2qrh-bip-towards-a-quantum-resistant-soft-fork/956">Proposing a P2QRH BIP towards a quantum resistant soft fork</a></td><td>10</td><td>4,165</td></tr>
+      <tr><td><a href="https://delvingbitcoin.org/t/shrincs-324-byte-stateful-post-quantum-signatures-with-static-backups/2158">SHRINCS: 324-byte stateful post-quantum signatures with static backups</a></td><td>20</td><td>2,025</td></tr>
+      <tr><td><a href="https://delvingbitcoin.org/t/shrimps-2-5-kb-post-quantum-signatures-across-multiple-stateful-devices/2355">SHRIMPS: 2.5 KB post-quantum signatures across multiple stateful devices</a></td><td>7</td><td>1,391</td></tr>
+      <tr><td><a href="https://delvingbitcoin.org/t/changes-to-bip-360-pay-to-quantum-resistant-hash-p2qrh/1811">Changes to BIP-360 &mdash; Pay to Quantum Resistant Hash (P2QRH)</a></td><td>30</td><td>1,357</td></tr>
+      <tr><td><a href="https://delvingbitcoin.org/t/bitcoin-and-quantum-computing/1730">Bitcoin and Quantum Computing</a></td><td>7</td><td>738</td></tr>
+      <tr><td><a href="https://delvingbitcoin.org/t/post-quantum-hd-wallets-silent-payments-key-aggregation-and-threshold-signatures/1854">Post-Quantum HD-Wallets, Silent Payments, Key Aggregation, and Threshold Signatures</a></td><td>4</td><td>583</td></tr>
+      <tr><td><a href="https://delvingbitcoin.org/t/a-quantum-resistance-script-only-using-op-ctv-op-txhash-and-no-new-signatures/2168">A quantum resistance script only using op_ctv/op_txhash and no new signatures</a></td><td>5</td><td>516</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div style="text-align:center"><a class="back-top" href="#top">&uarr; Back to top</a></div>
+
+<div class="footer">
+  <p><a href="https://magicinternetmath.com">magicinternetmath.com</a><br>
+  Sources: <a href="https://gnusha.org/pi/bitcoindev/">bitcoindev mailing list</a> &middot; <a href="https://bitcoinops.org/en/topics/quantum-resistance/">Bitcoin Optech</a> &middot; <a href="https://bitcointalk.org/index.php?board=6.0">BitcoinTalk</a> &middot; <a href="https://delvingbitcoin.org/">Delving Bitcoin</a> &middot; <a href="https://stacker.news/">Stacker News</a> &middot; <a href="https://btctranscripts.com/">Bitcoin Transcripts</a></p>
+</div>
+
+</div><!-- .main-content -->
+</div><!-- .page-layout -->
+
+<script>
+// Sidebar scroll-spy
+const links = document.querySelectorAll('.sidebar a');
+const sections = [];
+links.forEach(a => {
+  const id = a.getAttribute('href')?.slice(1);
+  if (id) {
+    const el = document.getElementById(id);
+    if (el) sections.push({ el, a });
+  }
+});
+function updateActive() {
+  let current = sections[0];
+  for (const s of sections) {
+    if (s.el.getBoundingClientRect().top <= 120) current = s;
+  }
+  links.forEach(a => a.classList.remove('active'));
+  if (current) current.a.classList.add('active');
+}
+window.addEventListener('scroll', updateActive, { passive: true });
+updateActive();
+</script>
+</body>
+</html>

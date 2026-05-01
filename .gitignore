@@ -1,0 +1,17 @@
+# Local-only Firebase config (committed file is firebase-config.example.js)
+scripts/firebase-config.js
+
+# Vercel
+.vercel/
+
+# OS
+.DS_Store
+
+# Editor
+.idea/
+.vscode/
+*.swp
+
+# Node (in case any tooling appears later)
+node_modules/
+npm-debug.log*
