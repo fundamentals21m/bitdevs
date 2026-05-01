@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self' https://www.gstatic.com https://*.firebaseio.com https://*.googleapis.com https://www.google.com https://www.recaptcha.net https://esm.sh;
+    style-src 'self' https://fonts.googleapis.com 'unsafe-inline';
+    font-src 'self' https://fonts.gstatic.com;
+    img-src 'self' data: https:;
+    connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.cloudfunctions.net https://*.a.run.app wss://*.firebaseio.com wss://relay.damus.io wss://relay.nostr.band wss://nos.lol https://www.google.com https://www.recaptcha.net https://esm.sh;
+    frame-src https://www.google.com https://www.recaptcha.net https://*.magicinternetmath.com;
+    frame-ancestors 'none';
+    base-uri 'self';
+    form-action 'self';
+  ">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔔</text></svg>">
+  <title>Philly BitDevs</title>
+  <meta name="description" content="A Bitcoin developer meetup in Philadelphia. Curated dev research, monthly meetings, and a hub for the local Bitcoin technical community.">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://bitdevs.magicinternetmath.com/">
+  <meta property="og:title" content="Philly BitDevs">
+  <meta property="og:description" content="A Bitcoin developer meetup in Philadelphia. Monthly socratic seminars on Bitcoin protocol research.">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://bitdevs.magicinternetmath.com/">
+  <meta name="twitter:title" content="Philly BitDevs">
+  <meta name="twitter:description" content="A Bitcoin developer meetup in Philadelphia.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/hub.css">
+
+  <script src="./scripts/console-guard.js"></script>
+  <script type="module" src="./scripts/firebase-init.js"></script>
+  <script type="module" src="./scripts/nostrAuth.js"></script>
+  <script type="module" src="./scripts/indexRenderer.js"></script>
+</head>
+<body>
+  <nav>
+    <div class="nav-content">
+      <a href="index.html" class="logo">Philly BitDevs</a>
+      <div style="display: flex; align-items: center; gap: 2rem;">
+        <ul class="nav-links">
+          <li><a href="#about">About</a></li>
+          <li><a href="#next-meeting">Next Meeting</a></li>
+          <li><a href="#resources">Resources</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+        <div id="nostr-auth-container"></div>
+        <button class="hamburger" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <div class="mobile-menu" id="mobile-menu">
+      <a href="#about">About</a>
+      <a href="#next-meeting">Next Meeting</a>
+      <a href="#resources">Resources</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-content">
+        <h1>Philly BitDevs</h1>
+        <p class="hero-subtitle">
+          A Bitcoin developer meetup in Philadelphia. Monthly socratic seminars on Bitcoin
+          protocol research, mempool policy, Lightning, covenants, and the open problems
+          shaping Bitcoin development.
+        </p>
+        <div class="hero-actions">
+          <a href="#next-meeting" class="btn-primary">Next Meeting</a>
+          <a href="#resources" class="btn-secondary">Browse Research</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section id="about" class="section">
+      <div class="section-inner">
+        <h2>About</h2>
+        <p>
+          Philly BitDevs is part of the global
+          <a href="https://bitdevs.org/" target="_blank" rel="noopener">BitDevs</a>
+          family — a network of independent, technically-focused Bitcoin meetups that
+          cover protocol research, BIPs, mempool, Lightning, and security in a socratic,
+          discussion-driven format.
+        </p>
+        <p>
+          We're location-based in Philadelphia and plan to run hybrid (in-person + online)
+          as soon as we have a venue. Inaugural meeting details coming soon.
+        </p>
+      </div>
+    </section>
+
+    <!-- Next Meeting -->
+    <section id="next-meeting" class="section section-alt">
+      <div class="section-inner">
+        <h2>Next Meeting</h2>
+        <div class="meeting-card">
+          <div class="meeting-status">TBD</div>
+          <p>
+            Inaugural Philly BitDevs meeting is being scheduled. Drop your contact info
+            below and we'll let you know when the date is set.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Resources (curated dev research) -->
+    <section id="resources" class="section">
+      <div class="section-inner">
+        <h2>Resources</h2>
+        <p class="section-lede">
+          Curated Bitcoin protocol research and reference material from the
+          <a href="https://magicinternetmath.com" target="_blank" rel="noopener">Magic Internet Math</a>
+          archive. The list below is curated by the Philly BitDevs admin.
+        </p>
+        <div id="resources-list" class="resources-grid">
+          <div class="loading-text">Loading resources…</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="section section-alt">
+      <div class="section-inner">
+        <h2>Contact</h2>
+        <p>
+          Want to attend, host, or sponsor? Reach out:
+        </p>
+        <ul class="contact-list">
+          <li>Email: <span class="placeholder">tbd</span></li>
+          <li>Nostr: <span class="placeholder">tbd</span></li>
+          <li>X/Twitter: <span class="placeholder">tbd</span></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>
+      Philly BitDevs · Part of <a href="https://bitdevs.org/" target="_blank" rel="noopener">BitDevs</a>
+      · Hosted by <a href="https://magicinternetmath.com" target="_blank" rel="noopener">Magic Internet Math</a>
+    </p>
+  </footer>
+</body>
+</html>

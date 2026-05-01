@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self' https://www.gstatic.com https://*.firebaseio.com https://*.googleapis.com https://www.google.com https://www.recaptcha.net https://esm.sh;
+    style-src 'self' https://fonts.googleapis.com 'unsafe-inline';
+    font-src 'self' https://fonts.gstatic.com;
+    img-src 'self' data: https:;
+    connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.cloudfunctions.net https://*.a.run.app wss://*.firebaseio.com https://www.google.com https://www.recaptcha.net wss://relay.damus.io wss://relay.nostr.band wss://nos.lol https://esm.sh;
+    frame-src https://www.google.com https://www.recaptcha.net;
+    frame-ancestors 'none';
+    base-uri 'self';
+    form-action 'self';
+  ">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔔</text></svg>">
+  <title>Admin · Philly BitDevs</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/admin.css">
+
+  <script src="./scripts/console-guard.js"></script>
+  <script type="module" src="./scripts/firebase-init.js"></script>
+  <script type="module" src="./scripts/nostrAuth.js"></script>
+  <script type="module" src="./scripts/adminRenderer.js"></script>
+</head>
+<body>
+  <nav>
+    <div class="nav-content">
+      <a href="index.html" class="logo">Philly BitDevs</a>
+      <div style="display: flex; align-items: center; gap: 2rem;">
+        <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="admin.html" class="active">Admin</a></li>
+        </ul>
+        <div id="nostr-auth-container"></div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="admin-container">
+    <!-- Loading state -->
+    <div id="loading-state" class="loading-container">
+      <div class="loading-spinner"></div>
+      <p class="loading-text">Checking admin access…</p>
+    </div>
+
+    <!-- Access denied state -->
+    <div id="access-denied" class="access-denied" style="display: none;">
+      <div class="error-icon">🔒</div>
+      <h2>Access Denied</h2>
+      <p>You must be logged in with a Nostr account that has admin privileges for this site.</p>
+      <a href="index.html" class="btn-primary">Back to Home</a>
+    </div>
+
+    <!-- Admin content (hidden until authorized) -->
+    <div id="admin-content" style="display: none;">
+      <header class="admin-header">
+        <h1>Resources Admin</h1>
+        <div class="admin-header-actions">
+          <span class="sync-indicator" id="sync-indicator" title="Save status">
+            <span class="sync-dot"></span>
+            <span class="sync-text">Loaded</span>
+          </span>
+          <button class="btn-primary btn-small" id="save-btn" disabled>Save</button>
+          <a href="index.html" class="back-link"><span>&larr;</span> Back</a>
+        </div>
+      </header>
+
+      <p class="admin-lede">
+        Toggle which curated resources show up on the public landing page. Drag rows
+        to reorder. Edit titles, descriptions, and link targets inline. "Internal" items
+        are served from <code>/content/&lt;id&gt;/</code> on this site; "External" items
+        link out.
+      </p>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Curated Resources</h2>
+        </div>
+        <div class="panel-content">
+          <div id="content-list" class="content-list">
+            <!-- Rendered by adminRenderer.js -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

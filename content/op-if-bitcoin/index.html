@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OP_IF in Bitcoin — A Complete Reference</title>
+<meta name="description" content="Every Bitcoin Script pattern, transaction type, and protocol layer that uses opcode 0x63 — HTLCs, Lightning commitments, Ordinals envelopes, vaults, and more.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,500&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:           #0e0c0a;
+    --surface:      #181513;
+    --surface-2:    #221d1a;
+    --border:       #2e2825;
+    --border-soft:  #28221f;
+    --text:         #f4ede2;
+    --text-dim:     #b8ac9a;
+    --text-muted:   #847a6c;
+    --bitcoin:      #f7931a;
+    --bitcoin-dim:  #c56f00;
+    --bitcoin-glow: rgba(247,147,26,0.18);
+    --green:        #5fc97a;
+    --blue:         #7ab5f0;
+    --pink:         #e58cb6;
+    --purple:       #b591e8;
+    --code-bg:      #14110f;
+    --code-border:  #2a2422;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    font-feature-settings: "ss01", "cv01", "cv02";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* ── Top nav strip ── */
+  .top-nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(14,12,10,0.85);
+    backdrop-filter: saturate(180%) blur(14px);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    border-bottom: 1px solid var(--border-soft);
+    padding: 0.85rem 1.6rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.86rem;
+  }
+  .top-nav .brand {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .top-nav .brand .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--bitcoin);
+    box-shadow: 0 0 12px var(--bitcoin-glow);
+  }
+  .top-nav .back {
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  .top-nav .back:hover { color: var(--bitcoin); }
+
+  /* ── Hero ── */
+  .hero {
+    position: relative;
+    padding: 5.5rem 1.8rem 4.5rem;
+    text-align: left;
+    max-width: 880px;
+    margin: 0 auto;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    top: -200px;
+    left: -160px;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, var(--bitcoin-glow) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .hero > * { position: relative; z-index: 1; }
+  .hero .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--bitcoin);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 1.4rem;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--bitcoin-dim);
+    border-radius: 999px;
+    background: rgba(247,147,26,0.06);
+  }
+  .hero h1 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 900;
+    font-size: clamp(2.6rem, 6vw, 4.4rem);
+    line-height: 1;
+    letter-spacing: -0.025em;
+    margin-bottom: 1rem;
+    font-variation-settings: "opsz" 144, "SOFT" 50;
+  }
+  .hero h1 .opif {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    color: var(--bitcoin);
+    font-size: 0.85em;
+    letter-spacing: -0.02em;
+  }
+  .hero .lede {
+    font-size: 1.22rem;
+    color: var(--text-dim);
+    line-height: 1.55;
+    max-width: 60ch;
+    margin-bottom: 2.2rem;
+  }
+  .hero .stats {
+    display: flex;
+    gap: 2.2rem;
+    flex-wrap: wrap;
+    padding-top: 1.6rem;
+    border-top: 1px solid var(--border-soft);
+  }
+  .hero .stat .num {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 1.85rem;
+    color: var(--bitcoin);
+    line-height: 1;
+    margin-bottom: 0.3rem;
+  }
+  .hero .stat .label {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* ── Layout: TOC + main ── */
+  .layout {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1.8rem 5rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 240px;
+    gap: 4rem;
+  }
+  .main {
+    grid-column: 1;
+    max-width: 760px;
+    min-width: 0;
+  }
+  .sidebar {
+    grid-column: 2;
+    position: sticky;
+    top: 5.5rem;
+    align-self: start;
+    height: fit-content;
+    font-size: 0.85rem;
+  }
+  .sidebar .toc-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 0.9rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .sidebar ol {
+    list-style: none;
+    counter-reset: tocnum;
+  }
+  .sidebar ol li {
+    counter-increment: tocnum;
+    margin: 0.4rem 0;
+  }
+  .sidebar ol li a {
+    color: var(--text-dim);
+    text-decoration: none;
+    display: flex;
+    gap: 0.6rem;
+    align-items: baseline;
+    transition: color 0.15s;
+    line-height: 1.4;
+  }
+  .sidebar ol li a::before {
+    content: counter(tocnum, decimal-leading-zero);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+  .sidebar ol li a:hover { color: var(--bitcoin); }
+  @media (max-width: 1024px) {
+    .layout { grid-template-columns: 1fr; gap: 0; }
+    .main { grid-column: 1; }
+    .sidebar { display: none; }
+  }
+
+  /* ── Section headings ── */
+  h2 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 700;
+    font-size: 2.1rem;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin: 4rem 0 1.2rem;
+    color: var(--text);
+    font-variation-settings: "opsz" 144;
+  }
+  h2:first-child { margin-top: 1rem; }
+  h2 .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.55em;
+    color: var(--bitcoin);
+    margin-right: 0.5em;
+    font-weight: 600;
+    letter-spacing: 0;
+    vertical-align: 0.18em;
+  }
+
+  /* ── Pattern cards ── */
+  .pattern {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 1.8rem 1.8rem 1.5rem;
+    margin: 1.5rem 0;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .pattern:hover {
+    border-color: var(--border);
+    transform: translateY(-1px);
+  }
+  .pattern-head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.8rem;
+  }
+  .pattern-num {
+    flex-shrink: 0;
+    width: 2.4rem;
+    height: 2.4rem;
+    background: linear-gradient(135deg, var(--bitcoin) 0%, var(--bitcoin-dim) 100%);
+    color: #fff;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 0.95rem;
+    box-shadow: 0 4px 12px rgba(247,147,26,0.25);
+  }
+  .pattern-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.42rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+  .pattern p { margin: 0.7em 0; color: var(--text-dim); }
+  .pattern p strong { color: var(--text); font-weight: 600; }
+  .pattern p em { color: var(--text); font-style: italic; }
+  .pattern ul { margin: 0.7em 0 0.7em 1.3em; color: var(--text-dim); }
+  .pattern ul li { margin: 0.25em 0; }
+
+  .xref {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.9rem;
+    padding: 0.35rem 0.75rem;
+    background: rgba(247,147,26,0.08);
+    border: 1px solid rgba(247,147,26,0.25);
+    border-radius: 999px;
+    font-size: 0.8rem;
+    color: var(--bitcoin);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+  }
+
+  /* ── Body text ── */
+  p { margin: 1em 0; color: var(--text-dim); max-width: 70ch; }
+  p strong { color: var(--text); font-weight: 600; }
+  p em { color: var(--text); font-style: italic; }
+
+  ul, ol { margin: 1em 0 1em 1.5em; color: var(--text-dim); }
+  li { margin: 0.35em 0; }
+
+  /* ── Inline code ── */
+  code {
+    font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    font-size: 0.85em;
+    background: var(--code-bg);
+    color: var(--bitcoin);
+    padding: 0.13em 0.42em;
+    border-radius: 4px;
+    border: 1px solid var(--code-border);
+  }
+  p strong code, .pattern p strong code { color: var(--bitcoin); }
+
+  /* ── Code blocks ── */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    border-radius: 10px;
+    padding: 1.1em 1.3em;
+    margin: 1.1em 0;
+    font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    font-size: 0.82rem;
+    line-height: 1.7;
+    overflow-x: auto;
+    white-space: pre;
+    color: var(--text-dim);
+    position: relative;
+  }
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+  pre .op    { color: var(--bitcoin); font-weight: 600; }
+  pre .ph    { color: var(--blue); }       /* placeholders <…> */
+  pre .num   { color: var(--purple); }
+  pre .str   { color: var(--green); }
+  pre .cmt   { color: var(--text-muted); font-style: italic; }
+
+  /* ── Tables ── */
+  table {
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 1.2em 0;
+    font-size: 0.9rem;
+    width: 100%;
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  th, td {
+    padding: 0.7em 1em;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  tr:last-child td { border-bottom: none; }
+  th {
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  td { color: var(--text-dim); }
+  tr:nth-child(even) td { background: rgba(255,255,255,0.012); }
+
+  .specimen-table {
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%);
+    border: 1px solid rgba(247,147,26,0.25);
+  }
+  .specimen-table td:first-child {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--bitcoin);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    width: 130px;
+  }
+  .specimen-table td:nth-child(2) { color: var(--text); }
+  .specimen-table .txid {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
+    word-break: break-all;
+    color: var(--blue);
+  }
+  .specimen-table .txid:hover { color: var(--bitcoin); }
+
+  /* ── Links ── */
+  a {
+    color: var(--bitcoin);
+    text-decoration: none;
+    border-bottom: 1px dashed rgba(247,147,26,0.4);
+    transition: border-color 0.15s, color 0.15s;
+  }
+  a:hover { color: #ffae50; border-bottom-color: var(--bitcoin); }
+  .top-nav a, .sidebar a, .xref, .footer-link, .specimen-table a, h1 a, .pattern-head a { border-bottom: none; }
+
+  /* ── Pull quote ── */
+  .pullquote {
+    margin: 1.5em 0;
+    padding: 1.2em 1.5em;
+    border-left: 3px solid var(--bitcoin);
+    background: rgba(247,147,26,0.04);
+    border-radius: 0 10px 10px 0;
+    color: var(--text);
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 1.08em;
+    line-height: 1.5;
+  }
+
+  /* ── Section divider ── */
+  .divider {
+    text-align: center;
+    margin: 3.5rem 0;
+    color: var(--bitcoin-dim);
+    letter-spacing: 1.5em;
+    font-size: 0.7rem;
+    opacity: 0.5;
+  }
+  .divider::before { content: "◆ ◆ ◆"; }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center;
+    padding: 3rem 1.5rem 4rem;
+    color: var(--text-muted);
+    font-size: 0.84rem;
+    border-top: 1px solid var(--border-soft);
+    margin-top: 4rem;
+  }
+  footer a { color: var(--text-dim); border-bottom: 1px dashed var(--border); }
+  footer em { color: var(--text-dim); font-style: italic; }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <div class="brand"><span class="dot"></span>OP_IF in Bitcoin</div>
+  <a class="back" href="https://txbook.magicinternetmath.com/" target="_blank">← txbook</a>
+</nav>
+
+<section class="hero">
+  <div class="eyebrow">◆ Subject Brief</div>
+  <h1>The opcode behind <span class="opif">OP_IF</span> — every place it shows up.</h1>
+  <p class="lede">A complete map of <code>0x63</code>: the conditional plumbing that powers HTLCs, every Lightning channel ever opened, the Ordinals envelope, vault proposals, and a dozen more script patterns scattered across Bitcoin's history.</p>
+  <div class="stats">
+    <div class="stat"><div class="num">12</div><div class="label">Production patterns</div></div>
+    <div class="stat"><div class="num">80M+</div><div class="label">Mainnet appearances</div></div>
+    <div class="stat"><div class="num">0x63</div><div class="label">Single byte</div></div>
+    <div class="stat"><div class="num">2009</div><div class="label">In Bitcoin since block 0</div></div>
+  </div>
+</section>
+
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="toc-title">On this page</div>
+  <ol>
+    <li><a href="#opcode">The opcode</a></li>
+    <li><a href="#patterns">Pattern catalog</a></li>
+    <li><a href="#siblings">Sibling opcodes</a></li>
+    <li><a href="#specimen">Specimen — Inscription #0</a></li>
+    <li><a href="#book-xref">Where it lives in the txbook</a></li>
+    <li><a href="#scope">Note on scope</a></li>
+    <li><a href="#specs">Specifications</a></li>
+  </ol>
+</aside>
+
+<main class="main">
+
+<h2 id="opcode"><span class="num">01</span>The opcode</h2>
+
+<table>
+<tr><th>Property</th><th>Value</th></tr>
+<tr><td>Opcode</td><td><code>OP_IF</code> = <code>0x63</code></td></tr>
+<tr><td>Companions</td><td><code>OP_NOTIF</code> (<code>0x64</code>), <code>OP_ELSE</code> (<code>0x67</code>), <code>OP_ENDIF</code> (<code>0x68</code>)</td></tr>
+<tr><td>Disabled siblings</td><td><code>OP_VERIF</code> (<code>0x65</code>), <code>OP_VERNOTIF</code> (<code>0x66</code>) — fail script if encountered, even inside an unexecuted branch</td></tr>
+<tr><td>Semantics</td><td>Pop top of stack. If non-zero, execute <code>&lt;then&gt;</code>; otherwise execute <code>&lt;else&gt;</code> if present. <code>OP_NOTIF</code> inverts.</td></tr>
+<tr><td>Activated</td><td>Original Bitcoin Script (block 0, January 2009)</td></tr>
+<tr><td>Tapscript change</td><td><a href="https://github.com/bitcoin/bips/blob/master/bip-0342.mediawiki" target="_blank">BIP 342</a> §"MINIMALIF": the popped value must be exactly the empty array (false) or <code>0x01</code> (true). Arbitrary truthy values fail at consensus, not just relay.</td></tr>
+</table>
+
+<p><code>OP_IF</code> is the foundational branching primitive in Bitcoin Script. Every script that admits more than one spending path uses <code>OP_IF</code> or its sibling <code>OP_NOTIF</code>.</p>
+
+<div class="divider"></div>
+
+<h2 id="patterns"><span class="num">02</span>Pattern catalog</h2>
+<p>The 12 distinct production patterns that use <code>OP_IF</code> on Bitcoin mainnet — from a 2-byte plain conditional to the 853-byte tapscript leaves carrying every Ordinal inscription.</p>
+
+<div class="pattern">
+  <div class="pattern-head">
+    <div class="pattern-num">1</div>
+    <div class="pattern-title">The plain two-branch script</div>
+  </div>
+<pre><span class="ph">&lt;witness chooses 1 or empty&gt;</span>
+<span class="op">OP_IF</span>
+   <span class="ph">&lt;branch A — pubkey + OP_CHECKSIG&gt;</span>
+<span class="op">OP_ELSE</span>
+   <span class="ph">&lt;branch B — different pubkey or hash check&gt;</span>
+<span class="op">OP_ENDIF</span></pre>
+  <p>The spender selects which branch executes by pushing <code>1</code> (or any truthy value) or an empty bytestring before the script runs. This is the foundational pattern; everything below is a specialization.</p>
+  <span class="xref">↳ txbook · ch02 §2.4 + ch16 Exercise C1</span>
+</div>
+
+<div class="pattern">
+  <div class="pattern-head">
+    <div class="pattern-num">2</div>
+    <div class="pattern-title">HTLC — Hashed Time-Locked Contract</div>
+  </div>
+  <p>The single most consequential <code>OP_IF</code> pattern in Bitcoin's history. An HTLC says: <em>"Either the recipient produces the preimage of a known hash and takes the funds, or after a timeout the sender can reclaim them."</em></p>
+<pre><span class="op">OP_IF</span>
+    <span class="op">OP_SHA256</span> <span class="ph">&lt;H = SHA256(preimage)&gt;</span> <span class="op">OP_EQUALVERIFY</span>
+    <span class="ph">&lt;recipient_pubkey&gt;</span> <span class="op">OP_CHECKSIG</span>
+<span class="op">OP_ELSE</span>
+    <span class="ph">&lt;expiry&gt;</span> <span class="op">OP_CHECKLOCKTIMEVERIFY OP_DROP</span>
+    <span class="ph">&lt;sender_pubkey&gt;</span> <span class="op">OP_CHECKSIG</span>
+<span class="op">OP_ENDIF</span></pre>
+  <p><strong>Powers</strong>:</p>
+  <ul>
+    <li>Atomic swaps (Bitcoin ↔ Litecoin, Bitcoin Cash, etc.) — same preimage on two chains, different recipients on each side</li>
+    <li>Submarine swaps (on-chain ↔ Lightning) — Loop, Boltz</li>
+    <li>Pre-Lightning payment channels (Spillman, Decker–Wattenhofer)</li>
+    <li>Cross-chain bridges that don't require federations</li>
+  </ul>
+  <span class="xref">↳ txbook · ch16 §16.3.3</span>
+</div>
+
+<div class="pattern">
+  <div class="pattern-head">
+    <div class="pattern-num">3</div>
+    <div class="pattern-title">Lightning <code style="font-size:0.95em">to_local</code> output</div>
+  </div>
+  <p>Every commitment transaction in every Lightning channel ever opened has one of these. Encodes "<strong>either</strong> the counterparty proves I cheated and steals everything (revocation), <strong>or</strong> I wait <code>to_self_delay</code> blocks and take my own money (delayed self-spend)."</p>
+<pre><span class="op">OP_IF</span>
+    <span class="cmt"># Revocation: counterparty has the secret if we breached</span>
+    <span class="ph">&lt;revocationpubkey&gt;</span>
+<span class="op">OP_ELSE</span>
+    <span class="cmt"># Honest delayed self-spend</span>
+    <span class="ph">&lt;to_self_delay&gt;</span> <span class="op">OP_CHECKSEQUENCEVERIFY OP_DROP</span>
+    <span class="ph">&lt;local_delayedpubkey&gt;</span>
+<span class="op">OP_ENDIF</span>
+<span class="op">OP_CHECKSIG</span></pre>
+  <p>Witness paths:</p>
+  <ul>
+    <li><strong>Revocation</strong>: push <code>&lt;revocation_sig&gt;</code> then <code>&lt;1&gt;</code> to take the <code>OP_IF</code> branch.</li>
+    <li><strong>Self-spend</strong>: push <code>&lt;local_delayed_sig&gt;</code> then <code>&lt;&gt;</code> (empty) to take <code>OP_ELSE</code>.</li>
+  </ul>
+  <span class="xref">↳ txbook · ch18 §18.4</span>
+</div>
+
+<div class="pattern">
+  <div class="pattern-head">
+    <div class="pattern-num">4</div>
+    <div class="pattern-title">Lightning offered HTLC</div>
+  </div>
+  <p>When a Lightning node <em>forwards</em> a payment, the outgoing-direction HTLC output has a <strong>nested</strong> <code>OP_IF</code>/<code>OP_NOTIF</code>. Three spending paths in one script.</p>
+<pre><span class="op">OP_DUP OP_HASH160</span> <span class="ph">&lt;RIPEMD160(SHA256(revocationpubkey))&gt;</span> <span class="op">OP_EQUAL</span>
+<span class="op">OP_IF</span>
+    <span class="op">OP_CHECKSIG</span>                                <span class="cmt"># Path 1: revocation</span>
+<span class="op">OP_ELSE</span>
+    <span class="ph">&lt;remote_htlcpubkey&gt;</span> <span class="op">OP_SWAP</span>
+    <span class="op">OP_SIZE</span> <span class="num">32</span> <span class="op">OP_EQUAL</span>
+    <span class="op">OP_NOTIF</span>
+        <span class="cmt"># Path 2: HTLC-timeout (we reclaim after timelock)</span>
+        <span class="op">OP_DROP</span> <span class="num">2</span> <span class="op">OP_SWAP</span> <span class="ph">&lt;local_htlcpubkey&gt;</span> <span class="num">2</span> <span class="op">OP_CHECKMULTISIG</span>
+    <span class="op">OP_ELSE</span>
+        <span class="cmt"># Path 3: peer claims with preimage</span>
+        <span class="op">OP_HASH160</span> <span class="ph">&lt;RIPEMD160(payment_hash)&gt;</span> <span class="op">OP_EQUALVERIFY</span>
+        <span class="op">OP_CHECKSIG</span>
+    <span class="op">OP_ENDIF</span>
+<span class="op">OP_ENDIF</span></pre>
+  <div class="pullquote">This script alone has spawned more papers about Lightning protocol bugs (pinning, replacement-cycling, anchor races) than any other piece of Bitcoin Script.</div>
+  <span class="xref">↳ txbook · ch18 §18.5</span>
+</div>
+
+<div class="pattern">
+  <div class="pattern-head">
+    <div class="pattern-num">5</div>
+    <div class="pattern-title">Lightning received HTLC</div>
+  </div>
+  <p>Mirror of Pattern 4 for the <em>receiving</em> side of a forwarded payment. Same nested-<code>OP_IF</code> shape with paths reversed:</p>
+<pre><span class="op">OP_DUP OP_HASH160</span> <span class="ph">&lt;RIPEMD160(SHA256(revocationpubkey))&gt;</span> <span class="op">OP_EQUAL</span>
+<span class="op">OP_IF</span>
+    <span class="op">OP_CHECKSIG</span>                                <span class="cmt"># revocation</span>
+<span class="op">OP_ELSE</span>
+    <span class="ph">&lt;remote_htlcpubkey&gt;</span> <span class="op">OP_SWAP OP_SIZE</span> <span class="num">32</span> <span class="op">OP_EQUAL</span>
+    <span class="op">OP_IF</span>
+        <span class="cmt"># HTLC-success (we provide preimage)</span>
+        <span class="op">OP_HASH160</span> <span class="ph">&lt;RIPEMD160(payment_hash)&gt;</span> <span class="op">OP_EQUALVERIFY</span>
+        <span class="num">2</span> <span class="op">OP_SWAP</span> <span class="ph">&lt;local_htlcpubkey&gt;</span> <span class="num">2</span> <span class="op">OP_CHECKMULTISIG</span>
+    <span class="op">OP_ELSE</span>
+        <span class="cmt"># Peer reclaims after timeout</span>
+        <span class="op">OP_DROP</span> <span class="ph">&lt;cltv_expiry&gt;</span> <span class="op">OP_CHECKLOCKTIMEVERIFY OP_DROP</span>
+        <span class="op">OP_CHECKSIG</span>
+    <span class="op">OP_ENDIF</span>
+<span class="op">OP_ENDIF</span></pre>
+  <span class="xref">↳ txbook · ch18 §18.5</span>
+</div>
+
+<div class="pattern">
+  <div class="pattern-head">
+    <div class="pattern-num">6</div>
+    <div class="pattern-title">Lightning anchor outputs</div>
+  </div>
+  <p>Uses <code>OP_IFDUP</code> + <code>OP_NOTIF</code> (the sibling family). Anchor outputs let either party CPFP the commitment transaction without needing both signatures.</p>
+<pre><span class="ph">&lt;funding_pubkey&gt;</span> <span class="op">OP_CHECKSIG OP_IFDUP</span>
+<span class="op">OP_NOTIF</span>
+    <span class="op">OP_16 OP_CHECKSEQUENCEVERIFY</span>
+<span class="op">OP_ENDIF</span></pre>
+  <p>Reads as: "if you own the funding key, spend immediately; otherwise wait 16 blocks." <code>OP_IFDUP</code> keeps the value on the stack only when truthy — the trick that fits this in 30-something bytes.</p>
+  <span class="xref">↳ txbook · ch18 §18.7</span>
+</div>
+
+<div class="pattern">
+  <div class="pattern-head">
+    <div class="pattern-num">7</div>
+    <div class="pattern-title">Multipath escrow</div>
+  </div>
+  <p>A general two-path pattern: 2-of-3 multisig <em>or</em> 1-of-1 after timeout. Used by Bisq escrow, OpenBazaar, Lightning Loop, hosted-custody services with timeout fallback.</p>
+<pre><span class="op">OP_IF</span>
+    <span class="cmt"># Cooperative — any 2 of {buyer, seller, arbiter}</span>
+    <span class="num">2</span> <span class="ph">&lt;buyer&gt; &lt;seller&gt; &lt;arbiter&gt;</span> <span class="num">3</span> <span class="op">OP_CHECKMULTISIG</span>
+<span class="op">OP_ELSE</span>
+    <span class="cmt"># Buyer alone after timeout</span>
+    <span class="ph">&lt;expiry&gt;</span> <span class="op">OP_CHECKLOCKTIMEVERIFY OP_DROP</span>
+    <span class="ph">&lt;buyer&gt;</span> <span class="op">OP_CHECKSIG</span>
+<span class="op">OP_ENDIF</span></pre>
+  <span class="xref">↳ txbook · ch16 Exercise C1</span>
+</div>
+
+<div class="pattern">
+  <div class="pattern-head">
+    <div class="pattern-num">8</div>
+    <div class="pattern-title">Vault scripts</div>
+  </div>
+  <p>Proposed but <strong>not activated</strong> as of 2026. Vaults use <code>OP_IF</code> to express "either trigger the unvault delay path, or sweep to cold storage immediately."</p>
+<pre><span class="op">OP_IF</span>
+    <span class="ph">&lt;unvault_template_hash&gt;</span> <span class="op">OP_CHECKTEMPLATEVERIFY OP_DROP</span>
+    <span class="ph">&lt;unvault_delay&gt;</span> <span class="op">OP_CSV OP_DROP</span>
+    <span class="ph">&lt;hot_pubkey&gt;</span> <span class="op">OP_CHECKSIG</span>
+<span class="op">OP_ELSE</span>
+    <span class="ph">&lt;cold_pubkey&gt;</span> <span class="op">OP_CHECKSIG</span>
+<span class="op">OP_ENDIF</span></pre>
+  <p>Status: <a href="https://github.com/bitcoin/bips/blob/master/bip-0119.mediawiki" target="_blank">BIP 119</a> (<code>OP_CHECKTEMPLATEVERIFY</code>), <a href="https://github.com/bitcoin/bips/blob/master/bip-0345.mediawiki" target="_blank">BIP 345</a> (<code>OP_VAULT</code>), and related covenant proposals are in active discussion. None has activated.</p>
+  <span class="xref">↳ txbook · ch20 (passing mention)</span>
+</div>
+
+<div class="pattern">
+  <div class="pattern-head">
+    <div class="pattern-num">9</div>
+    <div class="pattern-title">The Ordinals envelope — <code style="font-size:0.95em">OP_FALSE OP_IF</code></div>
+  </div>
+  <p>The most surprising use of <code>OP_IF</code> in Bitcoin: it's the <em>load-bearing structure</em> of every Ordinals inscription, every BRC-20 token, every recursive inscription, every Runestone commitment that uses Tapscript-based metadata.</p>
+<pre><span class="ph">&lt;inscriber_pubkey&gt;</span> <span class="op">OP_CHECKSIG</span>
+<span class="op">OP_FALSE</span>
+<span class="op">OP_IF</span>
+    <span class="op">OP_PUSH</span> <span class="str">"ord"</span>
+    <span class="op">OP_PUSH</span> <span class="num">0x01</span>
+    <span class="op">OP_PUSH</span> <span class="str">"image/png"</span>           <span class="cmt"># MIME type</span>
+    <span class="op">OP_PUSH</span> <span class="num">0x00</span>
+    <span class="op">OP_PUSH</span> <span class="ph">&lt;…content bytes…&gt;</span>
+<span class="op">OP_ENDIF</span></pre>
+  <p><strong>The trick</strong>: <code>OP_FALSE</code> ensures the <code>OP_IF</code> branch is <strong>never executed</strong>. But the Script <em>parser</em> still reads the bytes inside to find the matching <code>OP_ENDIF</code>. So all the data pushes are syntactically present but semantically dead. The transaction signature only needs to satisfy <code>OP_CHECKSIG</code> at the top — the envelope is purely a witness-data carrier.</p>
+  <p><strong>Why this works only inside Tapscript</strong>: the inscription is the script-path leaf of a Taproot output (P2TR, BIP 341/342). The witness discount means each byte costs 1 WU instead of 4 WU, making it economically viable to carry kilobytes of data. Pre-Taproot scripts have a hard 10,000-byte size limit and no witness discount.</p>
+  <span class="xref">↳ txbook · ch19 §19.2</span>
+</div>
+
+<div class="pattern">
+  <div class="pattern-head">
+    <div class="pattern-num">10</div>
+    <div class="pattern-title">Conditional Schnorr multipath (Tapscript era)</div>
+  </div>
+  <p>Post-Taproot, many multipath conditions migrate from <code>OP_IF</code> to <strong>Taproot script-tree leaves</strong> — different leaves of the merkle tree replace different <code>OP_IF</code> branches, and the whole tree commitment is the merkle root. This is <em>better</em> than <code>OP_IF</code> for privacy: only the leaf actually spent gets revealed; unused branches stay hidden.</p>
+  <p><code>OP_IF</code> still gets used inside individual leaves when the branching isn't worth its own leaf (e.g., a small revocation path bolted onto a single leaf).</p>
+  <span class="xref">↳ txbook · ch12 §12.4</span>
+</div>
+
+<div class="pattern">
+  <div class="pattern-head">
+    <div class="pattern-num">11</div>
+    <div class="pattern-title">Discreet Log Contracts (DLCs)</div>
+  </div>
+  <p>DLCs use <code>OP_IF</code> only minimally — most of the conditional logic is encoded <em>outside the script</em> via adaptor signatures and Contract Execution Transactions (CETs). The on-chain <code>OP_IF</code> usage is in the refund path:</p>
+<pre><span class="op">OP_IF</span>
+    <span class="ph">&lt;2-of-2 between Alice and Bob&gt;</span>
+<span class="op">OP_ELSE</span>
+    <span class="ph">&lt;refund_locktime&gt;</span> <span class="op">OP_CLTV OP_DROP</span>
+    <span class="ph">&lt;2-of-2 same pubkeys&gt;</span>
+<span class="op">OP_ENDIF</span></pre>
+  <p>The interesting part of a DLC happens off-chain in adaptor-signature land; on-chain the script is mundane.</p>
+</div>
+
+<div class="pattern">
+  <div class="pattern-head">
+    <div class="pattern-num">12</div>
+    <div class="pattern-title">Old payment channels (Spillman, CLTV-based)</div>
+  </div>
+  <p>Pre-Lightning, Mike Hearn's Spillman channels and Jeremy Spilman's CLTV refund construction:</p>
+<pre><span class="op">OP_IF</span>
+    <span class="num">2</span> <span class="ph">&lt;alice&gt; &lt;bob&gt;</span> <span class="num">2</span> <span class="op">OP_CHECKMULTISIG</span>
+<span class="op">OP_ELSE</span>
+    <span class="ph">&lt;refund_locktime&gt;</span> <span class="op">OP_CLTV OP_DROP</span>
+    <span class="ph">&lt;alice&gt;</span> <span class="op">OP_CHECKSIG</span>
+<span class="op">OP_ENDIF</span></pre>
+  <p>Effectively dead in practice (replaced by Lightning), but historically significant — these were the proof of concept that taught the community payment channels could work on Bitcoin without consensus changes.</p>
+  <span class="xref">↳ txbook · ch18 §18.1</span>
+</div>
+
+<div class="divider"></div>
+
+<h2 id="siblings"><span class="num">03</span>Sibling opcodes</h2>
+<p>Wherever <code>OP_IF</code> appears, you may also see:</p>
+<table>
+<tr><th>Opcode</th><th>Hex</th><th>Used in</th></tr>
+<tr><td><code>OP_IF</code></td><td><code>0x63</code></td><td>Patterns 1–5, 7–9, 11–12</td></tr>
+<tr><td><code>OP_NOTIF</code></td><td><code>0x64</code></td><td>Patterns 4 (offered HTLC), 6 (anchors)</td></tr>
+<tr><td><code>OP_ELSE</code></td><td><code>0x67</code></td><td>All multi-branch patterns</td></tr>
+<tr><td><code>OP_ENDIF</code></td><td><code>0x68</code></td><td>All — required to close every <code>OP_IF</code>/<code>OP_NOTIF</code></td></tr>
+<tr><td><code>OP_VERIF</code></td><td><code>0x65</code></td><td><strong>Disabled</strong> — fails script unconditionally</td></tr>
+<tr><td><code>OP_VERNOTIF</code></td><td><code>0x66</code></td><td><strong>Disabled</strong> — same</td></tr>
+</table>
+<p>The disabled cousins fail even inside an <em>unexecuted</em> <code>OP_IF</code> branch (per BIP 16 mandatory script flags). This is unusual: most invalid opcodes only fail when actually executed.</p>
+
+<div class="divider"></div>
+
+<h2 id="specimen"><span class="num">04</span>Verified specimen — Inscription #0</h2>
+<p>The cleanest single example of <code>OP_IF</code> in production: <strong>Inscription #0</strong>, the first Ordinal ever, mined by Casey Rodarmor on December 14, 2022.</p>
+<table class="specimen-table">
+<tr><td>txid</td><td><a class="txid" href="https://mempool.space/tx/6fb976ab49dcec017f1e201e84395983204ae1a7c2abf7ced0a85d692e442799" target="_blank">6fb976ab49dcec017f1e201e84395983204ae1a7c2abf7ced0a85d692e442799</a></td></tr>
+<tr><td>Block</td><td>767,430</td></tr>
+<tr><td>Date</td><td>2022-12-14 20:32 UTC</td></tr>
+<tr><td>Size</td><td>1,040 bytes total · 1,286 WU · 321.5 vbytes</td></tr>
+<tr><td>Output type</td><td>P2TR (Taproot)</td></tr>
+<tr><td>Witness</td><td>3 items: 64-byte Schnorr sig, <strong>853-byte tapscript leaf</strong> (containing the envelope), 33-byte control block</td></tr>
+<tr><td>Content</td><td>A 793-byte pixel-art skull (image/png), inscribed inside <code>OP_FALSE OP_IF … OP_ENDIF</code></td></tr>
+</table>
+<p>The 853-byte tapscript leaf is structured exactly as Pattern 9 above: a <code>&lt;schnorr-pubkey&gt; OP_CHECKSIG</code> lead, then <code>OP_FALSE OP_IF</code>, then the Ordinals envelope (<code>"ord"</code> marker + content-type tag + content data), then <code>OP_ENDIF</code>. Every Ordinal minted since (80+ million as of 2026) follows this exact pattern.</p>
+
+<div class="divider"></div>
+
+<h2 id="book-xref"><span class="num">05</span>Where each pattern lives in the txbook</h2>
+<table>
+<tr><th>Chapter</th><th><code>OP_IF</code> use covered</th></tr>
+<tr><td><a href="https://txbook.magicinternetmath.com/ch02.html" target="_blank">ch02 — The Script Machine</a></td><td>Opcode introduction; minimalif rule</td></tr>
+<tr><td><a href="https://txbook.magicinternetmath.com/ch12.html" target="_blank">ch12 — Taproot</a></td><td>Tapscript MINIMALIF rule; script-tree as <code>OP_IF</code> alternative</td></tr>
+<tr><td><a href="https://txbook.magicinternetmath.com/ch13.html" target="_blank">ch13 — Tapscript</a></td><td><code>OP_IF</code> inside leaves; Tapscript dialect restrictions</td></tr>
+<tr><td><a href="https://txbook.magicinternetmath.com/ch16.html" target="_blank">ch16 — Timelocks</a></td><td>HTLC primitive, multipath escrow exercise</td></tr>
+<tr><td><a href="https://txbook.magicinternetmath.com/ch18.html" target="_blank">ch18 — Lightning</a></td><td>All four BOLT 3 outputs (<code>to_local</code>, offered/received HTLC, anchor)</td></tr>
+<tr><td><a href="https://txbook.magicinternetmath.com/ch19.html" target="_blank">ch19 — Ordinals</a></td><td>The <code>OP_FALSE OP_IF</code> envelope</td></tr>
+<tr><td><a href="https://txbook.magicinternetmath.com/ch20.html" target="_blank">ch20 — Runes</a></td><td>Runestone commitment vs. inscription envelope</td></tr>
+<tr><td><a href="https://txbook.magicinternetmath.com/appA.html" target="_blank">appA — Opcode Reference</a></td><td>Full <code>OP_IF</code> / <code>OP_NOTIF</code> / <code>OP_ELSE</code> / <code>OP_ENDIF</code> spec rows</td></tr>
+</table>
+
+<div class="divider"></div>
+
+<h2 id="scope"><span class="num">06</span>Note on "every transaction"</h2>
+<p>Counting individual on-chain <em>transactions</em> containing <code>OP_IF</code> is intractable and not useful: the opcode is plumbing. Order-of-magnitude estimates as of April 2026:</p>
+<table>
+<tr><th>Pattern</th><th>Approx. mainnet usage</th></tr>
+<tr><td>Lightning channel closures (commitment txs + HTLC txs)</td><td>100,000+</td></tr>
+<tr><td>Ordinals inscriptions</td><td>80M+</td></tr>
+<tr><td>Atomic swaps</td><td>low thousands</td></tr>
+<tr><td>CPFP/anchor commitments</td><td>high thousands</td></tr>
+<tr><td>Multipath escrow (Bisq, OpenBazaar)</td><td>tens of thousands</td></tr>
+</table>
+<p>Total <code>OP_IF</code> appearances on mainnet are in the <strong>tens of millions</strong>, but virtually all of them fall into one of the 12 patterns above. The thing that distinguishes them is the surrounding script — the <code>OP_IF</code> itself is just the conditional plumbing.</p>
+
+<div class="divider"></div>
+
+<h2 id="specs"><span class="num">07</span>Specifications</h2>
+<table>
+<tr><th>Spec</th><th>Where to read it</th></tr>
+<tr><td>Original Bitcoin Script</td><td>Bitcoin v0.1 source, January 2009 — <code>script.cpp</code></td></tr>
+<tr><td>BIP 16 (P2SH)</td><td><a href="https://github.com/bitcoin/bips/blob/master/bip-0016.mediawiki" target="_blank">github.com/bitcoin/bips · bip-0016</a> — mandatory script flags</td></tr>
+<tr><td>BIP 65 (CLTV)</td><td><a href="https://github.com/bitcoin/bips/blob/master/bip-0065.mediawiki" target="_blank">github.com/bitcoin/bips · bip-0065</a> — used by HTLCs and vaults</td></tr>
+<tr><td>BIP 112 (CSV)</td><td><a href="https://github.com/bitcoin/bips/blob/master/bip-0112.mediawiki" target="_blank">github.com/bitcoin/bips · bip-0112</a> — used by Lightning <code>to_local</code></td></tr>
+<tr><td>BIP 141 (SegWit)</td><td><a href="https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki" target="_blank">github.com/bitcoin/bips · bip-0141</a> — moves Lightning scripts into witness</td></tr>
+<tr><td>BIP 342 (Tapscript)</td><td><a href="https://github.com/bitcoin/bips/blob/master/bip-0342.mediawiki" target="_blank">github.com/bitcoin/bips · bip-0342</a> — MINIMALIF rule</td></tr>
+<tr><td>BOLT 3 (Lightning)</td><td><a href="https://github.com/lightning/bolts/blob/master/03-transactions.md" target="_blank">lightning/bolts · 03-transactions</a> — every Lightning script form</td></tr>
+<tr><td>Ordinals protocol</td><td><a href="https://docs.ordinals.com/" target="_blank">docs.ordinals.com</a> — the <code>OP_FALSE OP_IF</code> envelope spec</td></tr>
+</table>
+
+</main>
+
+</div>
+
+<footer>
+  Companion to <em><a href="https://txbook.magicinternetmath.com/" target="_blank">Every Byte Tells a Story</a></em> · Imagined by Brian Hirschfield · Magic Internet Math Academy · 2026
+</footer>
+
+</body>
+</html>
