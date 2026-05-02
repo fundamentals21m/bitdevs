@@ -15,3 +15,4 @@ scripts/firebase-config.js
 # Node (in case any tooling appears later)
 node_modules/
 npm-debug.log*
+.vercel

@@ -235,7 +235,6 @@ main.container {
   white-space: nowrap;
   color: var(--muted);
 }
-.tx-table .link-cell .ext { color: var(--orange); }
 .tx-table .link-cell a { color: inherit; }
 
 .tx-empty {

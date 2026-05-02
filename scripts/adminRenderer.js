@@ -66,7 +66,6 @@ function renderRow(item, index) {
       <div class="title-row">
         <span class="title">${escapeHtml(item.title)}</span>
         <span class="id">${escapeHtml(item.id)}</span>
-        <span class="hosting-badge ${escapeHtml(item.hosting)}">${escapeHtml(item.hosting)}</span>
       </div>
       <p class="description">${escapeHtml(item.description)}</p>
       <div class="url">${escapeHtml(item.url)}</div>
@@ -119,23 +118,15 @@ function openEdit(index) {
   form.innerHTML = `
     <label>Title <input name="title" value="${escapeHtml(item.title)}"></label>
     <label>Description <textarea name="description">${escapeHtml(item.description)}</textarea></label>
-    <div class="row">
-      <label>Category
-        <select name="category">
-          <option value="protocol-research" ${item.category === 'protocol-research' ? 'selected' : ''}>Protocol Research</option>
-          <option value="reference" ${item.category === 'reference' ? 'selected' : ''}>Reference</option>
-          <option value="guide" ${item.category === 'guide' ? 'selected' : ''}>Guide</option>
-          <option value="tool" ${item.category === 'tool' ? 'selected' : ''}>Tool</option>
-        </select>
-      </label>
-      <label>Hosting
-        <select name="hosting">
-          <option value="internal" ${item.hosting === 'internal' ? 'selected' : ''}>Internal (/content/&lt;id&gt;/)</option>
-          <option value="external" ${item.hosting === 'external' ? 'selected' : ''}>External (link out)</option>
-        </select>
-      </label>
-    </div>
-    <label>URL <input name="url" value="${escapeHtml(item.url)}"></label>
+    <label>Category
+      <select name="category">
+        <option value="protocol-research" ${item.category === 'protocol-research' ? 'selected' : ''}>Protocol Research</option>
+        <option value="reference" ${item.category === 'reference' ? 'selected' : ''}>Reference</option>
+        <option value="guide" ${item.category === 'guide' ? 'selected' : ''}>Guide</option>
+        <option value="tool" ${item.category === 'tool' ? 'selected' : ''}>Tool</option>
+      </select>
+    </label>
+    <label>URL (path under this site, e.g. /content/&lt;id&gt;/) <input name="url" value="${escapeHtml(item.url)}"></label>
     <div class="actions">
       <button type="button" class="btn-secondary btn-small" data-action="cancel">Cancel</button>
       <button type="button" class="btn-primary btn-small" data-action="apply">Apply</button>
@@ -155,7 +146,6 @@ function openEdit(index) {
       title: form.querySelector('[name="title"]').value.trim(),
       description: form.querySelector('[name="description"]').value.trim(),
       category: form.querySelector('[name="category"]').value,
-      hosting: form.querySelector('[name="hosting"]').value,
       url: form.querySelector('[name="url"]').value.trim(),
     };
     form.remove();

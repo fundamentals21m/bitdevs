@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bitcoin Dev Atlas — Magic Internet Math</title>
+<meta name="description" content="Interactive explorer of Bitcoin protocol development: 69+ topics across covenants, signatures, relay policy, Lightning, and more. Sources from Optech, bitcoindev mailing list, BitcoinTalk, and BIPs.">
+<meta property="og:title" content="Bitcoin Dev Atlas">
+<meta property="og:description" content="Interactive explorer of Bitcoin protocol development topics, proposals, and debates.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://btc-atlas.magicinternetmath.com">
+<meta property="og:image" content="https://btc-atlas.magicinternetmath.com/mim_logo_best4.png">
+<meta property="og:site_name" content="Magic Internet Math">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Bitcoin Dev Atlas">
+<meta name="twitter:description" content="Interactive explorer of Bitcoin protocol development topics, proposals, and debates.">
+<meta name="twitter:image" content="https://btc-atlas.magicinternetmath.com/mim_logo_best4.png">
+<link rel="canonical" href="https://btc-atlas.magicinternetmath.com/">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #08090d; --bg2: #12141c; --bg3: #1a1d2a; --bg-hover: #1e2130;
+  --border: #252836; --text: #b8bcc8; --text-muted: #6b7084; --text-dim: #454860;
+  --heading: #f0f0f5; --accent: #f7931a; --accent-dim: rgba(247,147,26,0.12);
+  --blue: #6fa3e8; --green: #6ee7a0; --purple: #c9a0ff; --red: #ff5566;
+  --teal: #44cccc; --amber: #e8a750;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+::selection { background: rgba(247,147,26,0.25); }
+
+/* Header */
+.header {
+  background: linear-gradient(135deg, #0a0b14, #14162a);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 2rem;
+  display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap;
+}
+.header img { height: 36px; }
+.header h1 { font-size: 1.2rem; font-weight: 800; color: var(--heading); }
+.header h1 span { color: var(--accent); font-family: 'Playfair Display', serif; }
+.header .back { color: var(--text-muted); text-decoration: none; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+.header .back:hover { color: var(--accent); }
+.stats { display: flex; gap: 1.5rem; margin-left: auto; font-size: 0.7rem; color: var(--text-muted); text-align: center; }
+.stats strong { display: block; color: var(--accent); font-size: 1.1rem; }
+
+/* Search */
+.search-bar {
+  padding: 0.8rem 2rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg2);
+  display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+}
+.search-bar input {
+  flex: 1; min-width: 200px; max-width: 500px;
+  padding: 0.55rem 1rem; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 6px; color: var(--text); font-size: 0.88rem; font-family: inherit;
+}
+.search-bar input:focus { outline: none; border-color: var(--accent); }
+.search-bar input::placeholder { color: var(--text-dim); }
+.filter-pills { display: flex; gap: 4px; flex-wrap: wrap; }
+.pill {
+  padding: 4px 10px; border: 1px solid var(--border); border-radius: 14px;
+  font-size: 0.68rem; font-weight: 600; color: var(--text-muted);
+  cursor: pointer; transition: all 0.15s; background: none; font-family: inherit;
+}
+.pill:hover { border-color: var(--text-muted); color: var(--text); }
+.pill.active { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+
+/* Layout */
+.main { display: flex; min-height: calc(100vh - 110px); }
+.topic-list {
+  width: 320px; border-right: 1px solid var(--border);
+  overflow-y: auto; max-height: calc(100vh - 110px); flex-shrink: 0;
+}
+.detail-panel { flex: 1; overflow-y: auto; max-height: calc(100vh - 110px); padding: 2rem 2.5rem; }
+
+/* Topic list items */
+.topic-item {
+  padding: 0.6rem 1.2rem; border-bottom: 1px solid rgba(255,255,255,0.02);
+  cursor: pointer; transition: background 0.12s; display: flex; align-items: center; gap: 0.7rem;
+}
+.topic-item:hover { background: var(--bg-hover); }
+.topic-item.active { background: var(--accent-dim); border-left: 3px solid var(--accent); }
+.topic-name { font-size: 0.82rem; font-weight: 500; flex: 1; }
+.topic-count {
+  font-size: 0.6rem; padding: 2px 7px; border-radius: 10px; font-weight: 700;
+  background: rgba(255,255,255,0.05); color: var(--text-dim);
+}
+.topic-count.many { background: var(--accent-dim); color: var(--accent); }
+.cat-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* Section headers */
+.section-hdr {
+  padding: 0.45rem 1.2rem; font-size: 0.6rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--accent); background: rgba(247,147,26,0.04);
+  border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 1;
+}
+
+/* Detail panel */
+.detail-empty { text-align: center; padding: 6rem 2rem; color: var(--text-dim); }
+.detail-empty h2 { font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--text-muted); }
+.detail-title { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 900; color: var(--heading); margin-bottom: 0.3rem; }
+.detail-meta { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem; display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap; }
+.status-tag {
+  display: inline-block; padding: 2px 10px; border-radius: 12px;
+  font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+}
+.status-deployed { background: rgba(110,231,160,0.12); color: var(--green); }
+.status-active { background: rgba(111,163,232,0.12); color: var(--blue); }
+.status-stalled { background: rgba(255,85,102,0.12); color: var(--red); }
+.definition { font-size: 0.95rem; line-height: 1.7; margin-bottom: 1.5rem; color: var(--text); }
+
+/* Source sections */
+.source-section { margin-bottom: 1.5rem; }
+.source-header {
+  display: flex; align-items: center; gap: 0.5rem;
+  font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--text-muted); margin-bottom: 0.6rem; padding-bottom: 0.4rem;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.source-icon {
+  width: 20px; height: 20px; border-radius: 4px; display: flex; align-items: center;
+  justify-content: center; font-size: 0.7rem; font-weight: 800; color: var(--bg);
+}
+.ref-link {
+  display: block; padding: 0.5rem 0.7rem; margin-bottom: 4px;
+  border-radius: 6px; text-decoration: none; color: var(--text);
+  font-size: 0.85rem; transition: background 0.12s;
+}
+.ref-link:hover { background: var(--bg-hover); color: var(--heading); text-decoration: none; }
+.ref-link .ref-meta { font-size: 0.7rem; color: var(--text-dim); margin-top: 2px; }
+
+/* Related topics */
+.related { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.related-title { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 0.5rem; }
+.related-chip {
+  display: inline-block; padding: 4px 12px; margin: 3px 4px 3px 0;
+  border: 1px solid var(--border); border-radius: 14px;
+  font-size: 0.75rem; color: var(--text-muted); cursor: pointer;
+  transition: all 0.15s; text-decoration: none;
+}
+.related-chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); text-decoration: none; }
+
+/* Quote */
+.quote-block {
+  border-left: 3px solid var(--accent); padding: 0.8rem 1rem; margin: 1rem 0;
+  background: rgba(247,147,26,0.04); border-radius: 0 6px 6px 0;
+  font-style: italic; font-size: 0.88rem; color: var(--heading);
+}
+.quote-attr { font-style: normal; font-size: 0.72rem; color: var(--text-muted); margin-top: 0.3rem; }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .main { flex-direction: column; }
+  .topic-list { width: 100%; max-height: 40vh; border-right: none; border-bottom: 1px solid var(--border); }
+  .detail-panel { max-height: none; }
+  .stats { display: none; }
+  .header { padding: 0.8rem 1rem; }
+  .search-bar { padding: 0.6rem 1rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <a href="https://magicinternetmath.com"><img src="mim_logo_best4.png" alt="MIM"></a>
+  <h1>Bitcoin Dev <span>Atlas</span></h1>
+  <a href="https://magicinternetmath.com" class="back">Hub</a>
+  <div class="stats">
+    <div><strong id="stat-topics">-</strong>topics</div>
+    <div><strong id="stat-sources">-</strong>sources</div>
+    <div><strong id="stat-refs">-</strong>references</div>
+  </div>
+</div>
+
+<div class="search-bar">
+  <input type="text" id="search" placeholder="Search topics — covenants, RBF, Schnorr, Lightning..." autofocus>
+  <div class="filter-pills" id="filters"></div>
+</div>
+
+<div class="main">
+  <div class="topic-list" id="topic-list"></div>
+  <div class="detail-panel" id="detail-panel">
+    <div class="detail-empty">
+      <h2>Select a topic</h2>
+      <p>Browse Bitcoin protocol development topics across Optech, the bitcoindev mailing list, BitcoinTalk, BIPs, and Magic Internet Math courses.</p>
+      <p style="margin-top:1rem;font-size:0.75rem;color:var(--text-dim)">
+        To add a source: edit <code>atlas-data.js</code> &rarr; add to <code>SOURCES</code> object &rarr; add <code>refs</code> entries on topics.
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+// === INLINE DATA ===
+// Bitcoin Development Atlas — topic database
+// To add a new source: (1) add to SOURCES, (2) add refs entries to topics
+// To add a new topic: add an object to TOPICS array
+// Generated from: bitcoinops.org, gnusha.org/pi/bitcoindev, bitcointalk.org
+
+const SOURCES = {
+  optech:      { name: "Bitcoin Optech",         icon: "O", color: "#e8a750", baseUrl: "https://bitcoinops.org" },
+  mailingList: { name: "bitcoindev Mailing List", icon: "M", color: "#6fa3e8", baseUrl: "https://gnusha.org/pi/bitcoindev/" },
+  bitcointalk: { name: "BitcoinTalk Forum",       icon: "B", color: "#6ee7a0", baseUrl: "https://bitcointalk.org" },
+  bips:        { name: "BIP Documents",            icon: "#", color: "#c9a0ff", baseUrl: "https://github.com/bitcoin/bips/blob/master" },
+  mim:         { name: "Magic Internet Math",      icon: "\u221e", color: "#f7931a", baseUrl: "https://magicinternetmath.com" },
+  transcripts: { name: "Bitcoin Transcripts",     icon: "T", color: "#dd6699", baseUrl: "https://btctranscripts.com" },
+  delving:     { name: "Delving Bitcoin",          icon: "D", color: "#88bbdd", baseUrl: "https://delvingbitcoin.org" },
+  stackerNews: { name: "Stacker News",            icon: "S", color: "#ffd700", baseUrl: "https://stacker.news" }
+};
+
+const CATEGORIES = [
+  { id: "soft-forks",   name: "Soft Forks & Script", color: "#e8a750" },
+  { id: "covenants",    name: "Covenants & Vaults",  color: "#ff8855" },
+  { id: "relay",        name: "Tx Relay & Fees",     color: "#6fa3e8" },
+  { id: "signatures",   name: "Signatures & Crypto",  color: "#c9a0ff" },
+  { id: "lightning",    name: "Lightning & L2",       color: "#6ee7a0" },
+  { id: "privacy",      name: "Privacy",              color: "#44cccc" },
+  { id: "mining",       name: "Mining & Consensus",   color: "#ff5566" },
+  { id: "wallets",      name: "Wallets & Tools",      color: "#88aacc" }
+];
+
+const TOPICS = [
+  // ═══════════════════════════════════════
+  //  COVENANTS & VAULTS
+  // ═══════════════════════════════════════
+  {
+    id: "covenants",
+    name: "Covenants",
+    category: "covenants",
+    status: "active",
+    definition: "Spending conditions that restrict not just who can spend a UTXO, but how it can be spent \u2014 constraining the future transaction's outputs, inputs, or other fields.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/covenants/"],
+      mailingList: [
+        { title: "CTV + CSFS: a letter", url: "https://gnusha.org/pi/bitcoindev/a86c2737-db79-4f54-9c1d-51beeb765163n@googlegroups.com/", date: "2025-06", messages: 70 },
+        { title: "Summary: Covenants Support - Bitcoin Wiki", url: "https://gnusha.org/pi/bitcoindev/38a6f252-afe9-4155-a341-11a42a9a9007n@googlegroups.com/", date: "2024-12", messages: 8 },
+        { title: "Implementing Covenants with OP_CHECKSIGFROMSTACKVERIFY", url: "https://gnusha.org/pi/bitcoindev/CAMnpzfork1m1-mnC8ZdJM43opC/", date: "2016-11", messages: 8 },
+        { title: "Recursive covenant opposition, or the absence thereof", url: "https://gnusha.org/pi/bitcoindev/CAGpPWDb6WVQ=VPMV8EJsuajck-/", date: "2022-02", messages: 2 },
+        { title: "CTV, covenants and vaults", url: "https://gnusha.org/pi/bitcoindev/RzE3z11XiwieE88jYt1FX_psUhQ/", date: "2022-04", messages: 1 }
+      ],
+      bips: [],
+      mim: [
+        { name: "Covenants Guide", url: "https://covenants.magicinternetmath.com/" },
+        { name: "BIPs Course", url: "https://bips.magicinternetmath.com/" }
+      ],
+      bitcointalk: [
+        { title: "Can tail emmision be a soft fork", url: "https://bitcointalk.org/index.php?topic=5466502.0", replies: 71 },
+        { title: "BIP 110: Reduced Data Temporary Softfork", url: "https://bitcointalk.org/index.php?topic=5563694.0", replies: 59 },
+        { title: "BIP-110 Soft Fork Started", url: "https://bitcointalk.org/index.php?topic=5572483.0", replies: 53 },
+        { title: "Questions about soft fork", url: "https://bitcointalk.org/index.php?topic=5440459.0", replies: 43 },
+        { title: "CoinCovenants using SCIP signatures, an amusingly bad idea.", url: "https://bitcointalk.org/index.php?topic=278122.0", replies: 35 }
+      ]
+    ,
+      stackerNews: [
+        { title: "Covenants Via Signatures", url: "https://stacker.news/items/205780", sats: 3155 },
+        { title: "Sunday Survey: Do you want covenants?", url: "https://stacker.news/items/661206", sats: 1994 },
+        { title: "Bitcoin Covenants Wiki", url: "https://stacker.news/items/363898", sats: 1451 }
+      ]
+    },
+    transcripts: [
+        { title: "Bitcoin Core Dev Tech: Covenants", url: "https://btctranscripts.com/bitcoin-core-dev-tech/2024-10/covenants" },
+        { title: "Bitcoin Review Podcast: Covenants Introspection Ctv And Activation Impasse", url: "https://btctranscripts.com/bitcoin-review-podcast/covenants-introspection-ctv-and-activation-impasse" },
+        { title: "Bitcoin Review Podcast: Op_Vault For Bitcoin Covenants Panel", url: "https://btctranscripts.com/bitcoin-review-podcast/op_vault-for-bitcoin-covenants-panel" },
+        { title: "Bitcoin Review Podcast: Op_Vault Round 2 Op_Ctv", url: "https://btctranscripts.com/bitcoin-review-podcast/op_vault-round-2-op_ctv" },
+        { title: "Blockchain Protocol Analysis Security Engineering: 2017 01 26 Jeremy Rubin Covenants", url: "https://btctranscripts.com/blockchain-protocol-analysis-security-engineering/2017/2017-01-26-jeremy-rubin-covenants" }
+      ],
+      delving: [
+        { title: "Covenant tools softfork", url: "https://delvingbitcoin.org/t/covenant-tools-softfork/98" },
+        { title: "CTV+CSFS: Can we reach consensus on a first step towards covenants?", url: "https://delvingbitcoin.org/t/ctv-csfs-can-we-reach-consensus-on-a-first-step-towards-covenants/1509" },
+        { title: "Basic vault prototype using OP_CAT", url: "https://delvingbitcoin.org/t/basic-vault-prototype-using-op-cat/576" }
+      ],
+      related: ["op_checktemplateverify","op_checksigfromstack","op_cat","vaults","eltoo","ark"],
+    quotes: [{ text: "if nobody in Core wants to engage at all with consensus changes, then the result is effectively the same as a veto.", author: "Andrew Poelstra" }]
+  },
+  {
+    id: "op_checktemplateverify",
+    name: "OP_CHECKTEMPLATEVERIFY (CTV)",
+    category: "covenants",
+    status: "active",
+    definition: "A proposed opcode (BIP-119) that allows an output to commit to the exact transaction that spends it. The spending transaction must match a hash of version, locktime, scriptSigs, input count, sequences, output count, outputs, and input index.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/op_checktemplateverify/"],
+      mailingList: [
+        { title: "op_ctv still has no technical objections", url: "https://gnusha.org/pi/bitcoindev/CAJowKgK4nQWjaJ96P-E1yABCVOnTxyAGEwuYFUa9WRD8=6U4TA@mail.gmail.com/", date: "2025-11", messages: 5 },
+        { title: "Making the case for CTV+CSFS", url: "https://gnusha.org/pi/bitcoindev/F5vsDVNGXP_hmCvp4kFnptFLBCXOoRxWk9d05kSInq_kXj0ePqVAJGADkBFJxYIGkjk8Pw1gzBonTivH6WUUb4f6mwNCmJIwdXBMrjjQ0lI=@protonmail.com/", date: "2025-06", messages: 14 },
+        { title: "CTV and ANYPREVOUT vault designs", url: "https://gnusha.org/pi/bitcoindev/MtTk5Er--3-2@tutanota.de/T/", date: "2022-01", messages: 1 },
+        { title: "CTV vaults in the wild", url: "https://gnusha.org/pi/bitcoindev/CALZpt+H9LWoZGHu_VzcVoxHra6/", date: "2022-03", messages: 6 },
+        { title: "CTV dramatically improves DLCs", url: "https://gnusha.org/pi/bitcoindev/CAD5xwhiMxGjLAkQAcyb8Fd3H1j/", date: "2022-03", messages: 2 },
+        { title: "CTV BIP review", url: "https://gnusha.org/pi/bitcoindev/20220120183822.GA1237@erisi/", date: "2022-01", messages: 11 }
+      ],
+      bips: [{ number: 119, title: "OP_CHECKTEMPLATEVERIFY", url: "https://github.com/bitcoin/bips/blob/master/bip-0119.mediawiki" }],
+      mim: [{ name: "BIPs Course", url: "https://bips.magicinternetmath.com/" }]
+    ,
+      bitcointalk: [
+        { title: "OP_CHECKTEMPLATEVERIFY", url: "https://bitcointalk.org/index.php?topic=5220520.0", replies: 21 },
+        { title: "BIP119/OP_CTV: is this a unilateral fork, and does anyone care?", url: "https://bitcointalk.org/index.php?topic=5395531.0", replies: 14 },
+        { title: "Covenant opcode proposal OP_CONSTRAINDESTINATION (an alternative to OP_CTV)", url: "https://bitcointalk.org/index.php?topic=5349117.0", replies: 6 }
+      ],
+      stackerNews: [
+        { title: "What are Bitcoin covenants? Explaining CTV and CheckTXHashVerify in simple terms", url: "https://stacker.news/items/455753", sats: 54700 },
+        { title: "TBDXXX Would Require APO BIP 118 OR CTV BIP 119", url: "https://stacker.news/items/177563", sats: 14844 },
+        { title: "Chaincode Labs is doing politics with Bitcoin consensus changes (CTV)", url: "https://stacker.news/items/953956", sats: 10300 }
+      ]
+    },
+    transcripts: [
+        { title: "Bitcoin Review Podcast: Covenants Introspection Ctv And Activation Impasse", url: "https://btctranscripts.com/bitcoin-review-podcast/covenants-introspection-ctv-and-activation-impasse" },
+        { title: "Bitcoin Review Podcast: Op_Vault Round 2 Op_Ctv", url: "https://btctranscripts.com/bitcoin-review-podcast/op_vault-round-2-op_ctv" },
+        { title: "Chaincode Podcast: 2020 02 11 Jeremy Rubin Ctv", url: "https://btctranscripts.com/chaincode-podcast/2020-02-11-jeremy-rubin-ctv" },
+        { title: "Misc: Ctv Bip Review Workshop", url: "https://btctranscripts.com/misc/ctv-bip-review-workshop" }
+      ],
+      delving: [
+        { title: "CTV+CSFS: Can we reach consensus on a first step towards covenants?", url: "https://delvingbitcoin.org/t/ctv-csfs-can-we-reach-consensus-on-a-first-step-towards-covenants/1509" },
+        { title: "How CTV+CSFS improves BitVM bridges", url: "https://delvingbitcoin.org/t/how-ctv-csfs-improves-bitvm-bridges/1591" },
+        { title: "Combined CTV/APO into minimal TXHASH+CSFS", url: "https://delvingbitcoin.org/t/combined-ctv-apo-into-minimal-txhash-csfs/60" }
+      ],
+      related: ["covenants","op_checksigfromstack","vaults","eltoo"],
+    quotes: [{ text: "op_ctv is quite literally not the best at anything. That's the whole point.", author: "Erik Aronesty" }]
+  },
+  {
+    id: "op_checksigfromstack",
+    name: "OP_CHECKSIGFROMSTACK (CSFS)",
+    category: "covenants",
+    status: "active",
+    definition: "A proposed opcode (BIP-348) that verifies a BIP-340 Schnorr signature against an arbitrary message from the stack, rather than the transaction sighash. Deployed on Liquid for 8+ years.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/op_checksigfromstack/"],
+      mailingList: [
+        { title: "CTV + CSFS: a letter", url: "https://gnusha.org/pi/bitcoindev/a86c2737-db79-4f54-9c1d-51beeb765163n@googlegroups.com/", date: "2025-06", messages: 70 },
+        { title: "CHECKSIGFROMSTACK/{Verify} BIP for Bitcoin", url: "https://gnusha.org/pi/bitcoindev/CAD5xwhimPBEV_tLpSPxs9B+XGU/", date: "2021-07", messages: 30 },
+        { title: "TXHASH + CHECKSIGFROMSTACKVERIFY in lieu of CTV and ANYPREVOUT", url: "https://gnusha.org/pi/bitcoindev/CAMZUoK==_4Eqe690B0oiKRopRs/", date: "2022-02", messages: 29 },
+        { title: "CheckSigFromStack for Arithmetic Values", url: "https://gnusha.org/pi/bitcoindev/gke1-m0LNsMpPk9TB2ZeeUGgBza/", date: "2021-07", messages: 6 }
+      ],
+      bips: [{ number: 348, title: "OP_CHECKSIGFROMSTACK", url: "https://github.com/bitcoin/bips/blob/master/bip-0348.mediawiki" }],
+      mim: [{ name: "secp256k1 Course", url: "https://secp256k1.magicinternetmath.com/" }]
+    },
+    related: ["covenants","op_checktemplateverify","schnorr_signatures","eltoo"],
+    quotes: []
+  },
+  {
+    id: "op_cat",
+    name: "OP_CAT",
+    category: "covenants",
+    status: "active",
+    definition: "A proposed opcode to re-enable concatenation of stack elements in tapscript. Disabled by Satoshi in 2010 to prevent exponential memory use; safe under tapscript's 520-byte element limit. Enables tree signatures, Merkle proofs, post-quantum signatures, and covenant emulation.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/op_cat/"],
+      mailingList: [
+        { title: "Proposed BIP for OP_CAT", url: "https://gnusha.org/pi/bitcoindev/CAEM=y+XDB7GGa5BTAWrQHqTqQHBE2VRyd7VWjEb+zCOMzRP+Lg@mail.gmail.com/", date: "2023-10", messages: 10 },
+        { title: "The Cat, BIP draft discussion", url: "https://gnusha.org/pi/bitcoindev/?q=cat+BIP+draft", date: "2025-12", messages: 16 },
+        { title: "OP_CAT Enables Winternitz Signatures", url: "https://gnusha.org/pi/bitcoindev/?q=OP_CAT+winternitz", date: "2025-07", messages: 8 },
+        { title: "OP_CAT Makes Bitcoin Quantum Secure", url: "https://gnusha.org/pi/bitcoindev/CAD5xwhjaHdp5Rm2O4fS_M=VX3-/", date: "2021-07", messages: 6 },
+        { title: "An alternative: OP_CAT & OP_CHECKSIGFROMSTACK", url: "https://gnusha.org/pi/bitcoindev/?t=20190722050210", date: "2019-06", messages: 16 },
+        { title: "MAST with OP_EVAL and OP_CAT", url: "https://gnusha.org/pi/bitcoindev/282c2912327370d30a0d341dcf1/", date: "2015-09", messages: 1 }
+      ],
+      bips: [],
+      mim: [{ name: "Cryptography Math", url: "https://cryptography.magicinternetmath.com/" }]
+    ,
+      bitcointalk: [
+        { title: "Using OP_CAT", url: "https://bitcointalk.org/index.php?topic=764189.0", replies: 45 },
+        { title: "[INFO - DISCUSSION] OP_CAT new draft BIP", url: "https://bitcointalk.org/index.php?topic=5471637.0", replies: 16 },
+        { title: "What does gmaxwell think of OP_CAT and \"Great script restoration\" in 2024?", url: "https://bitcointalk.org/index.php?topic=5497040.0", replies: 12 },
+        { title: "What if we already have OP_CAT?", url: "https://bitcointalk.org/index.php?topic=5505837.0", replies: 7 },
+        { title: "OP_MERKLE (an alternative to OP_CAT, SHASTREAM, SUBSTRING)", url: "https://bitcointalk.org/index.php?topic=5377956.0", replies: 0 }
+      ],
+      stackerNews: [
+        { title: "Blockstream and Co-inventor of Taproot says path for OP_CAT is finally clear!!!", url: "https://stacker.news/items/415617", sats: 3726 },
+        { title: "I made a song about OP_CAT.", url: "https://stacker.news/items/410187", sats: 1310 },
+        { title: "OP_CAT and Schnorr Tricks II", url: "https://stacker.news/items/301132", sats: 699 }
+      ]
+    },
+    transcripts: [
+        { title: "Bitcoin 2024: Unlocking Expressivity With Op Cat", url: "https://btctranscripts.com/bitcoin-2024/unlocking-expressivity-with-op-cat" }
+      ],
+      delving: [
+        { title: "Basic vault prototype using OP_CAT", url: "https://delvingbitcoin.org/t/basic-vault-prototype-using-op-cat/576" },
+        { title: "Emulating curve point scalar multiplication with OP_CAT", url: "https://delvingbitcoin.org/t/emulating-curve-point-scalar-multiplication-with-op-cat/370" },
+        { title: "OP_CAT Use Cases series 2: Merkle Trees", url: "https://delvingbitcoin.org/t/op-cat-use-cases-series-2-merkle-trees/988" }
+      ],
+      related: ["covenants","matt","op_checksigfromstack"],
+    quotes: [{ text: "With this new opcode, the full generality of MATT (including the fraud proofs) can be obtained with just two opcodes: OP_CHECKCONTRACTVERIFY and OP_CAT.", author: "Salvatore Ingala" }]
+  },
+  {
+    id: "vaults",
+    name: "Vaults",
+    category: "covenants",
+    status: "active",
+    definition: "A covenant construction enforcing a time-delayed withdrawal with a clawback path. Withdrawals wait N blocks; during the delay a recovery key can redirect funds to cold storage.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/vaults/"],
+      mailingList: [
+        { title: "OP_VAULT: a new vault proposal", url: "https://gnusha.org/pi/bitcoindev/CAPfvXfL65cneOabmxfOzTZq14xN4vXNaGboq_g15-frM14RqGA@mail.gmail.com/", date: "2023-01", messages: 20 },
+        { title: "Revault: a multi-party vault architecture", url: "https://gnusha.org/pi/bitcoindev/?t=20200601000000", date: "2020-05", messages: 2 },
+        { title: "CTV and ANYPREVOUT vault designs", url: "https://gnusha.org/pi/bitcoindev/MtTk5Er--3-2@tutanota.de/T/", date: "2022-01", messages: 1 },
+        { title: "TAPLEAF_UPDATE_VERIFY covenant opcode", url: "https://gnusha.org/pi/bitcoindev/CAGpPWDYWB+TXMjLSTFw_ti62++/", date: "2021-10", messages: 3 }
+      ],
+      bips: [],
+      mim: [{ name: "BIPs Course", url: "https://bips.magicinternetmath.com/" }]
+    ,
+      bitcointalk: [
+        { title: "Can tail emmision be a soft fork", url: "https://bitcointalk.org/index.php?topic=5466502.0", replies: 71 },
+        { title: "BIP 110: Reduced Data Temporary Softfork", url: "https://bitcointalk.org/index.php?topic=5563694.0", replies: 59 },
+        { title: "BIP-110 Soft Fork Started", url: "https://bitcointalk.org/index.php?topic=5572483.0", replies: 53 },
+        { title: "Questions about soft fork", url: "https://bitcointalk.org/index.php?topic=5440459.0", replies: 43 },
+        { title: "CoinCovenants using SCIP signatures, an amusingly bad idea.", url: "https://bitcointalk.org/index.php?topic=278122.0", replies: 35 }
+      ],
+      stackerNews: [
+        { title: "The BitVault B-SSL vault proposal doesn\'t make any sense", url: "https://stacker.news/items/1260297", sats: 3008 },
+        { title: "AnchorWatch Launches in the U.S. for Customers Holding Between $250K-100M in Btc", url: "https://stacker.news/items/841213", sats: 1805 },
+        { title: "Onramp: Bitcoin-Only Multi-Institution Custody", url: "https://stacker.news/items/565332", sats: 1639 }
+      ]
+    },
+    transcripts: [
+        { title: "Bitcoin Review Podcast: Op_Vault For Bitcoin Covenants Panel", url: "https://btctranscripts.com/bitcoin-review-podcast/op_vault-for-bitcoin-covenants-panel" },
+        { title: "Bitcoin Review Podcast: Op_Vault Round 2 Op_Ctv", url: "https://btctranscripts.com/bitcoin-review-podcast/op_vault-round-2-op_ctv" },
+        { title: "Honey Badger Diaries: 2020 04 24 Kevin Loaec Antoine Poinsot Revault", url: "https://btctranscripts.com/honey-badger-diaries/2020-04-24-kevin-loaec-antoine-poinsot-revault" },
+        { title: "London Bitcoin Devs: 2020 05 19 Socratic Seminar Vaults", url: "https://btctranscripts.com/london-bitcoin-devs/2020-05-19-socratic-seminar-vaults" },
+        { title: "London Bitcoin Devs: 2020 05 26 Kevin Loaec Antoine Poinsot Revault", url: "https://btctranscripts.com/london-bitcoin-devs/2020-05-26-kevin-loaec-antoine-poinsot-revault" }
+      ],
+      delving: [
+        { title: "Basic vault prototype using OP_CAT", url: "https://delvingbitcoin.org/t/basic-vault-prototype-using-op-cat/576" },
+        { title: "OP_VAULT comments", url: "https://delvingbitcoin.org/t/op-vault-comments/521" },
+        { title: "The unsuitability of presigned transactions for vaults", url: "https://delvingbitcoin.org/t/the-unsuitability-of-presigned-transactions-for-vaults/113" }
+      ],
+      related: ["covenants","op_checktemplateverify","matt"],
+    quotes: [{ text: "if you can secure the rescue/abort key you could use the process for the primary", author: "Greg Maxwell" }]
+  },
+  {
+    id: "sighash_anyprevout",
+    name: "SIGHASH_ANYPREVOUT (APO)",
+    category: "covenants",
+    status: "stalled",
+    definition: "A proposed sighash flag (BIP-118) that allows signatures to not commit to the input outpoint being spent, enabling rebindable transactions. Originally designed for LN-Symmetry (Eltoo).",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/sighash_anyprevout/"],
+      mailingList: [
+        { title: "TXHASH + CHECKSIGFROMSTACKVERIFY in lieu of CTV and ANYPREVOUT", url: "https://gnusha.org/pi/bitcoindev/CAMZUoK==_4Eqe690B0oiKRopRs/", date: "2022-02", messages: 29 },
+        { title: "SIGHASH_NOINPUT in Segregated Witness", url: "https://gnusha.org/pi/bitcoindev/87oab0e50u.fsf@rustcorp.com.au/T/#t", date: "2016-02", messages: 8 },
+        { title: "CTV and ANYPREVOUT vault designs", url: "https://gnusha.org/pi/bitcoindev/MtTk5Er--3-2@tutanota.de/T/", date: "2022-01", messages: 1 }
+      ],
+      bips: [{ number: 118, title: "SIGHASH_ANYPREVOUT", url: "https://github.com/bitcoin/bips/blob/master/bip-0118.mediawiki" }],
+      mim: [{ name: "BIPs Course", url: "https://bips.magicinternetmath.com/" }]
+    },
+    related: ["eltoo","covenants","schnorr_signatures"],
+    quotes: []
+  },
+  {
+    id: "matt",
+    name: "MATT / OP_CHECKCONTRACTVERIFY",
+    category: "covenants",
+    status: "active",
+    definition: "Merklize All The Things \u2014 a framework using OP_CHECKCONTRACTVERIFY (CCV) to verify that outputs conform to expected contract states by checking scriptPubKey construction against P2TR parameters.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/matt/"],
+      mailingList: [{ title: "Concrete MATT opcodes", url: "https://gnusha.org/pi/bitcoindev/CAMhCMoFYF+9NL1sqKfn=ma3C_mfQv7mj2fqbqO5WXVwd6vyhLw@mail.gmail.com/", date: "2023-07", messages: 8 }],
+      bips: [],
+      mim: []
+    },
+    transcripts: [
+        { title: "Advancing Bitcoin: 2019 02 07 Matt Corallo Rust Lightning", url: "https://btctranscripts.com/advancing-bitcoin/2019/2019-02-07-matt-corallo-rust-lightning" },
+        { title: "Bitcoin Explained: Why Open Source Matters For Bitcoin", url: "https://btctranscripts.com/bitcoin-explained/why-open-source-matters-for-bitcoin" },
+        { title: "Bitcoinplusplus: Which Bitcoin Opcodes Matter Most", url: "https://btctranscripts.com/bitcoinplusplus/2025-berlin/which-bitcoin-opcodes-matter-most" },
+        { title: "Chaincode Podcast: 2020 03 12 Matt Corallo Compact Blocks Fibre", url: "https://btctranscripts.com/chaincode-podcast/2020-03-12-matt-corallo-compact-blocks-fibre" },
+        { title: "Chaincode Podcast: 2021 05 12 Matt Corallo Ldk", url: "https://btctranscripts.com/chaincode-podcast/2021-05-12-matt-corallo-ldk" }
+      ],
+      delving: [
+        { title: "Verification of RISC-V execution using OP_CCV", url: "https://delvingbitcoin.org/t/verification-of-risc-v-execution-using-op-ccv/313" },
+        { title: "OP_CHECKCONTRACTVERIFY and its amount semantic", url: "https://delvingbitcoin.org/t/op-checkcontractverify-and-its-amount-semantic/1527" },
+        { title: "Optimistic ZK verification using MATT", url: "https://delvingbitcoin.org/t/optimistic-zk-verification-using-matt/1050" }
+      ],
+      related: ["covenants","op_cat","op_checktemplateverify"],
+    quotes: []
+  },
+  {
+    id: "eltoo",
+    name: "LN-Symmetry (Eltoo)",
+    category: "covenants",
+    status: "active",
+    definition: "A payment channel update mechanism where the latest state always wins, replacing Lightning's penalty-based approach. Requires CTV+CSFS or APO. Enables multiparty channels.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/eltoo/"],
+      mailingList: [
+        { title: "eltoo: A Simplified update Mechanism for Lightning and Off-Chain Contracts", url: "https://gnusha.org/pi/bitcoindev/?t=20180501000000", date: "2018-04", messages: 13 }
+      ],
+      bips: [],
+      mim: [{ name: "LN BOLTs Course", url: "https://ln-bolts.magicinternetmath.com/" }]
+    ,
+      bitcointalk: [
+        { title: "[Lightning] Eltoo - Convince me that it is safe enough!", url: "https://bitcointalk.org/index.php?topic=5348537.0", replies: 28 }
+      ]},
+    transcripts: [
+        { title: "Chaincode Podcast: Sighash Anyprevout Ephemeral Anchors And Ln Symmetry Eltoo", url: "https://btctranscripts.com/chaincode-podcast/sighash-anyprevout-ephemeral-anchors-and-ln-symmetry-eltoo" },
+        { title: "Chaincode Residency: 2019 06 25 Christian Decker Eltoo", url: "https://btctranscripts.com/chaincode-residency/2019-06-25-christian-decker-eltoo" }
+      ],
+      delving: [
+        { title: "LN-Symmetry Project Recap", url: "https://delvingbitcoin.org/t/ln-symmetry-project-recap/359" },
+        { title: "[BROKEN] Multi-Party Eltoo with bounded settlement", url: "https://delvingbitcoin.org/t/broken-multi-party-eltoo-with-bounded-settlement/1364" }
+      ],
+      related: ["covenants","op_checksigfromstack","op_checktemplateverify","sighash_anyprevout","ln_penalty"],
+    quotes: []
+  },
+  {
+    id: "ark",
+    name: "Ark Protocol",
+    category: "covenants",
+    status: "active",
+    definition: "A second-layer protocol using virtual UTXOs (vTXOs) that expire after 4 weeks. ASPs create blinded coinjoin sessions every 5 seconds. Recipients receive without inbound liquidity. Needs CTV or APO for non-interactive operation.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/ark/"],
+      mailingList: [{ title: "Ark: An Alternative Privacy-preserving Second Layer", url: "https://gnusha.org/pi/bitcoindev/1300890009.1516890.1684742043892@eu1.myprofessionalmail.com/", date: "2023-05", messages: 5 }],
+      bitcointalk: [{ title: "The Ark FAQ", url: "https://bitcointalk.org/index.php?topic=5505515", replies: 3 },
+        { title: "Won't Bitcoin block size be resolved through simple market economics?", url: "https://bitcointalk.org/index.php?topic=5301075.0", replies: 45 },
+        { title: "Ark: An Alternative Privacy-preserving Second Layer Solution", url: "https://bitcointalk.org/index.php?topic=5454229.0", replies: 24 },
+        { title: "I discovered an intentional arithmetic watermark in secp256k1", url: "https://bitcointalk.org/index.php?topic=5574325.0", replies: 15 },
+        { title: "Ark - New L2 protocol", url: "https://bitcointalk.org/index.php?topic=5453928.0", replies: 13 },
+        { title: "BTC colored coin marketplace in the blockchain", url: "https://bitcointalk.org/index.php?topic=281925.0", replies: 13 }],
+      bips: [],
+      mim: []
+    ,
+      stackerNews: [
+        { title: "Playing Around with Ark", url: "https://stacker.news/items/1060679", sats: 2660 },
+        { title: "Park: Privacy in Ark", url: "https://stacker.news/items/1455970", sats: 1904 },
+        { title: "awesome-ark-protocol - ark(ade) directory site", url: "https://stacker.news/items/1279614", sats: 1123 }
+      ]
+    },
+    transcripts: [
+        { title: "Baltic Honeybadger: Bitcoin As A Novel Market Institution", url: "https://btctranscripts.com/baltic-honeybadger/2018/bitcoin-as-a-novel-market-institution" },
+        { title: "Baltic Honeybadger: Current State Of The Market And Institutional Investors", url: "https://btctranscripts.com/baltic-honeybadger/2018/current-state-of-the-market-and-institutional-investors" },
+        { title: "Bitcoin Core Dev Tech: 2022 10 11 Fee Market", url: "https://btctranscripts.com/bitcoin-core-dev-tech/2022-10/2022-10-11-fee-market" },
+        { title: "Bitcoin Core Dev Tech: Benchmarking", url: "https://btctranscripts.com/bitcoin-core-dev-tech/2025-02/benchmarking" },
+        { title: "Bitcoinplusplus: Anchors Shackles Ark", url: "https://btctranscripts.com/bitcoinplusplus/layer-2/anchors-shackles-ark" }
+      ],
+      delving: [
+        { title: "Evolving the Ark protocol using CTV and CSFS", url: "https://delvingbitcoin.org/t/evolving-the-ark-protocol-using-ctv-and-csfs/1602" },
+        { title: "Proposal: OP_STARK_VERIFY - Native STARK Proof Verification in Bitcoin", url: "https://delvingbitcoin.org/t/proposal-op-stark-verify-native-stark-proof-verification-in-bitcoin-script/2056" },
+        { title: "Ark as a Channel Factory: Compressed Liquidity Management for Improved", url: "https://delvingbitcoin.org/t/ark-as-a-channel-factory-compressed-liquidity-management-for-improved-payment-feasibility/2179" }
+      ],
+      related: ["covenants","op_checktemplateverify","joinpools","timeout_trees"],
+    quotes: []
+  },
+  {
+    id: "joinpools",
+    name: "Joinpools",
+    category: "covenants",
+    status: "active",
+    definition: "A construction that allows multiple users to trustlessly share ownership of one or more UTXOs. When funds are spent, it's not possible to tell from the block chain which pool member (or members) spent the funds.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/joinpools/"]
+    },
+    related: ["covenants","ark","channel_factories","coinjoin"],
+    quotes: []
+  },
+  {
+    id: "timeout_trees",
+    name: "Timeout Trees",
+    category: "covenants",
+    status: "active",
+    definition: "A type of trustless contract protocol that produces a tree of offchain transactions that only remain safe against counterparty theft for a limited period of time (i.e., they time out). Single root funding transaction onchain; leaves and branches remain offchain during cooperation.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/timeout-trees/"]
+    },
+    related: ["ark","channel_factories","covenants"],
+    quotes: []
+  },
+
+  // ═══════════════════════════════════════
+  //  SOFT FORKS & SCRIPT
+  // ═══════════════════════════════════════
+  {
+    id: "consensus_cleanup",
+    name: "Great Consensus Cleanup",
+    category: "soft-forks",
+    status: "active",
+    definition: "A soft fork proposal to fix four longstanding bugs: timewarp attack, worst-case block validation time, 64-byte Merkle tree ambiguity, and duplicate coinbase transactions. Nearly uncontested.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/consensus-cleanup-soft-fork/"],
+      mailingList: [{ title: "Great Consensus Cleanup Revival", url: "https://gnusha.org/pi/bitcoindev/gnM89sIQ7MhDgI62JciQEGy63DassEv7YZAMhj0IEuIo0EdnafykF6RH4OqjTTHIHsIoZvC2MnTUzJI7EfET4o-UQoD-XAQRDcct994VarE=@protonmail.com/", date: "2024-03", messages: 31 }],
+      bips: [{ number: 54, title: "Consensus Cleanup", url: "https://github.com/bitcoin/bips/blob/master/bip-0054.mediawiki" }],
+      mim: []
+    },
+    transcripts: [
+        { title: "Bitcoin Core Dev Tech: 2019 06 06 Great Consensus Cleanup", url: "https://btctranscripts.com/bitcoin-core-dev-tech/2019-06/2019-06-06-great-consensus-cleanup" },
+        { title: "Bitcoin Core Dev Tech: Great Consensus Cleanup", url: "https://btctranscripts.com/bitcoin-core-dev-tech/2024-04/great-consensus-cleanup" },
+        { title: "Bitcoin Core Dev Tech: Consensus Cleanup", url: "https://btctranscripts.com/bitcoin-core-dev-tech/2025-02/consensus-cleanup" },
+        { title: "Bitcoin Explained: The Great Consensus Cleanup Revival", url: "https://btctranscripts.com/bitcoin-explained/the-great-consensus-cleanup-revival" }
+      ],
+      delving: [
+        { title: "Great Consensus Cleanup Revival", url: "https://delvingbitcoin.org/t/great-consensus-cleanup-revival/710" },
+        { title: "Timewarp attack 600 second grace period", url: "https://delvingbitcoin.org/t/timewarp-attack-600-second-grace-period/1326" },
+        { title: "Timewarp, Miners Harvesting and Vaults", url: "https://delvingbitcoin.org/t/timewarp-miners-harvesting-and-vaults/218" }
+      ],
+      related: ["soft_fork_activation","transitory_soft_forks"],
+    quotes: []
+  },
+  {
+    id: "transitory_soft_forks",
+    name: "Transitory Soft Forks",
+    category: "soft-forks",
+    status: "active",
+    definition: "Soft forks that automatically revert after a period of time if Bitcoin users don't extend them or make them permanent. Proposed as a risk-reduction strategy for contentious changes. Precedent: BIP50 consensus failure response included a transitory block size limit.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/transitory-soft-forks/"]
+    },
+    related: ["soft_fork_activation","consensus_cleanup","op_checktemplateverify"],
+    quotes: []
+  },
+  {
+    id: "bll",
+    name: "Basic Bitcoin Lisp Language (bll)",
+    category: "soft-forks",
+    status: "active",
+    definition: "A proposed scripting language that could be added to Bitcoin in a soft fork. Formerly called BTC Lisp and conceptually based on Chia Lisp. Includes symbll (Miniscript-like compiler) and bllsh (REPL). Can implement quantum-safe signatures.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/basic-bitcoin-lisp-language/"]
+    },
+    related: ["simplicity","tapscript"],
+    quotes: []
+  },
+  {
+    id: "simplicity",
+    name: "Simplicity",
+    category: "soft-forks",
+    status: "active",
+    definition: "A work-in-progress low-level programming language with greater flexibility and expressiveness than Bitcoin Script. Uses nine primitive combinators with formally specified semantics. Jets provide pre-written implementations of common functions. Could subsume all proposed opcodes.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/simplicity/"]
+    },
+    transcripts: [
+        { title: "Advancing Bitcoin: Simplicity Going Beyond Miniscript", url: "https://btctranscripts.com/advancing-bitcoin/2023/simplicity-going-beyond-miniscript" },
+        { title: "Blockchain Protocol Analysis Security Engineering: 2018 01 25 Russell Oconnor Simplicity", url: "https://btctranscripts.com/blockchain-protocol-analysis-security-engineering/2018/2018-01-25-russell-oconnor-simplicity" },
+        { title: "Blockstream Webinars: 2020 04 08 Adam Back Simplicity", url: "https://btctranscripts.com/blockstream-webinars/2020-04-08-adam-back-simplicity" },
+        { title: "Cryptoeconomic Systems: 2019 10 15 Russell Oconnor Simplicity", url: "https://btctranscripts.com/cryptoeconomic-systems/2019/2019-10-15-russell-oconnor-simplicity" }
+      ],
+      delving: [
+        { title: "Writing Simplicity Programs with SimplicityHL", url: "https://delvingbitcoin.org/t/writing-simplicity-programs-with-simplicityhl/1900" },
+        { title: "Delving Simplicity Part Ⅰ: Three Fundamental Ways of Combining Computa", url: "https://delvingbitcoin.org/t/delving-simplicity-part-three-fundamental-ways-of-combining-computations/1902" },
+        { title: "Delving Simplicity Part Ⅱ: Combinator Completeness of Simplicity", url: "https://delvingbitcoin.org/t/delving-simplicity-part-combinator-completeness-of-simplicity/1935" }
+      ],
+      related: ["bll","covenants","tapscript"],
+    quotes: []
+  },
+  {
+    id: "accidental_confiscation",
+    name: "Accidental Confiscation",
+    category: "soft-forks",
+    status: "active",
+    definition: "A risk category where a poorly designed soft fork permanently prevents a user from being able to get a transaction confirmed. Only reversible via a later hard fork. Three risk areas: unknown use of upgrade features, presigned transactions with deleted keys, and committed scripts not yet visible on-chain.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/accidental-confiscation/"]
+    },
+    related: ["soft_fork_activation","consensus_cleanup"],
+    quotes: []
+  },
+
+  // ═══════════════════════════════════════
+  //  TX RELAY & FEES
+  // ═══════════════════════════════════════
+  {
+    id: "replace_by_fee",
+    name: "Replace-by-Fee (RBF)",
+    category: "relay",
+    status: "deployed",
+    definition: "Node policy allowing unconfirmed transactions to be replaced with higher-fee alternatives spending the same inputs. Full-RBF is now the only behavior in Bitcoin Core (setting removed in #30592).",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/replace-by-fee/"],
+      mailingList: [
+        { title: "A 'Free' Relay Attack Taking Advantage of The Lack of Full-RBF", url: "https://gnusha.org/pi/bitcoindev/Zpk7EYgmlgPP3Y9D@petertodd.org/", date: "2024-07", messages: 42 },
+        { title: "[Opt-in full-RBF] Zero-conf apps in immediate danger", url: "https://gnusha.org/pi/bitcoindev/?q=full-RBF+zero-conf", date: "2025-05", messages: 115 },
+        { title: "Opt-in Full Replace-By-Fee (Full-RBF)", url: "https://gnusha.org/pi/bitcoindev/20151202092739.GA19610@muck/", date: "2015-12", messages: 3 },
+        { title: "Proposal: Full-RBF in Bitcoin Core 24.0", url: "https://gnusha.org/pi/bitcoindev/CAGpPWDZDhusi0Dq_LLmvXG=Ef6/", date: "2021-06", messages: 7 },
+        { title: "Playing with full-rbf peers for fun and L2s security", url: "https://gnusha.org/pi/bitcoindev/YrS7a0E7xLswLD92@petertodd./", date: "2022-07", messages: 26 },
+        { title: "Analysis of full-RBF deployment methods", url: "https://gnusha.org/pi/bitcoindev/CALZpt+GQ_aEA8LOzr7E_dHwWDZ/", date: "2022-10", messages: 4 }
+      ],
+      bitcointalk: [{ title: "Removing OP_return limits seems like a huge mistake", url: "https://bitcointalk.org/index.php?topic=5539943", replies: 341 },
+        { title: "Full RBF", url: "https://bitcointalk.org/index.php?topic=5403730.0", replies: 162 },
+        { title: "Feature Request for Bitcoin Core: Replace by Fee", url: "https://bitcointalk.org/index.php?topic=724422.0", replies: 76 },
+        { title: "Initial replace-by-fee implementation is now available on testnet", url: "https://bitcointalk.org/index.php?topic=199947.0", replies: 44 },
+        { title: "Attached Transactions - Alternative to Replace By Fee (RBF) - Anti Censorship", url: "https://bitcointalk.org/index.php?topic=1372028.0", replies: 27 },
+        { title: "Replace-By-Fee: A Counter Argument", url: "https://bitcointalk.org/index.php?topic=1317681.0", replies: 22 }],
+      bips: [{ number: 125, title: "Opt-in Full RBF Signaling", url: "https://github.com/bitcoin/bips/blob/master/bip-0125.mediawiki" }],
+      mim: [{ name: "BIPs Course", url: "https://bips.magicinternetmath.com/" }]
+    ,
+      stackerNews: [
+        { title: "One-Shot Replace-by-Fee-Rate", url: "https://stacker.news/items/392959", sats: 12900 },
+        { title: "How to Use Full RBF", url: "https://stacker.news/items/90624", sats: 10700 },
+        { title: "Recent full-RBF replacements on Mempool Observer", url: "https://stacker.news/items/104604", sats: 10500 }
+      ]
+    },
+    transcripts: [
+        { title: "Bitcoin Explained: Replace By Fee Bug", url: "https://btctranscripts.com/bitcoin-explained/replace-by-fee-bug" },
+        { title: "Bitcoin Explained: Replace By Fee Rbf", url: "https://btctranscripts.com/bitcoin-explained/replace-by-fee-rbf" },
+        { title: "Bitcoinplusplus: Teach The Controversy Mempoolfullrbf", url: "https://btctranscripts.com/bitcoinplusplus/onchain-privacy/teach-the-controversy-mempoolfullrbf" }
+      ],
+      delving: [
+        { title: "Cluster Mempool RBF Thoughts", url: "https://delvingbitcoin.org/t/cluster-mempool-rbf-thoughts/156" },
+        { title: "Post-clustermempool package RBF: per-chunk processing", url: "https://delvingbitcoin.org/t/post-clustermempool-package-rbf-per-chunk-processing/190" },
+        { title: "Replace-By-Fee-Rate vs V3", url: "https://delvingbitcoin.org/t/replace-by-fee-rate-vs-v3/488" }
+      ],
+      related: ["truc","package_relay","transaction_pinning","cpfp","kindred_rbf"],
+    quotes: [{ text: "Bitcoin Core should match its default setting for mempoolfullrbf to the behavior of miners.", author: "Murch" }]
+  },
+  {
+    id: "truc",
+    name: "TRUC / V3 Transaction Relay",
+    category: "relay",
+    status: "deployed",
+    definition: "Topologically Restricted Until Confirmation (BIP-431). Transactions opt in to modified relay policies preventing pinning attacks. Combined with package relay, enables dynamic fee rates for Lightning on-chain transactions.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/version-3-transaction-relay/"],
+      mailingList: [{ title: "TRUC and P2A for CTV fee management", url: "https://gnusha.org/pi/bitcoindev/?q=TRUC+P2A+CTV+fee", date: "2024-12", messages: 3 }],
+      bips: [{ number: 431, title: "TRUC", url: "https://github.com/bitcoin/bips/blob/master/bip-0431.mediawiki" }],
+      mim: []
+    ,
+      bitcointalk: [
+        { title: "[COLLECTED] 100 BTC Bounty For Windows Build Instructions", url: "https://bitcointalk.org/index.php?topic=5851.0", replies: 41 },
+        { title: "wallet destruction", url: "https://bitcointalk.org/index.php?topic=58422.0", replies: 32 },
+        { title: "Understanding transaction structure", url: "https://bitcointalk.org/index.php?topic=5573669.0", replies: 13 },
+        { title: "NP-hardness in lightning's fee structure", url: "https://bitcointalk.org/index.php?topic=5437244.0", replies: 8 },
+        { title: "Is this pictogram of Bitcoin transaction structure correct?", url: "https://bitcointalk.org/index.php?topic=5457887.0", replies: 7 }
+      ],
+      stackerNews: [
+        { title: "Cluster mempool coming in Bitcoin Core 31", url: "https://stacker.news/items/1462463", sats: 2287 },
+        { title: "An intro to mempool policy - London Bitcoin Devs/Gloria Zhao", url: "https://stacker.news/items/1399446", sats: 990 },
+        { title: "Nunchuk Hugo\'s take on history of mempool filters", url: "https://stacker.news/items/1243408", sats: 878 }
+      ]
+    },
+    delving: [
+        { title: "V3 transaction policy for anti-pinning", url: "https://delvingbitcoin.org/t/v3-transaction-policy-for-anti-pinning/340" },
+        { title: "Stats on compact block reconstructions", url: "https://delvingbitcoin.org/t/stats-on-compact-block-reconstructions/1052" },
+        { title: "SuperScalar: Laddered Timeout-Tree-Structured Decker-Wattenhofer Facto", url: "https://delvingbitcoin.org/t/superscalar-laddered-timeout-tree-structured-decker-wattenhofer-factories/1143" }
+      ],
+      related: ["replace_by_fee","package_relay","ephemeral_anchors","transaction_pinning","kindred_rbf","v3_commitments"],
+    quotes: []
+  },
+  {
+    id: "package_relay",
+    name: "Package Relay",
+    category: "relay",
+    status: "active",
+    definition: "Protocol for relaying groups of related transactions that may only be economically rational as a package. 1p1c (one-parent-one-child) is deployed; full ancestor package relay (BIP-331) under development.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/package-relay/"],
+      mailingList: [
+        { title: "Proposal: Package Mempool Accept and Package RBF", url: "https://gnusha.org/pi/bitcoindev/CAFXO6=KYYEB9gYMYsHPyxNLbzG/", date: "2021-09", messages: 15 },
+        { title: "Package Relay Proposal", url: "https://gnusha.org/pi/bitcoindev/CAFXO6=LWM4eHM=zJhejw5981+8/", date: "2022-05", messages: 16 },
+        { title: "Advances in Bitcoin Contracting: Uniform Policy and Package Relay", url: "https://gnusha.org/pi/bitcoindev/?t=20200824094421", date: "2020-07", messages: 1 }
+      ],
+      bips: [{ number: 331, title: "Package Relay", url: "https://github.com/bitcoin/bips/blob/master/bip-0331.mediawiki" }],
+      mim: []
+    ,
+      stackerNews: [
+        { title: "Rewind2 - On-chain Wallet Backup Strategies", url: "https://stacker.news/items/1437631", sats: 4123 },
+        { title: "Knots 0.29 per default does not relay non-coop lightning closes", url: "https://stacker.news/items/1223718", sats: 1060 },
+        { title: "Package Relay (BIP-331) using CPFP will be present with Bitcoin Core V28.0", url: "https://stacker.news/items/661967", sats: 236 }
+      ]
+    },
+    transcripts: [
+        { title: "Bitcoin Core Dev Tech: 2022 10 11 Package Relay", url: "https://btctranscripts.com/bitcoin-core-dev-tech/2022-10/2022-10-11-package-relay" },
+        { title: "Bitcoin Core Dev Tech: 2023 04 25 Package Relay Primer", url: "https://btctranscripts.com/bitcoin-core-dev-tech/2023-04/2023-04-25-package-relay-primer" },
+        { title: "Bitcoin Core Dev Tech: Package Relay Planning", url: "https://btctranscripts.com/bitcoin-core-dev-tech/2023-09/package-relay-planning" },
+        { title: "Bitcoin Core Dev Tech: Package Relay", url: "https://btctranscripts.com/bitcoin-core-dev-tech/2025-10/package-relay" },
+        { title: "Chaincode Podcast: Package Relay", url: "https://btctranscripts.com/chaincode-podcast/package-relay" }
+      ],
+      delving: [
+        { title: "A max-plus perspective on package relay and block assembly", url: "https://delvingbitcoin.org/t/a-max-plus-perspective-on-package-relay-and-block-assembly/2235" }
+      ],
+      related: ["truc","cpfp","replace_by_fee","anchor_outputs"],
+    quotes: []
+  },
+  {
+    id: "ephemeral_anchors",
+    name: "Ephemeral Anchors / Pay-to-Anchor (P2A)",
+    category: "relay",
+    status: "deployed",
+    definition: "A standardized zero-value output anyone can spend, used to attach CPFP fee bumps. Standardized in Core 28.0. Supersedes traditional two-anchor Lightning outputs.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/ephemeral-anchors/"],
+      mailingList: [{ title: "Keyless Anchors Are Vulnerable To Replacement Cycling", url: "https://gnusha.org/pi/bitcoindev/?q=keyless+anchors+replacement+cycling", date: "2024-08", messages: 3 }],
+      bips: [],
+      mim: []
+    },
+    delving: [
+        { title: "Ephemeral Anchors and MEVil", url: "https://delvingbitcoin.org/t/ephemeral-anchors-and-mevil/383" },
+        { title: "Lightning transactions with v3 and ephemeral anchors", url: "https://delvingbitcoin.org/t/lightning-transactions-with-v3-and-ephemeral-anchors/418" },
+        { title: "Segwit Ephemeral Anchors", url: "https://delvingbitcoin.org/t/segwit-ephemeral-anchors/160" }
+      ],
+      related: ["truc","cpfp","anchor_outputs","v3_commitments","replacement_cycling"],
+    quotes: []
+  },
+  {
+    id: "cluster_mempool",
+    name: "Cluster Mempool",
+    category: "relay",
+    status: "active",
+    definition: "A mempool redesign grouping related transactions into clusters with sophisticated linearization algorithms. Not yet default. Enables better eviction, RBF evaluation, and mining optimization.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/cluster-mempool/"],
+      mailingList: [
+        { title: "Proposal: Package Mempool Accept and Package RBF", url: "https://gnusha.org/pi/bitcoindev/CAFXO6=KYYEB9gYMYsHPyxNLbzG/", date: "2021-09", messages: 15 },
+        { title: "Do we really need a mempool? (for relay nodes)", url: "https://gnusha.org/pi/bitcoindev/CABm2gDqayOVT6YHf5w5qTOtsKC/", date: "2015-07", messages: 4 }
+      ],
+      bips: [],
+      mim: []
+    ,
+      bitcointalk: [
+        { title: "173000 unconfirmed transactions, 13 transactions per second", url: "https://bitcointalk.org/index.php?topic=2393552.0", replies: 71 },
+        { title: "Bitcoin Mempool Mismatch Between Nodes", url: "https://bitcointalk.org/index.php?topic=5468581.0", replies: 44 },
+        { title: "Addressing Block size and occasional mempool congestion", url: "https://bitcointalk.org/index.php?topic=5498790.0", replies: 28 },
+        { title: "why 74k unconfirmed transaction?", url: "https://bitcointalk.org/index.php?topic=2328897.0", replies: 27 },
+        { title: "congested mempool & LN", url: "https://bitcointalk.org/index.php?topic=5452062.0", replies: 26 }
+      ],
+      stackerNews: [
+        { title: "Cluster mempool definitions & theory", url: "https://stacker.news/items/346583", sats: 2565 },
+        { title: "Cluster mempool coming in Bitcoin Core 31", url: "https://stacker.news/items/1462463", sats: 2287 },
+        { title: "An overview of the cluster mempool proposal", url: "https://stacker.news/items/382462", sats: 2012 }
+      ]
+    },
+    transcripts: [
+        { title: "Bitcoin Core Dev Tech: Cluster Mempool", url: "https://btctranscripts.com/bitcoin-core-dev-tech/2025-10/cluster-mempool" },
+        { title: "Bitcoin Magazine: Cluster Mempool Explained And How Bitcoin Fees Actually Work", url: "https://btctranscripts.com/bitcoin-magazine/cluster-mempool-explained-and-how-bitcoin-fees-actually-work-wbitcoin-core-dev" },
+        { title: "Tabconf: Cluster Mempool By Murch", url: "https://btctranscripts.com/tabconf/2024/cluster-mempool-by-murch" }
+      ],
+      delving: [
+        { title: "An overview of the cluster mempool proposal", url: "https://delvingbitcoin.org/t/an-overview-of-the-cluster-mempool-proposal/393" },
+        { title: "Introduction to cluster linearization", url: "https://delvingbitcoin.org/t/introduction-to-cluster-linearization/1032" },
+        { title: "Cluster mempool definitions & theory", url: "https://delvingbitcoin.org/t/cluster-mempool-definitions-theory/202" }
+      ],
+      related: ["replace_by_fee","truc","cpfp","package_relay"],
+    quotes: []
+  },
+  {
+    id: "cpfp",
+    name: "Child Pays for Parent (CPFP)",
+    category: "relay",
+    status: "deployed",
+    definition: "Fee-bumping technique where a child transaction pays enough fees to incentivize miners to confirm both parent and child together.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/cpfp/"],
+      mailingList: [],
+      bips: [],
+      mim: [{ name: "BIPs Course", url: "https://bips.magicinternetmath.com/" }]
+    ,
+      bitcointalk: [
+        { title: "Attached Transactions - Alternative to Replace By Fee (RBF) - Anti Censorship", url: "https://bitcointalk.org/index.php?topic=1372028.0", replies: 27 },
+        { title: "Replace-By-Fee: A Counter Argument", url: "https://bitcointalk.org/index.php?topic=1317681.0", replies: 22 },
+        { title: "RBF or CPFP transactions if I reinstall my computer", url: "https://bitcointalk.org/index.php?topic=5202215.0", replies: 13 },
+        { title: "[INFO - DISCUSSION] Child-Pays-For-Parent (CPFP)", url: "https://bitcointalk.org/index.php?topic=5467352.0", replies: 9 },
+        { title: "Question on RBF", url: "https://bitcointalk.org/index.php?topic=2488341.0", replies: 5 }
+      ]},
+    related: ["replace_by_fee","package_relay","ephemeral_anchors","cpfp_carve_out","anchor_outputs"],
+    quotes: []
+  },
+  {
+    id: "transaction_pinning",
+    name: "Transaction Pinning",
+    category: "relay",
+    status: "active",
+    definition: "Attack where a malicious party makes it expensive or impossible to fee-bump a multiparty transaction. TRUC and package relay are the primary defenses.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/transaction-pinning/"],
+      mailingList: [
+        { title: "Demonstrating Pinning Attacks under Real-World Conditions", url: "https://gnusha.org/pi/bitcoindev/?q=pinning+attacks+real-world", date: "2024-10", messages: 6 },
+        { title: "RBF Pinning with Counterparties and Competing Interest", url: "https://gnusha.org/pi/bitcoindev/?t=20200601000000", date: "2020-04", messages: 25 },
+        { title: "Bringing a nuke to a knife fight: Transaction introspection to stop RBF pinning", url: "https://gnusha.org/pi/bitcoindev/CAB3F3DsGtqWo5ajc_iBGikFdTF/", date: "2022-05", messages: 3 },
+        { title: "Solving Multi-Party Flows Pinning with Opt-in Full-RBF", url: "https://gnusha.org/pi/bitcoindev/CAB3F3DvbuawQwGou5mD_p814F6/", date: "2022-11", messages: 6 }
+      ],
+      bips: [],
+      mim: []
+    },
+    delving: [
+        { title: "V3 transaction policy for anti-pinning", url: "https://delvingbitcoin.org/t/v3-transaction-policy-for-anti-pinning/340" }
+      ],
+      related: ["truc","replace_by_fee","replacement_cycling","cpfp_carve_out"],
+    quotes: []
+  },
+  {
+    id: "dust",
+    name: "Uneconomical Outputs (Dust)",
+    category: "relay",
+    status: "active",
+    definition: "Outputs that cost more to spend than they're worth. Standardness rules prevent creation. Multiple disposal/compaction proposals debated.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/uneconomical-outputs/"],
+      mailingList: [
+        { title: "Dust UTXO Disposal Protocol", url: "https://gnusha.org/pi/bitcoindev/?q=dust+UTXO+disposal", date: "2026-04", messages: 6 },
+        { title: "DustSweep BIP draft", url: "https://gnusha.org/pi/bitcoindev/?q=dustsweep+policy+dust", date: "2025-12", messages: 7 }
+      ],
+      bips: [],
+      mim: []
+    ,
+      bitcointalk: [
+        { title: "Dust Collection", url: "https://bitcointalk.org/index.php?topic=150726.0", replies: 35 },
+        { title: "Is it normal for 1 address to hold 1.7m dust UTXOs?", url: "https://bitcointalk.org/index.php?topic=5385559.0", replies: 21 },
+        { title: "Dust attack donation address for old empty addresses", url: "https://bitcointalk.org/index.php?topic=5199510.0", replies: 18 },
+        { title: "Bitcoin Dust", url: "https://bitcointalk.org/index.php?topic=5269771.0", replies: 13 },
+        { title: "Adding a feature to decline dust transactions", url: "https://bitcointalk.org/index.php?topic=807131.0", replies: 12 }
+      ],
+      stackerNews: [
+        { title: "A Comprehensive OP_RETURN Limits Q&A Resource to Combat Misinformation", url: "https://stacker.news/items/978404", sats: 31958 },
+        { title: "Luke is wrong: datacarriersize was about OP_Return, since Bitcoin Core v0.10.0", url: "https://stacker.news/items/1196553", sats: 20300 },
+        { title: "AMA - Casey Rodarmor creator of Ordinal Theory", url: "https://stacker.news/items/123941", sats: 14245 }
+      ]
+    },
+    transcripts: [
+        { title: "Scalingbitcoin: Analysis Of Dust In Utxo Based Cryptocurrencies", url: "https://btctranscripts.com/scalingbitcoin/tokyo-2018/analysis-of-dust-in-utxo-based-cryptocurrencies" },
+        { title: "Stephan Livera Podcast: 2021 10 24 Dustin Trammell", url: "https://btctranscripts.com/stephan-livera-podcast/2021-10-24-dustin-trammell" }
+      ],
+      delving: [
+        { title: "Dust Expiry: Clean the UTXO set from spam", url: "https://delvingbitcoin.org/t/dust-expiry-clean-the-utxo-set-from-spam/1707" },
+        { title: "Disposing of \"dust attack\" UTXOs", url: "https://delvingbitcoin.org/t/disposing-of-dust-attack-utxos/2215" }
+      ],
+      related: ["ephemeral_anchors","default_relay_fees"],
+    quotes: []
+  },
+  {
+    id: "free_relay",
+    name: "Free Relay",
+    category: "relay",
+    status: "active",
+    definition: "Free relay was a policy on early Bitcoin full nodes to allow some unconfirmed transactions to be relayed even if they didn't pay transaction fees. Creates a denial-of-service vulnerability: data sent to one node causes roughly 50,000x amplified bandwidth consumption across the network.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/free-relay/"],
+      mailingList: [
+        { title: "Do we really need a mempool? (for relay nodes)", url: "https://gnusha.org/pi/bitcoindev/CABm2gDqayOVT6YHf5w5qTOtsKC/", date: "2015-07", messages: 4 },
+        { title: "Why Full-RBF Makes DoS Attacks on Multiparty Protocols Significantly More Expensive", url: "https://gnusha.org/pi/bitcoindev/Y8HtctIz35tnOjlm@petertodd.org/", date: "2023-01", messages: 11 }
+      ]
+    },
+    related: ["replace_by_fee","default_relay_fees","fee_sourcing"],
+    quotes: []
+  },
+  {
+    id: "cpfp_carve_out",
+    name: "CPFP Carve-Out",
+    category: "relay",
+    status: "deployed",
+    definition: "A transaction relay policy allowing a single transaction to moderately exceed the node's maximum package size and depth limits if that transaction only has one unconfirmed ancestor. Enables two-party contract protocols to prevent pinning. Being phased out in favor of TRUC due to incompatibility with cluster mempool.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/cpfp-carve-out/"]
+    },
+    related: ["transaction_pinning","anchor_outputs","truc","cluster_mempool","cpfp"],
+    quotes: []
+  },
+  {
+    id: "anchor_outputs",
+    name: "Anchor Outputs",
+    category: "relay",
+    status: "deployed",
+    definition: "Special outputs in LN commitment transactions designed to allow CPFP fee bumping. Two outputs added per commitment (one per party), with all other outputs encumbered by 1 OP_CSV. Being superseded by ephemeral anchors (P2A).",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/anchor-outputs/"]
+    },
+    transcripts: [
+        { title: "Chaincode Podcast: Sighash Anyprevout Ephemeral Anchors And Ln Symmetry Eltoo", url: "https://btctranscripts.com/chaincode-podcast/sighash-anyprevout-ephemeral-anchors-and-ln-symmetry-eltoo" }
+      ],
+      related: ["cpfp_carve_out","package_relay","ephemeral_anchors","transaction_pinning","v3_commitments"],
+    quotes: []
+  },
+  {
+    id: "fee_sourcing",
+    name: "Fee Sourcing",
+    category: "relay",
+    status: "active",
+    definition: "Design decisions about what sources of funds to use for paying transaction fees in presigned transactions. Endogenous fees are part of the transaction itself; exogenous fees use separate UTXOs (e.g., CPFP via anchors). Tension between smaller transactions and flexibility.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/fee-sourcing/"]
+    },
+    related: ["cpfp","replace_by_fee","anchor_outputs","ephemeral_anchors"],
+    quotes: []
+  },
+  {
+    id: "kindred_rbf",
+    name: "Kindred Replace-by-Fee",
+    category: "relay",
+    status: "deployed",
+    definition: "The ability for a transaction to replace a related transaction in the mempool even if there's no conflict between the two. Primary implementation is sibling eviction: one child of an unconfirmed parent can replace a different child. Designed for v3/TRUC transactions. Implemented in Core 28.0.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/kindred-replace-by-fee/"]
+    },
+    related: ["truc","ephemeral_anchors","replace_by_fee"],
+    quotes: []
+  },
+  {
+    id: "replacement_cycling",
+    name: "Replacement Cycling",
+    category: "relay",
+    status: "active",
+    definition: "An attack against CPFP fee bumps and SIGHASH_SINGLE transactions that allows an attacker to remove an unconfirmed transaction from mempools without leaving an alternative. Especially dangerous for Lightning HTLC resolution. Full disclosure October 2023 by Antoine Riard.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/replacement-cycling/"]
+    },
+    related: ["replace_by_fee","cpfp","transaction_pinning","anchor_outputs","ephemeral_anchors"],
+    quotes: []
+  },
+  {
+    id: "default_relay_fees",
+    name: "Default Minimum Transaction Relay Feerates",
+    category: "relay",
+    status: "deployed",
+    definition: "Policy implemented by nodes for ignoring individual unconfirmed transactions whose feerate is below a certain amount. Bitcoin Core #33106 lowered the default from 1 sat/vbyte to 0.1 sat/vbyte in 2025 \u2014 a major shift after years of stability.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/default-minimum-transaction-relay-feerates/"]
+    ,
+      bitcointalk: [
+        { title: "How to give btc users no transaction fees.", url: "https://bitcointalk.org/index.php?topic=5352036.0", replies: 100 },
+        { title: "Bitcoin Fees - $59! Holy shit!", url: "https://bitcointalk.org/index.php?topic=2104364.0", replies: 73 },
+        { title: "About block size limit and transactions fees", url: "https://bitcointalk.org/index.php?topic=5352836.0", replies: 72 },
+        { title: "Who is paying very very large fees when not needed and why?", url: "https://bitcointalk.org/index.php?topic=5346270.0", replies: 68 },
+        { title: "Insanely high miner fees", url: "https://bitcointalk.org/index.php?topic=1868470.0", replies: 59 }
+      ]},
+    related: ["package_relay","ephemeral_anchors","free_relay","dust"],
+    quotes: []
+  },
+
+  // ═══════════════════════════════════════
+  //  SIGNATURES & CRYPTO
+  // ═══════════════════════════════════════
+  {
+    id: "schnorr_signatures",
+    name: "Schnorr Signatures",
+    category: "signatures",
+    status: "deployed",
+    definition: "BIP-340 digital signature scheme used in Taproot. Linear (enabling key/signature aggregation), provably secure, fixed 64-byte size, x-only public keys.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/schnorr-signatures/"],
+      mailingList: [
+        { title: "Pay to Schnorr Key Hash (P2SKH)", url: "https://gnusha.org/pi/bitcoindev/?q=pay+schnorr+key+hash+P2SKH", date: "2026-03", messages: 17 },
+        { title: "Schnorr signatures BIP", url: "https://gnusha.org/pi/bitcoindev/?t=20180914180042", date: "2018-09", messages: 29 },
+        { title: "Per-block non-interactive Schnorr signature aggregation", url: "https://gnusha.org/pi/bitcoindev/CAKEeUhh3Rj3Dh8ab5FFR6dGKc2/", date: "2017-05", messages: 4 },
+        { title: "Soft-forks and schnorr signature aggregation", url: "https://gnusha.org/pi/bitcoindev/?t=20180501000000", date: "2018-03", messages: 5 },
+        { title: "Multi party Schnorr Rust implementation", url: "https://gnusha.org/pi/bitcoindev/?t=20190101000000", date: "2018-11", messages: 5 }
+      ],
+      bips: [{ number: 340, title: "Schnorr Signatures for secp256k1", url: "https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki" }],
+      mim: [
+        { name: "secp256k1 Course", url: "https://secp256k1.magicinternetmath.com/" },
+        { name: "FROST Course", url: "https://frost.magicinternetmath.com/" },
+        { name: "Little Crypto Notebook", url: "https://lcn.magicinternetmath.com/" }
+      ]
+    ,
+      bitcointalk: [
+        { title: "BLS signatures (better than Schnorr)", url: "https://bitcointalk.org/index.php?topic=4543637.0", replies: 30 },
+        { title: "schnorr signature weakness, why did they do it this way?", url: "https://bitcointalk.org/index.php?topic=5350872.0", replies: 26 },
+        { title: "Schnorr signature  and its privacy concern.", url: "https://bitcointalk.org/index.php?topic=5509135.0", replies: 6 },
+        { title: "A couple of questions regarding Schnorr MuSig algorithm math notation", url: "https://bitcointalk.org/index.php?topic=5099018.0", replies: 6 },
+        { title: "Dandelion BIP and MAST in LAYMAN Terms.", url: "https://bitcointalk.org/index.php?topic=2279768.0", replies: 6 }
+      ],
+      stackerNews: [
+        { title: "Schnorr Signature Explained with Illustrations and Code", url: "https://stacker.news/items/745456", sats: 2642 },
+        { title: "Blind Schnorr Signature Interactive Demo", url: "https://stacker.news/items/58673", sats: 1733 },
+        { title: "MuSig 2 Explained", url: "https://stacker.news/items/1277093", sats: 1354 }
+      ]
+    },
+    transcripts: [
+        { title: "Andreas Antonopoulos: 2018 10 07 Andreas Antonopoulos Schnorr Signatures", url: "https://btctranscripts.com/andreas-antonopoulos/2018-10-07-andreas-antonopoulos-schnorr-signatures" },
+        { title: "Bit Block Boom: Taproot Schnorr Soft Fork", url: "https://btctranscripts.com/bit-block-boom/2019/taproot-schnorr-soft-fork" },
+        { title: "Bitcoinology: How To Design Schnorr Signatures", url: "https://btctranscripts.com/bitcoinology/how-to-design-schnorr-signatures" },
+        { title: "Blockchain Protocol Analysis Security Engineering: Schnorr Signatures For Bitcoin Challenges Opportunities", url: "https://btctranscripts.com/blockchain-protocol-analysis-security-engineering/2018/schnorr-signatures-for-bitcoin-challenges-opportunities" },
+        { title: "Chaincode Podcast: Schnorr Musig Frost And More", url: "https://btctranscripts.com/chaincode-podcast/schnorr-musig-frost-and-more" }
+      ],
+      related: ["taproot","musig","adaptor_signatures","x_only_keys"],
+    quotes: []
+  },
+  {
+    id: "taproot",
+    name: "Taproot",
+    category: "signatures",
+    status: "deployed",
+    definition: "Soft fork (BIPs 340-342) activated Nov 2021. Key-path spends look like single-sig. Script-path spends use MAST for efficient multi-condition scripts. Foundation for all covenant proposals.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/taproot/"],
+      mailingList: [
+        { title: "Taproot: Privacy preserving switchable scripting", url: "https://gnusha.org/pi/bitcoindev/?t=20180209074320", date: "2018-01", messages: 23 },
+        { title: "Taproot proposal", url: "https://gnusha.org/pi/bitcoindev/?t=20190601000000", date: "2019-05", messages: 16 },
+        { title: "Schnorr and taproot (etc) upgrade", url: "https://gnusha.org/pi/bitcoindev/?t=20190101000000", date: "2018-12", messages: 6 },
+        { title: "32-byte public keys in Schnorr and Taproot", url: "https://gnusha.org/pi/bitcoindev/?t=20191003103355", date: "2019-08", messages: 3 },
+        { title: "bip-tapscript resource limits", url: "https://gnusha.org/pi/bitcoindev/?t=20191003103355", date: "2019-09", messages: 1 }
+      ],
+      bitcointalk: [{ title: "The Taproot adoption Failure", url: "https://bitcointalk.org/index.php?topic=5576349", replies: 16 },
+        { title: "Taproot proposal", url: "https://bitcointalk.org/index.php?topic=5140134.0", replies: 488 },
+        { title: "Bitcoin Taproot transaction STEP BY STEP on bitcoin-cli...", url: "https://bitcointalk.org/index.php?topic=5468928.0", replies: 27 },
+        { title: "Taproot concerns", url: "https://bitcointalk.org/index.php?topic=5224767.0", replies: 26 },
+        { title: "Lightning Labs just made \"Taproot Assets\" v0.2 a BRC20 alternative.", url: "https://bitcointalk.org/index.php?topic=5453759.0", replies: 23 },
+        { title: "[Taproot softfork] lukejr removing option to lock-in on timeout", url: "https://bitcointalk.org/index.php?topic=5320857.0", replies: 19 }],
+      bips: [
+        { number: 341, title: "Taproot: SegWit v1 Spending Rules", url: "https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki" },
+        { number: 342, title: "Tapscript", url: "https://github.com/bitcoin/bips/blob/master/bip-0342.mediawiki" }
+      ],
+      mim: [
+        { name: "secp256k1 Course", url: "https://secp256k1.magicinternetmath.com/" },
+        { name: "BIPs Course", url: "https://bips.magicinternetmath.com/" }
+      ]
+    ,
+      stackerNews: [
+        { title: "Taproot and MuSig2 recap", url: "https://stacker.news/items/166394", sats: 8688 },
+        { title: "Taproot Channel Transactions", url: "https://stacker.news/items/169437", sats: 5110 },
+        { title: "Legacy, SegWit or Native SegWit?", url: "https://stacker.news/items/179732", sats: 4573 }
+      ]
+    },
+    transcripts: [
+        { title: "Advancing Bitcoin: 2020 02 06 Antoine Riard Taproot Lightning", url: "https://btctranscripts.com/advancing-bitcoin/2020/2020-02-06-antoine-riard-taproot-lightning" },
+        { title: "Advancing Bitcoin: 2022 03 03 Jimmy Song Taproot Multisig", url: "https://btctranscripts.com/advancing-bitcoin/2022/2022-03-03-jimmy-song-taproot-multisig" },
+        { title: "Advancing Bitcoin: 2022 03 03 Michael Folkson Taproot Update", url: "https://btctranscripts.com/advancing-bitcoin/2022/2022-03-03-michael-folkson-taproot-update" },
+        { title: "Advancing Bitcoin: 2022 03 03 Stepan Snigirev Taproot Hardware Wallets", url: "https://btctranscripts.com/advancing-bitcoin/2022/2022-03-03-stepan-snigirev-taproot-hardware-wallets" },
+        { title: "Bit Block Boom: Taproot Schnorr Soft Fork", url: "https://btctranscripts.com/bit-block-boom/2019/taproot-schnorr-soft-fork" }
+      ],
+      delving: [
+        { title: "Untraceable Taprootized Atomic Swaps", url: "https://delvingbitcoin.org/t/untraceable-taprootized-atomic-swaps/458" },
+        { title: "Concept Review: B-SSL (Bitcoin Secure Signing Layer) — Covenant-Free V", url: "https://delvingbitcoin.org/t/concept-review-b-ssl-bitcoin-secure-signing-layer-covenant-free-vault-model-using-taproot-csv-and-cltv/2047" },
+        { title: "Deploying new taproot leaf versions", url: "https://delvingbitcoin.org/t/deploying-new-taproot-leaf-versions/406" }
+      ],
+      related: ["schnorr_signatures","tapscript","covenants","musig","mast","segwit"],
+    quotes: []
+  },
+  {
+    id: "tapscript",
+    name: "Tapscript",
+    category: "signatures",
+    status: "deployed",
+    definition: "The scripting language used for taproot script-path spends (BIP342). Shares most operations with legacy and segwit Bitcoin Script but replaces OP_CHECKMULTISIG with OP_CHECKSIGADD and redefines disabled opcodes as OP_SUCCESS for future soft-fork upgrades.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/tapscript/"]
+    ,
+      bitcointalk: [
+        { title: "Bitcoin transaction time", url: "https://bitcointalk.org/index.php?topic=2110216.0", replies: 75 },
+        { title: "173000 unconfirmed transactions, 13 transactions per second", url: "https://bitcointalk.org/index.php?topic=2393552.0", replies: 71 },
+        { title: "how can i create fake transactions", url: "https://bitcointalk.org/index.php?topic=2383751.0", replies: 64 },
+        { title: "Hiding your bitcoin behind a timelock AND 'm of n keys' at the same time?", url: "https://bitcointalk.org/index.php?topic=209409.0", replies: 56 },
+        { title: "CoinSwap: Transaction graph disjoint trustless trading", url: "https://bitcointalk.org/index.php?topic=321228.0", replies: 52 }
+      ]},
+    transcripts: [
+        { title: "Sf Bitcoin Meetup: 2019 12 16 Bip Taproot Bip Tapscript", url: "https://btctranscripts.com/sf-bitcoin-meetup/2019-12-16-bip-taproot-bip-tapscript" },
+        { title: "Stephan Livera Podcast: 2019 12 27 Aj Towns–Schnorr Taproot Tapscript Bips", url: "https://btctranscripts.com/stephan-livera-podcast/2019-12-27-aj-towns–schnorr-taproot-tapscript-bips" }
+      ],
+      related: ["taproot","schnorr_signatures","segwit"],
+    quotes: []
+  },
+  {
+    id: "musig",
+    name: "MuSig / MuSig2",
+    category: "signatures",
+    status: "deployed",
+    definition: "Multisignature scheme producing a single aggregated Schnorr signature from multiple signers. MuSig2 requires only two rounds of communication. Indistinguishable from single-sig on-chain.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/musig/"],
+      mailingList: [
+        { title: "Multisignature for bip-schnorr", url: "https://gnusha.org/pi/bitcoindev/?t=20180914180042", date: "2018-09", messages: 5 },
+        { title: "Online Socratic on MuSig2 and biweekly secp256k1 IRC meeting", url: "https://gnusha.org/pi/bitcoindev/tfxUTyS_9875NcUhUCRoQMGnV35/", date: "2022-07", messages: 1 }
+      ],
+      bips: [],
+      mim: [
+        { name: "Little Crypto Notebook", url: "https://lcn.magicinternetmath.com/" },
+        { name: "FROST Course", url: "https://frost.magicinternetmath.com/" }
+      ]
+    ,
+      bitcointalk: [
+        { title: "[ANN] Armory Multi-Sig with Simulfunding [BOUNTY 0.03 per bug]", url: "https://bitcointalk.org/index.php?topic=607046.0", replies: 155 },
+        { title: "Multi-signature address never receives bitcoins", url: "https://bitcointalk.org/index.php?topic=287063.0", replies: 42 },
+        { title: "P2WSH Multisig and Timelock question", url: "https://bitcointalk.org/index.php?topic=5441806.0", replies: 26 },
+        { title: "Resilient Custody of Crypto-Assets, and Threshold Multisignatures", url: "https://bitcointalk.org/index.php?topic=5282168.0", replies: 24 },
+        { title: "Multisig Addrss UTXO spent (hacked)", url: "https://bitcointalk.org/index.php?topic=756580.0", replies: 18 }
+      ],
+      stackerNews: [
+        { title: "Tweet // Next Gen Multisigs: FROST and Why We Need ROAST", url: "https://stacker.news/items/82358", sats: 31300 },
+        { title: "Munstr: MuSig + Nostr", url: "https://stacker.news/items/172217", sats: 3270 },
+        { title: "MuSig Explained Simply", url: "https://stacker.news/items/1253021", sats: 1631 }
+      ]
+    },
+    transcripts: [
+        { title: "Chaincode Podcast: Schnorr Musig Frost And More", url: "https://btctranscripts.com/chaincode-podcast/schnorr-musig-frost-and-more" },
+        { title: "Iacr: 2021 08 16 Jonas Nick Musig2", url: "https://btctranscripts.com/iacr/2021-08-16-jonas-nick-musig2" },
+        { title: "London Bitcoin Devs: 2022 08 11 Tim Ruffing Musig2", url: "https://btctranscripts.com/london-bitcoin-devs/2022-08-11-tim-ruffing-musig2" },
+        { title: "Realworldcrypto: 2021 01 12 Tim Ruffing Musig2", url: "https://btctranscripts.com/realworldcrypto/2021/2021-01-12-tim-ruffing-musig2" },
+        { title: "Stephan Livera Podcast: 2020 10 27 Jonas Nick Tim Ruffing Musig2", url: "https://btctranscripts.com/stephan-livera-podcast/2020-10-27-jonas-nick-tim-ruffing-musig2" }
+      ],
+      delving: [
+        { title: "State minimization in MuSig2 signing sessions", url: "https://delvingbitcoin.org/t/state-minimization-in-musig2-signing-sessions/626" },
+        { title: "How many nonce reuse before exposing your Musig2 private key?", url: "https://delvingbitcoin.org/t/how-many-nonce-reuse-before-exposing-your-musig2-private-key/217" }
+      ],
+      related: ["schnorr_signatures","taproot","frost","scriptless_multisig","cisa"],
+    quotes: []
+  },
+  {
+    id: "frost",
+    name: "FROST Threshold Signatures",
+    category: "signatures",
+    status: "active",
+    definition: "Flexible Round-Optimized Schnorr Threshold Signatures. t-of-n signing producing a standard Schnorr signature. ChillDKG provides distributed key generation.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/threshold-signature/"],
+      mailingList: [
+        { title: "FROST Signing for Bitcoin", url: "https://gnusha.org/pi/bitcoindev/?q=FROST+signing+bitcoin", date: "2024-08", messages: 2 },
+        { title: "BIP Draft: FROST Signing", url: "https://gnusha.org/pi/bitcoindev/740e2584-5b6c-47f6-832e-76928bf613efn@googlegroups.com/", date: "2024-07", messages: 1 },
+        { title: "BIP Draft: ChillDKG: Distributed Key Generation for FROST", url: "https://gnusha.org/pi/bitcoindev/7084f935-0201-4909-99ff-c76f83572a7c@gmail.com/", date: "2024-07", messages: 3 }
+      ],
+      bips: [],
+      mim: [{ name: "FROST Course", url: "https://frost.magicinternetmath.com/" }]
+    ,
+      bitcointalk: [
+        { title: "Resilient Custody of Crypto-Assets, and Threshold Multisignatures", url: "https://bitcointalk.org/index.php?topic=5282168.0", replies: 24 },
+        { title: "Public Verification of P2WSH Threshold Multi-Signature Addresses", url: "https://bitcointalk.org/index.php?topic=5353221.0", replies: 8 }
+      ],
+      stackerNews: [
+        { title: "Tweet // Next Gen Multisigs: FROST and Why We Need ROAST", url: "https://stacker.news/items/82358", sats: 31300 },
+        { title: "Munstr: MuSig + Nostr", url: "https://stacker.news/items/172217", sats: 3270 },
+        { title: "MuSig Explained Simply", url: "https://stacker.news/items/1253021", sats: 1631 }
+      ]
+    },
+    transcripts: [
+        { title: "Bitcoin Core Dev Tech: 2022 10 11 Frost", url: "https://btctranscripts.com/bitcoin-core-dev-tech/2022-10/2022-10-11-frost" },
+        { title: "Chaincode Podcast: Schnorr Musig Frost And More", url: "https://btctranscripts.com/chaincode-podcast/schnorr-musig-frost-and-more" },
+        { title: "Cryptoeconomic Systems: Threshold Schnorr Signatures", url: "https://btctranscripts.com/cryptoeconomic-systems/2019/threshold-schnorr-signatures" },
+        { title: "Misc: 2022 08 07 Komlo Crites Frost", url: "https://btctranscripts.com/misc/2022-08-07-komlo-crites-frost" },
+        { title: "Tabconf: Frost The Production Impact And Why It Matters", url: "https://btctranscripts.com/tabconf/2024/frost-the-production-impact-and-why-it-matters" }
+      ],
+      delving: [
+        { title: "Post-Quantum HD-Wallets, Silent Payments, Key Aggregation, and Thresho", url: "https://delvingbitcoin.org/t/post-quantum-hd-wallets-silent-payments-key-aggregation-and-threshold-signatures/1854" },
+        { title: "Optimal Threshold Signatures in Bitcoin", url: "https://delvingbitcoin.org/t/optimal-threshold-signatures-in-bitcoin/2023" }
+      ],
+      related: ["musig","schnorr_signatures","taproot","scriptless_multisig"],
+    quotes: []
+  },
+  {
+    id: "cisa",
+    name: "Cross-Input Signature Aggregation (CISA)",
+    category: "signatures",
+    status: "active",
+    definition: "Proposed technique to aggregate multiple Schnorr signatures across transaction inputs into a single signature, reducing transaction size and fees.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/cross-input-signature-aggregation/"],
+      mailingList: [{ title: "DahLIAS: Interactive Aggregate Signatures", url: "https://gnusha.org/pi/bitcoindev/?q=DahLIAS+aggregate+signatures", date: "2025-07", messages: 9 }],
+      bips: [],
+      mim: [{ name: "secp256k1 Course", url: "https://secp256k1.magicinternetmath.com/" }]
+    ,
+      bitcointalk: [
+        { title: "Signature aggregation for scaling - what is possible?", url: "https://bitcointalk.org/index.php?topic=5414686.0", replies: 40 },
+        { title: "[INFO - DISCUSSION] Cross-Input Signature Aggregation (CISA)", url: "https://bitcointalk.org/index.php?topic=5512373.0", replies: 13 },
+        { title: "ECDSA signature aggregation for the same address", url: "https://bitcointalk.org/index.php?topic=5326218.0", replies: 10 }
+      ]},
+    transcripts: [
+        { title: "Bitcoin 2024: Making Bitcoin More Private With Cisa", url: "https://btctranscripts.com/bitcoin-2024/making-bitcoin-more-private-with-cisa" },
+        { title: "Bitcoin Core Dev Tech: 2017 09 06 Signature Aggregation", url: "https://btctranscripts.com/bitcoin-core-dev-tech/2017-09/2017-09-06-signature-aggregation" },
+        { title: "Bitcoin Core Dev Tech: Signature Aggregation", url: "https://btctranscripts.com/bitcoin-core-dev-tech/2023-09/signature-aggregation" },
+        { title: "Bitcoin Core Dev Tech: Cross Input Signature Aggregation", url: "https://btctranscripts.com/bitcoin-core-dev-tech/2024-04/cross-input-signature-aggregation" },
+        { title: "Bitcoin Core Dev Tech: Cisa", url: "https://btctranscripts.com/bitcoin-core-dev-tech/2025-10/cisa" }
+      ],
+      delving: [
+        { title: "CISA and Privacy", url: "https://delvingbitcoin.org/t/cisa-and-privacy/824" }
+      ],
+      related: ["schnorr_signatures","taproot","musig","adaptor_signatures"],
+    quotes: []
+  },
+  {
+    id: "quantum_resistance",
+    name: "Post-Quantum Cryptography",
+    category: "signatures",
+    status: "active",
+    definition: "Research into protecting Bitcoin from quantum computers that could break ECDLP. Proposals include BIP-360 (P2QRH), QRAMP, algorithm agility, hash-based signatures (SPHINCS+, Falcon), and commit-reveal schemes.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/quantum-resistance/"],
+      mailingList: [
+        { title: "Algorithm Agility for Bitcoin", url: "https://gnusha.org/pi/bitcoindev/?q=algorithm+agility+quantum", date: "2026-02", messages: 45 },
+        { title: "Against Allowing Quantum Recovery of Bitcoin", url: "https://gnusha.org/pi/bitcoindev/?q=against+allowing+quantum+recovery", date: "2025-07", messages: 50 },
+        { title: "Proposal for QRAMP BIP", url: "https://gnusha.org/pi/bitcoindev/?q=QRAMP+quantum", date: "2025-03", messages: 17 },
+        { title: "Falcon Post-Quantum Signature Scheme", url: "https://gnusha.org/pi/bitcoindev/?q=falcon+post+quantum+signature", date: "2026-01", messages: 13 },
+        { title: "Transition to post-quantum", url: "https://gnusha.org/pi/bitcoindev/?t=20180301000000", date: "2018-02", messages: 11 },
+        { title: "PSA: Taproot loss of quantum protections", url: "https://gnusha.org/pi/bitcoindev/f7a5d8436d112c01882c666f6a2/", date: "2021-03", messages: 25 },
+        { title: "Simple step one for quantum", url: "https://gnusha.org/pi/bitcoindev/CAJowKgLsXnbia-5MeOveOEGVLj/", date: "2022-04", messages: 6 },
+        { title: "51% Attack via Difficulty Increase with a Small Quantum Miner", url: "https://gnusha.org/pi/bitcoindev/573ba0d7-522c-424e-898f-caa780c6ecf0n@googlegroups.com/", date: "2024-03", messages: 2 },
+        { title: "Proposing a P2QRH BIP towards a quantum resistant soft fork", url: "https://gnusha.org/pi/bitcoindev/62fd28ab-e8b5-4cfc-b5ae-0d5a033af057n@googlegroups.com/", date: "2024-07", messages: 6 }
+      ],
+      bitcointalk: [
+        { title: "Pollard's kangaroo ECDLP solver", url: "https://bitcointalk.org/index.php?topic=5244940.0", replies: 2928 },
+        { title: "Solving ECDLP with Kangaroos: Part 1 + 2 + RCKangaroo", url: "https://bitcointalk.org/index.php?topic=5517607.0", replies: 451 },
+        { title: "J. Lopp's Post-Quantum Migration BIP", url: "https://bitcointalk.org/index.php?topic=5550298.0", replies: 179 },
+        { title: "I don't believe Quantum Computing will ever threaten Bitcoin", url: "https://bitcointalk.org/index.php?topic=5157696.0", replies: 173 },
+        { title: "Is BIP 360 the correct way?", url: "https://bitcointalk.org/index.php?topic=5546090.0", replies: 23 }
+      ],
+      bips: [{ number: 360, title: "Pay to Quantum Resistant Hash (P2QRH)", url: "https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki" }],
+      mim: [
+        { name: "Cryptography (Stinson)", url: "https://crypt-stinson.magicinternetmath.com/" },
+        { name: "Cryptography (Paar/Pelzl)", url: "https://crypt-paar-pelzl.magicinternetmath.com/" }
+      ]
+    ,
+      stackerNews: [
+        { title: "Hash-Based Signature Schemes for Post-Quantum Bitcoin", url: "https://stacker.news/items/735909", sats: 16900 },
+        { title: "Quantum safe bitcoin transactions with no fork.", url: "https://stacker.news/items/1468187", sats: 2541 },
+        { title: "Against Allowing Quantum Recovery of Bitcoin", url: "https://stacker.news/items/914792", sats: 2217 }
+      ]
+    },
+    transcripts: [
+        { title: "Bitcoin Core Dev Tech: Quantum Computing", url: "https://btctranscripts.com/bitcoin-core-dev-tech/2025-02/quantum-computing" },
+        { title: "Bitcoin Research Week 2024: Security Assumptions And Post Quantum", url: "https://btctranscripts.com/bitcoin-research-week-2024/security-assumptions-and-post-quantum" },
+        { title: "Tabconf: Post Quantum Cisa: Signature Aggregation For Bitcoin'S Futur", url: "https://btctranscripts.com/tabconf/2025/post-quantum-cisa:-signature-aggregation-for-bitcoin's-future" }
+      ],
+      delving: [
+        { title: "Proposing a P2QRH BIP towards a quantum resistant soft fork", url: "https://delvingbitcoin.org/t/proposing-a-p2qrh-bip-towards-a-quantum-resistant-soft-fork/956" },
+        { title: "SHRINCS: 324-byte stateful post-quantum signatures with static backups", url: "https://delvingbitcoin.org/t/shrincs-324-byte-stateful-post-quantum-signatures-with-static-backups/2158" },
+        { title: "SHRIMPS: 2.5 KB post-quantum signatures across multiple stateful devic", url: "https://delvingbitcoin.org/t/shrimps-2-5-kb-post-quantum-signatures-across-multiple-stateful-devices/2355" }
+      ],
+      related: ["schnorr_signatures","taproot","bip324"],
+    quotes: [{ text: "your keys, your coins vs. your keys, ONLY your coins", author: "The deepest split in the PQ debate" }]
+  },
+  {
+    id: "x_only_keys",
+    name: "X-only Public Keys",
+    category: "signatures",
+    status: "deployed",
+    definition: "Public keys for the secp256k1 elliptic curve that only provide the x coordinate (32 bytes vs 33 compressed or 65 uncompressed). Used in taproot/segwit v1 and tapscript for all signature checking operations via BIP340.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/x-only-public-keys/"]
+    ,
+      bitcointalk: [
+        { title: "lightweight database, for brute force using publickeys-32Mk =3.81MB(secp256k1)", url: "https://bitcointalk.org/index.php?topic=5475626.0", replies: 201 },
+        { title: "Theoretical minimum # of logic operations to perform privkey->pubkey(secp256k1)", url: "https://bitcointalk.org/index.php?topic=5296037.0", replies: 55 },
+        { title: "secp256k1 library and Intel cpu", url: "https://bitcointalk.org/index.php?topic=1740973.0", replies: 44 },
+        { title: "Neural Networks and Secp256k1", url: "https://bitcointalk.org/index.php?topic=5337128.0", replies: 38 },
+        { title: "the dilemma of division in ECC-secp256k1", url: "https://bitcointalk.org/index.php?topic=5472485.0", replies: 36 }
+      ]},
+    related: ["schnorr_signatures","taproot"],
+    quotes: []
+  },
+  {
+    id: "scriptless_multisig",
+    name: "Scriptless Multisignatures",
+    category: "signatures",
+    status: "active",
+    definition: "Digital signatures created using two or more private keys which can be verified using only a single public key and a single signature. Identical transaction fees to single-sig, indistinguishable onchain, with enhanced privacy. Works with ECDSA (harder) but much easier with Schnorr.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/multisignature/"]
+    },
+    related: ["musig","adaptor_signatures","frost","schnorr_signatures"],
+    quotes: []
+  },
+  {
+    id: "adaptor_signatures",
+    name: "Adaptor Signatures",
+    category: "signatures",
+    status: "active",
+    definition: "Auxiliary signature data that commit to a hidden value. When combined with a corresponding signature, reveals the hidden value (or vice versa). Unlike traditional hashlocks, adaptors avoid onchain publication, offering efficiency and privacy advantages. Key enabler for replacing HTLCs with PTLCs.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/adaptor-signatures/"]
+    },
+    transcripts: [
+        { title: "Chaincode Podcast: Nesting Roast Half Aggregation Adaptor Signatures", url: "https://btctranscripts.com/chaincode-podcast/nesting-roast-half-aggregation-adaptor-signatures" }
+      ],
+      related: ["schnorr_signatures","musig","ptlc","scriptless_multisig"],
+    quotes: []
+  },
+  {
+    id: "dleq",
+    name: "Discrete Log Equivalency (DLEQ)",
+    category: "signatures",
+    status: "active",
+    definition: "The ability to prove two points on an elliptic curve were both derived from the same private value. BIP374 standardizes DLEQ generation and verification. Critical for multi-signer silent payment support (BIP375) and anti-UTXO-probing in dual-funded LN channels.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/discrete-log-equivalency/"]
+    },
+    related: ["silent_payments","dual_funding","schnorr_signatures"],
+    quotes: []
+  },
+  {
+    id: "mast",
+    name: "MAST (Merklized Alternative Script Trees)",
+    category: "signatures",
+    status: "deployed",
+    definition: "A method of using a merkle tree to store multiple spending conditions, allowing spenders to fulfill selected conditions without revealing others. Earlier standalone proposals (BIP114, BIP116, BIP117) were superseded by taproot's integrated implementation (BIP341).",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/mast/"],
+      mailingList: [
+        { title: "MAST/Schnorr related soft-forks", url: "https://gnusha.org/pi/bitcoindev/?t=20180517212718", date: "2018-05", messages: 4 },
+        { title: "MAST with OP_EVAL and OP_CAT", url: "https://gnusha.org/pi/bitcoindev/282c2912327370d30a0d341dcf1/", date: "2015-09", messages: 1 }
+      ],
+      bitcointalk: [
+        { title: "[TECHNICAL] Personal Summary on HD-wallet's Master Seed Generation:", url: "https://bitcointalk.org/index.php?topic=5496439.0", replies: 24 },
+        { title: "Mastering the Lightning Network book", url: "https://bitcointalk.org/index.php?topic=5434524.0", replies: 24 },
+        { title: "Steps from Seed Phrase to Master Private Key", url: "https://bitcointalk.org/index.php?topic=5545287.0", replies: 10 },
+        { title: "Dandelion BIP and MAST in LAYMAN Terms.", url: "https://bitcointalk.org/index.php?topic=2279768.0", replies: 6 },
+        { title: "What is the current status of Schnorr signatures, MAST, Taproot and Graftroot", url: "https://bitcointalk.org/index.php?topic=5176328.0", replies: 5 }
+      ]},
+    related: ["taproot","tapscript"],
+    quotes: []
+  },
+  {
+    id: "segwit",
+    name: "Segregated Witness (SegWit)",
+    category: "signatures",
+    status: "deployed",
+    definition: "Soft fork activated in August 2017 that separates witness (signature) data from transaction data. Fixes transaction malleability, enables Lightning Network, introduces weight-based block size limit (4M weight units), and provides the witness discount.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/segregated-witness/"],
+      mailingList: [
+        { title: "Segregated Witness in the context of Scaling Bitcoin", url: "https://gnusha.org/pi/bitcoindev/20151217035222.GA7713@sapphire.erisia/", date: "2015-12", messages: 32 },
+        { title: "Segregated Witness BIPs", url: "https://gnusha.org/pi/bitcoindev/18f27064f026b117d6dc6fc95b57891f@xbt./", date: "2016-01", messages: 4 },
+        { title: "Segregated witness softfork with moderate adoption has very small block size effect", url: "https://gnusha.org/pi/bitcoindev/5676023F.1050509@vt.edu/T/#/", date: "2015-12", messages: 7 }
+      ],
+      bitcointalk: [
+        { title: "Post your SegWit questions here - open discussion - big week for Bitcoin!", url: "https://bitcointalk.org/index.php?topic=1682183.0", replies: 629 },
+        { title: "Segregated witness - The solution to Scalability (short term)?", url: "https://bitcointalk.org/index.php?topic=1279444.0", replies: 354 },
+        { title: "Segwit is a 51% attack on Bitcoin", url: "https://bitcointalk.org/index.php?topic=2580331.0", replies: 76 },
+        { title: "Segwit Adoption. I looked at some data, and we are not there yet.", url: "https://bitcointalk.org/index.php?topic=5283078.0", replies: 68 },
+        { title: "Difference between SegWit addresses", url: "https://bitcointalk.org/index.php?topic=2347427.0", replies: 63 }
+      ]},
+    transcripts: [
+        { title: "Bitcoin Explained: Explaining Segregated Witness", url: "https://btctranscripts.com/bitcoin-explained/explaining-segregated-witness" },
+        { title: "Chaincode Residency: 2019 06 18 James Obeirne Advanced Segwit", url: "https://btctranscripts.com/chaincode-residency/2019-06-18-james-obeirne-advanced-segwit" },
+        { title: "Edgedevplusplus: Block Structure And Headers Utxos Merkle Trees Segwit Bip141", url: "https://btctranscripts.com/edgedevplusplus/2018/block-structure-and-headers-utxos-merkle-trees-segwit-bip141" },
+        { title: "La Bitdevs: 2020 06 18 Luke Dashjr Segwit Psbt Vulnerability", url: "https://btctranscripts.com/la-bitdevs/2020-06-18-luke-dashjr-segwit-psbt-vulnerability" },
+        { title: "Scalingbitcoin: Segregated Witness And Its Impact On Scalability", url: "https://btctranscripts.com/scalingbitcoin/hong-kong-2015/segregated-witness-and-its-impact-on-scalability" }
+      ],
+      related: ["taproot","bech32","schnorr_signatures"],
+    quotes: []
+  },
+  {
+    id: "bech32",
+    name: "Bech32 / Bech32m",
+    category: "wallets",
+    status: "deployed",
+    definition: "Address formats for native segwit outputs using a 32-character alphabet with error-correction. Bech32 (BIP173) for segwit v0; Bech32m (BIP350) for taproot/v1+ with a fixed length-extension mutation weakness. Uppercase encoding is more efficient in QR codes.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/bech32/"]
+    ,
+      bitcointalk: [
+        { title: "Step by step guide to go from public key to a Bech32 encoded address", url: "https://bitcointalk.org/index.php?topic=4992632.0", replies: 27 },
+        { title: "Small BIP173 nitpick (Bech32 checksum)", url: "https://bitcointalk.org/index.php?topic=5408416.0", replies: 11 },
+        { title: "Bravo Charlie One: Branding Bech32", url: "https://bitcointalk.org/index.php?topic=2646007.0", replies: 9 }
+      ]},
+    transcripts: [
+        { title: "Chaincode Podcast: Chaincode Decoded Bech32M", url: "https://btctranscripts.com/chaincode-podcast/chaincode-decoded-bech32m" },
+        { title: "Greg Maxwell: 2017 12 22 Bech32 Design", url: "https://btctranscripts.com/greg-maxwell/2017-12-22-bech32-design" }
+      ],
+      related: ["segwit","taproot"],
+    quotes: []
+  },
+  {
+    id: "psbt",
+    name: "Partially Signed Bitcoin Transactions (PSBTs)",
+    category: "wallets",
+    status: "deployed",
+    definition: "A data format (BIP174/BIP370) that allows wallets and other tools to exchange information about a Bitcoin transaction and the signatures necessary to complete it. Workflow: Creator, Updater, Signer(s), Combiner, Finalizer, Extractor. Extensions for taproot (BIP371), silent payments (BIP375), and MuSig2 (BIP373).",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/psbt/"],
+      mailingList: [
+        { title: "[BIP Proposal] Partially Signed Bitcoin Transaction (PSBT) format", url: "https://gnusha.org/pi/bitcoindev/CAB3F3Dt6zo_SHAUL72czPZTkh6T9sA3G93wC/", date: "2017-08", messages: 5 },
+        { title: "BIP 174 thoughts", url: "https://gnusha.org/pi/bitcoindev/?t=20180711182715", date: "2018-07", messages: 52 },
+        { title: "PSBT Addition (BIP 174) for authenticating source/output PSBT files", url: "https://gnusha.org/pi/bitcoindev/?t=20200301000000", date: "2020-01", messages: 7 }
+      ],
+      bitcointalk: [
+        { title: "BIP 322 draft design and improvement thread", url: "https://bitcointalk.org/index.php?topic=5408898.0", replies: 63 },
+        { title: "Encrypt the PSBT file", url: "https://bitcointalk.org/index.php?topic=5362731.0", replies: 30 },
+        { title: "Are bitcoin core psbt and electrum psbt cross compatible?", url: "https://bitcointalk.org/index.php?topic=5488650.0", replies: 15 },
+        { title: "[SOLVED] walletprocesspsbt: How am I supposed to sign this?", url: "https://bitcointalk.org/index.php?topic=5461204.0", replies: 7 },
+        { title: "walletcreatefundedpsbt RPC question", url: "https://bitcointalk.org/index.php?topic=5261953.0", replies: 5 }
+      ]},
+    transcripts: [
+        { title: "Bitcoin Research Week 2024: Psbt V3", url: "https://btctranscripts.com/bitcoin-research-week-2024/psbt-v3" },
+        { title: "La Bitdevs: 2020 06 18 Luke Dashjr Segwit Psbt Vulnerability", url: "https://btctranscripts.com/la-bitdevs/2020-06-18-luke-dashjr-segwit-psbt-vulnerability" }
+      ],
+      delving: [
+        { title: "BIP352: PSBT support", url: "https://delvingbitcoin.org/t/bip352-psbt-support/877" },
+        { title: "BTSL (Bitcoin Transaction Schema Language): A Declarative Validation S", url: "https://delvingbitcoin.org/t/btsl-bitcoin-transaction-schema-language-a-declarative-validation-schema-for-psbt-workflows/2338" },
+        { title: "BIP Proposal: Stateless PSBT Coordination (Blind Relay)", url: "https://delvingbitcoin.org/t/bip-proposal-stateless-psbt-coordination-blind-relay/2369" }
+      ],
+      related: ["taproot","musig","silent_payments","dual_funding"],
+    quotes: []
+  },
+  {
+    id: "bip324",
+    name: "Version 2 P2P Transport (BIP324)",
+    category: "signatures",
+    status: "deployed",
+    definition: "Encrypted node-to-node communication protocol replacing plaintext P2P. Uses ElligatorSwift for connection establishment indistinguishable from random bytes. Includes decoy packets and command aliasing for bandwidth savings. Enabled by default in Bitcoin Core since February 2024.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/v2-p2p-transport/"]
+    },
+    transcripts: [
+        { title: "The Bitcoin Development Podcast: Code Review And Bip324", url: "https://btctranscripts.com/the-bitcoin-development-podcast/code-review-and-bip324" }
+      ],
+      related: ["quantum_resistance"],
+    quotes: []
+  },
+
+  // ═══════════════════════════════════════
+  //  PRIVACY
+  // ═══════════════════════════════════════
+  {
+    id: "silent_payments",
+    name: "Silent Payments",
+    category: "privacy",
+    status: "active",
+    definition: "Protocol (BIP-352) enabling reusable payment addresses via ECDH. Sender derives unique output from recipient's public key. No on-chain address reuse. Scanning cost is the primary adoption barrier.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/silent-payments/"],
+      mailingList: [
+        { title: "BIP-352: Limiting per-group recipients", url: "https://gnusha.org/pi/bitcoindev/?q=BIP-352+silent+payments+recipients", date: "2026-04", messages: 4 },
+        { title: "Stealth Addresses", url: "https://gnusha.org/pi/bitcoindev/20140114121051.GA2583@savin/T/#t", date: "2014-01", messages: 68 },
+        { title: "Reusable addresses", url: "https://gnusha.org/pi/bitcoindev/20140116234811.168530@gmx.com/T/#u", date: "2014-01", messages: 1 },
+        { title: "BIP-352 Silent Payments addresses should have an expiration time", url: "https://gnusha.org/pi/bitcoindev/ZNVPWBd3+06Su01h@petertodd.org/", date: "2023-08", messages: 8 }
+      ],
+      bitcointalk: [{ title: "Silent payments", url: "https://bitcointalk.org/index.php?topic=5400363", replies: 125 },
+        { title: "Silent payments", url: "https://bitcointalk.org/index.php?topic=5400363.0", replies: 125 },
+        { title: "Stealth address with SX (anonymous payments)", url: "https://bitcointalk.org/index.php?topic=418071.0", replies: 116 },
+        { title: "What is the status of the stealth addresses?", url: "https://bitcointalk.org/index.php?topic=590349.0", replies: 34 },
+        { title: "Are Stealth Address limited to one per transaction ?", url: "https://bitcointalk.org/index.php?topic=616166.0", replies: 12 },
+        { title: "An idea on how to implement stealth addresses on Bitcoin layer 1", url: "https://bitcointalk.org/index.php?topic=5410966.0", replies: 8 }],
+      bips: [{ number: 352, title: "Silent Payments", url: "https://github.com/bitcoin/bips/blob/master/bip-0352.mediawiki" }],
+      mim: [{ name: "secp256k1 Course", url: "https://secp256k1.magicinternetmath.com/" }]
+    ,
+      stackerNews: [
+        { title: "Evaluating my bitcoin privacy techniques against three surveillance attacks", url: "https://stacker.news/items/323331", sats: 35000 },
+        { title: "Coinjoiner: a WabiSabi coordinator that aims to improve Bitcoin privacy", url: "https://stacker.news/items/1326781", sats: 21000 },
+        { title: "Getting Started | Silent Payments", url: "https://stacker.news/items/688894", sats: 18297 }
+      ]
+    },
+    transcripts: [
+        { title: "Bitcoin Core Dev Tech: 2023 04 26 Silent Payments", url: "https://btctranscripts.com/bitcoin-core-dev-tech/2023-04/2023-04-26-silent-payments" },
+        { title: "Bitcoin Core Dev Tech: Silent Payment Descriptors", url: "https://btctranscripts.com/bitcoin-core-dev-tech/2024-04/silent-payment-descriptors" },
+        { title: "Bitcoin Core Dev Tech: Silent Payments Libsecp", url: "https://btctranscripts.com/bitcoin-core-dev-tech/2024-04/silent-payments-libsecp" },
+        { title: "Bitcoin Explained: Silent Payments Part 2", url: "https://btctranscripts.com/bitcoin-explained/silent-payments-part-2" },
+        { title: "Bitcoin Explained: Silent Payments", url: "https://btctranscripts.com/bitcoin-explained/silent-payments" }
+      ],
+      delving: [
+        { title: "Silent Payments: Light Client Protocol", url: "https://delvingbitcoin.org/t/silent-payments-light-client-protocol/891" },
+        { title: "Post-Quantum HD-Wallets, Silent Payments, Key Aggregation, and Thresho", url: "https://delvingbitcoin.org/t/post-quantum-hd-wallets-silent-payments-key-aggregation-and-threshold-signatures/1854" },
+        { title: "Silent Payments notifications via Nostr", url: "https://delvingbitcoin.org/t/silent-payments-notifications-via-nostr/2203" }
+      ],
+      related: ["schnorr_signatures","taproot","dleq","psbt"],
+    quotes: [{ text: "Post an address publicly, someone pays without others knowing.", author: "BitcoinTalk summary" }]
+  },
+
+  // ═══════════════════════════════════════
+  //  LIGHTNING & L2
+  // ═══════════════════════════════════════
+  {
+    id: "channel_jamming",
+    name: "Channel Jamming Attacks",
+    category: "lightning",
+    status: "active",
+    definition: "Attack where a malicious actor locks up Lightning channel liquidity by sending payments that are never resolved. HTLC endorsement and reputation systems are proposed defenses.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/channel-jamming-attacks/"],
+      mailingList: [{ title: "Garbled Circuit and Channel Jamming", url: "https://gnusha.org/pi/bitcoindev/?q=garbled+circuit+channel+jamming", date: "2026-01", messages: 1 }],
+      bips: [],
+      mim: [{ name: "LN BOLTs Course", url: "https://ln-bolts.magicinternetmath.com/" }]
+    ,
+      stackerNews: [
+        { title: "Announcing LNsploit - A LN exploit tool", url: "https://stacker.news/items/80134", sats: 43845 },
+        { title: "[Lightning-dev] Jamming Mitigation Dry Run", url: "https://stacker.news/items/218346", sats: 769 },
+        { title: "Can Antoine Riard\'s Lightning Network Proposal Mitigate Channel Jamming Attacks?", url: "https://stacker.news/items/113944", sats: 738 }
+      ]
+    },
+    transcripts: [
+        { title: "Chaincode Podcast: Channel Jamming On The Lightning Network", url: "https://btctranscripts.com/chaincode-podcast/channel-jamming-on-the-lightning-network" }
+      ],
+      related: ["htlc","htlc_endorsement"],
+    quotes: []
+  },
+  {
+    id: "htlc_endorsement",
+    name: "HTLC Endorsement",
+    category: "lightning",
+    status: "active",
+    definition: "A reputation system proposed for LN where nodes flag incoming payments as endorsed based on past profitability from that counterparty. Endorsed HTLCs are prioritized for slots and liquidity, denying access to attackers. BLIP4 defines experimental signaling protocol.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/htlc-endorsement/"]
+    },
+    related: ["channel_jamming","htlc"],
+    quotes: []
+  },
+  {
+    id: "htlc",
+    name: "Hash Time Locked Contracts (HTLCs)",
+    category: "lightning",
+    status: "deployed",
+    definition: "Conditional payments used in LN payment channels, cross-chain atomic swaps, and other contract protocols. Two clauses: a payment clause secured with a hash lock and a refund clause secured with a time lock. Expected to be replaced by PTLCs for improved privacy.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/htlc/"],
+      mailingList: [
+        { title: "BIP draft: HTLC transactions", url: "https://gnusha.org/pi/bitcoindev/201607200617.40917.luke@das/", date: "2016-07", messages: 5 },
+        { title: "Lightning - Is HTLC vulnerable? And mention of Channel Factories", url: "https://gnusha.org/pi/bitcoindev/?t=20200824094421", date: "2020-07", messages: 3 }
+      ],
+      bitcointalk: [
+        { title: "[ANNOUNCE] Micro-payment channels implementation now in bitcoinj", url: "https://bitcointalk.org/index.php?topic=244656.0", replies: 114 },
+        { title: "How Does the Lightning Network Address Potential Issues in Standard HTLC Protoco", url: "https://bitcointalk.org/index.php?topic=5514383.0", replies: 10 },
+        { title: "Is there a way to figure out a HTLC's time and date?", url: "https://bitcointalk.org/index.php?topic=5407083.0", replies: 10 },
+        { title: "Bi-directional micro payment channels with single party bitcoin locking?", url: "https://bitcointalk.org/index.php?topic=814770.0", replies: 6 }
+      ]},
+    related: ["ptlc","channel_jamming","htlc_endorsement","submarine_swaps"],
+    quotes: []
+  },
+  {
+    id: "ptlc",
+    name: "Point Time Locked Contracts (PTLCs)",
+    category: "lightning",
+    status: "active",
+    definition: "Conditional payments that replace HTLCs using public keys (elliptic curve points) as locks, unlocked via signature adaptors. Each point lock uses different keys/signatures, preventing correlation across surveillance nodes \u2014 a major privacy improvement over HTLCs.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/ptlc/"]
+    },
+    related: ["htlc","adaptor_signatures","schnorr_signatures","taproot_channels"],
+    quotes: []
+  },
+  {
+    id: "taproot_channels",
+    name: "Simple Taproot Channels",
+    category: "lightning",
+    status: "active",
+    definition: "LN funding and commitment transactions using taproot (P2TR) with MuSig2 scriptless multisignature signing. Cooperative closes look like single-key spends for improved privacy. Currently use HTLCs; PTLCs planned for future versions.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/simple-taproot-channels/"]
+    },
+    related: ["taproot","musig","htlc","ptlc","splicing"],
+    quotes: []
+  },
+  {
+    id: "splicing",
+    name: "Splicing",
+    category: "lightning",
+    status: "active",
+    definition: "Adding or removing funds from a Lightning channel without closing it. Splice-in adds on-chain funds; splice-out sends on-chain from the channel.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/splicing/"],
+      mailingList: [],
+      bips: [],
+      mim: [{ name: "LN BOLTs Course", url: "https://ln-bolts.magicinternetmath.com/" }]
+    ,
+      stackerNews: [
+        { title: "Blockstream Talk #33 - Expanding Bitcoin\'s Global Reach Using Lightning", url: "https://stacker.news/items/333828", sats: 51737 },
+        { title: "Dusty Daemon | Core Lightning dev & splicing implementer | AMA", url: "https://stacker.news/items/60859", sats: 25821 },
+        { title: "Core Lightning v23.08: Satoshi\'s Successor Part III - Experimental Features", url: "https://stacker.news/items/237229", sats: 12100 }
+      ]
+    },
+    transcripts: [
+        { title: "Bitcoin Review Podcast: Lightning Privacy Splice Panel", url: "https://btctranscripts.com/bitcoin-review-podcast/lightning-privacy-splice-panel" },
+        { title: "Bitcoinplusplus: Splicing Lightnings Multiparty Future", url: "https://btctranscripts.com/bitcoinplusplus/onchain-privacy/splicing-lightnings-multiparty-future" },
+        { title: "Chaincode Residency: 2019 06 26 Rene Pickhardt Splicing", url: "https://btctranscripts.com/chaincode-residency/2019-06-26-rene-pickhardt-splicing" },
+        { title: "Stephan Livera Podcast: What Is Splicing", url: "https://btctranscripts.com/stephan-livera-podcast/what-is-splicing" }
+      ],
+      related: ["dual_funding","submarine_swaps","taproot_channels"],
+    quotes: []
+  },
+  {
+    id: "dual_funding",
+    name: "Dual Funding",
+    category: "lightning",
+    status: "active",
+    definition: "Creating a payment channel where both parties can contribute funds via the version 2 channel establishment protocol. Allows channels to be immediately useful in either direction. Uses PSBT for interactive transaction construction. Requires segwit verification to prevent txid malleability.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/dual-funding/"]
+    },
+    transcripts: [
+        { title: "Bitcoinplusplus: Lets Talk About Dual Funding Protocol Overview", url: "https://btctranscripts.com/bitcoinplusplus/onchain-privacy/lets-talk-about-dual-funding-protocol-overview" },
+        { title: "Blockstream Webinars: Dual Funded Channels", url: "https://btctranscripts.com/blockstream-webinars/dual-funded-channels" }
+      ],
+      related: ["splicing","psbt","dleq"],
+    quotes: []
+  },
+  {
+    id: "channel_factories",
+    name: "Channel Factories",
+    category: "lightning",
+    status: "active",
+    definition: "Multi-user contracts capable of opening payment channels without putting the channel-open transaction onchain. Multiple users deposit to a shared multisig and open channels via offchain transactions, reducing blockchain data usage by 90% or more under ideal conditions.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/channel-factories/"]
+    },
+    transcripts: [
+        { title: "Stephan Livera Podcast: 2019 03 14 Christian Decker Channel Factories", url: "https://btctranscripts.com/stephan-livera-podcast/2019-03-14-christian-decker-channel-factories" }
+      ],
+      related: ["eltoo","joinpools","timeout_trees","ark"],
+    quotes: []
+  },
+  {
+    id: "offers",
+    name: "Offers (BOLT12)",
+    category: "lightning",
+    status: "deployed",
+    definition: "A protocol for Lightning that allows nodes to request and receive invoices over LN. Merchant generates QR code; customer's node sends details over Lightning; merchant returns invoice. Supports recurring payments and non-Bitcoin currency amounts. Built on onion messages.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/offers/"]
+    ,
+      bitcointalk: [
+        { title: "Testing C-Lightning v0.10.2 Offers! [BOLT12]", url: "https://bitcointalk.org/index.php?topic=5383567.0", replies: 22 }
+      ],
+      stackerNews: [
+        { title: "New LDK Blog Post: BOLT12 Has Arrived", url: "https://stacker.news/items/524915", sats: 6070 },
+        { title: "The Bitcoin LN Protocol BOLT12 - Current status and next steps", url: "https://stacker.news/items/735926", sats: 5585 },
+        { title: "Is it possible to create custom BOLT12 offers with Phoenix?", url: "https://stacker.news/items/626606", sats: 1558 }
+      ]
+    },
+    transcripts: [
+        { title: "Bitcoinplusplus: Receiving Bolt12 Payments In Lnd", url: "https://btctranscripts.com/bitcoinplusplus/2025-berlin/receiving-bolt12-payments-in-lnd" },
+        { title: "Lightning Conference: 2019 10 19 Rusty Russell Offers", url: "https://btctranscripts.com/lightning-conference/2019/2019-10-19-rusty-russell-offers" }
+      ],
+      related: ["onion_messages","blinded_paths"],
+    quotes: []
+  },
+  {
+    id: "onion_messages",
+    name: "Onion Messages",
+    category: "lightning",
+    status: "deployed",
+    definition: "Messages sent across the LN network without using HTLCs, minimizing resource usage. Foundational transport layer for the offers (BOLT12) protocol. Support reply paths for bidirectional communication. Specification merged as BOLTs #759 in 2023.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/onion-messages/"]
+    },
+    related: ["offers","blinded_paths"],
+    quotes: []
+  },
+  {
+    id: "async_payments",
+    name: "Async Payments",
+    category: "lightning",
+    status: "active",
+    definition: "Payments made when the receiver is offline. LN normally requires receivers to release a secret upon payment receipt. Solutions include PTLCs, trampoline relays, and adaptor signatures for proving payment acceptance. Key feature of the Ark protocol.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/async-payments/"]
+    },
+    related: ["ptlc","adaptor_signatures","offers"],
+    quotes: []
+  },
+  {
+    id: "multipath_payments",
+    name: "Multipath Payments",
+    category: "lightning",
+    status: "deployed",
+    definition: "LN payments split into two or more parts sharing the same hash and preimage, sent using different paths. Enables higher-value payments by splitting across multiple channels. Privacy downside: third parties can correlate parts sharing identical hashes.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/multipath-payments/"]
+    },
+    related: ["htlc","blinded_paths"],
+    quotes: []
+  },
+  {
+    id: "blinded_paths",
+    name: "Blinded Paths (Rendez-vous Routing)",
+    category: "lightning",
+    status: "deployed",
+    definition: "Techniques allowing an LN node to send a payment to an unannounced node without learning where that node is in the network topology. Critical privacy feature: the sender does not learn the receiver's position. Added to LN specification via BOLTs #765 in April 2023.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/rendez-vous-routing/"]
+    },
+    related: ["onion_messages","offers","async_payments"],
+    quotes: []
+  },
+  {
+    id: "ecash",
+    name: "Ecash / Chaumian Mints",
+    category: "lightning",
+    status: "active",
+    definition: "Blinded token protocols (Cashu, Fedimint) enabling private, instant payments via trusted mints. Lightning integration for interoperability.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/ecash/"],
+      mailingList: [],
+      bips: [],
+      mim: [{ name: "Cashu Course", url: "https://cashu.magicinternetmath.com/" }]
+    ,
+      bitcointalk: [
+        { title: "blind-hashcash, potential bitcoin applications using blind brands certs/ecash", url: "https://bitcointalk.org/index.php?topic=308009.0", replies: 10 },
+        { title: "Fedimint's reliance on DNS is recently causing 2 federations freezing issues", url: "https://bitcointalk.org/index.php?topic=5501040.0", replies: 6 }
+      ],
+      stackerNews: [
+        { title: "Fedimint and Cashu ecash are gift cards", url: "https://stacker.news/items/397764", sats: 16462 },
+        { title: "[meta] The ~fedimint territory is now switched over to ~ecash", url: "https://stacker.news/items/416717", sats: 13590 },
+        { title: "Scaling Bitcoin Privacy w/ Calle: Developer on Cashu vs. Fedimint (PODCAST)", url: "https://stacker.news/items/396318", sats: 2524 }
+      ]
+    },
+    transcripts: [
+        { title: "Bitcoin Review Podcast: Cashu And Fedimint", url: "https://btctranscripts.com/bitcoin-review-podcast/cashu-and-fedimint" },
+        { title: "Learning Bitcoin And Design: Fedimint", url: "https://btctranscripts.com/learning-bitcoin-and-design/fedimint" }
+      ],
+      delving: [
+        { title: "Ecash TIDES using Cashu and Stratum v2", url: "https://delvingbitcoin.org/t/ecash-tides-using-cashu-and-stratum-v2/870" },
+        { title: "Building Intuition for the Cashu Blind Signature Scheme", url: "https://delvingbitcoin.org/t/building-intuition-for-the-cashu-blind-signature-scheme/506" },
+        { title: "Ecash and lightning via ZKCP", url: "https://delvingbitcoin.org/t/ecash-and-lightning-via-zkcp/586" }
+      ],
+      related: ["blinded_paths"],
+    quotes: []
+  },
+  {
+    id: "statechains",
+    name: "Statechains",
+    category: "lightning",
+    status: "active",
+    definition: "An offchain system allowing delegation of UTXO spending authority from one user to another via signature adaptors and a trusted coordinator. Uses eltoo mechanism with incrementing state numbers. Mercury Layer and Spark are notable implementations.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/statechains/"]
+    },
+    transcripts: [
+        { title: "Bitcoin Core Dev Tech: 2019 06 07 Statechains", url: "https://btctranscripts.com/bitcoin-core-dev-tech/2019-06/2019-06-07-statechains" },
+        { title: "Edgedevplusplus: Statechains", url: "https://btctranscripts.com/edgedevplusplus/2019/statechains" },
+        { title: "Scalingbitcoin: Statechains", url: "https://btctranscripts.com/scalingbitcoin/tokyo-2018/statechains" }
+      ],
+      related: ["eltoo","adaptor_signatures","scriptless_multisig"],
+    quotes: []
+  },
+  {
+    id: "client_side_validation",
+    name: "Client-Side Validation",
+    category: "lightning",
+    status: "active",
+    definition: "Protocols allowing a Bitcoin transaction to commit to data whose validity is determined separate from Bitcoin's consensus rules. Uses single-use seals for anti-double-spending. Implementations include RGB (Turing-complete state) and Taproot Assets (token state only).",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/client-side-validation/"]
+    ,
+      bitcointalk: [
+        { title: "[Discussion] Taro: A new protocol for multi-asset Bitcoin and Lightning", url: "https://bitcointalk.org/index.php?topic=5393585.0", replies: 50 },
+        { title: "Lightning Labs just made \"Taproot Assets\" v0.2 a BRC20 alternative.", url: "https://bitcointalk.org/index.php?topic=5453759.0", replies: 23 },
+        { title: "🪙💎♣️♦️Altcoins and NFTs on Bitcoin blockchain and Lightning with Taro", url: "https://bitcointalk.org/index.php?topic=5438788.0", replies: 8 }
+      ]},
+    related: ["taproot"],
+    quotes: []
+  },
+  {
+    id: "submarine_swaps",
+    name: "Submarine Swaps",
+    category: "lightning",
+    status: "deployed",
+    definition: "Trust-minimized atomic swaps of offchain bitcoins for onchain bitcoins. A payment secured by an HTLC is routed over LN to a service provider who creates an onchain output paying the same HTLC. Implementations include Lightning Loop and Electrum.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/submarine-swaps/"]
+    ,
+      bitcointalk: [
+        { title: "Alt chains and atomic transfers", url: "https://bitcointalk.org/index.php?topic=193281.0", replies: 50 },
+        { title: "Coinswap - trustless, self-custodial atomic swap protocol", url: "https://bitcointalk.org/index.php?topic=5578768.0", replies: 11 },
+        { title: "Taprootized Atomic Swaps", url: "https://bitcointalk.org/index.php?topic=5481674.0", replies: 6 }
+      ]},
+    transcripts: [
+        { title: "London Bitcoin Devs: 2019 07 03 Alex Bosworth Submarine Swaps", url: "https://btctranscripts.com/london-bitcoin-devs/2019-07-03-alex-bosworth-submarine-swaps" },
+        { title: "Magicalcryptoconference: Submarine Swaps", url: "https://btctranscripts.com/magicalcryptoconference/2019/submarine-swaps" },
+        { title: "Stephan Livera Podcast: 2019 10 24 Alex Bosworth Submarine Swaps", url: "https://btctranscripts.com/stephan-livera-podcast/2019-10-24-alex-bosworth-submarine-swaps" }
+      ],
+      related: ["htlc","splicing","swap_in_potentiam"],
+    quotes: []
+  },
+  {
+    id: "swap_in_potentiam",
+    name: "Swap-in Potentiam (SIP)",
+    category: "lightning",
+    status: "active",
+    definition: "A protocol facilitating immediate transfer of confirmed on-chain Bitcoin to LN. Reduces trust versus 0-conf channels through temporary co-ownership commitment with a Lightning Service Provider and delayed unilateral access via timeout. Swaproot variant implemented in Phoenix wallet.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/swap-in-potentiam/"]
+    },
+    related: ["htlc","submarine_swaps","splicing"],
+    quotes: []
+  },
+  {
+    id: "ln_penalty",
+    name: "LN-Penalty",
+    category: "lightning",
+    status: "deployed",
+    definition: "The primary payment channel protocol for Lightning that penalizes a party who publishes a past state by allowing their funds to be seized. Bidirectional, non-expiring, unlimited state updates. Two-party only. Broadcasting old states results in total fund loss (toxic waste problem).",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/ln-penalty/"]
+    ,
+      bitcointalk: [
+        { title: "The Lightning Network's penalty system in action", url: "https://bitcointalk.org/index.php?topic=3198986.0", replies: 44 }
+      ]},
+    related: ["eltoo","v3_commitments","anchor_outputs"],
+    quotes: []
+  },
+  {
+    id: "v3_commitments",
+    name: "V3 Commitments",
+    category: "lightning",
+    status: "active",
+    definition: "LN commitment transactions using TRUC (v3) transactions, P2A outputs, ephemeral dust, and sibling replacement. Enable zero-fee commitments where fees are paid via CPFP of an ephemeral P2A output through package relay. Eliminates the problematic update_fee mechanism.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/v3-commitments/"]
+    },
+    related: ["truc","ephemeral_anchors","anchor_outputs","ln_penalty","package_relay"],
+    quotes: []
+  },
+
+  // ═══════════════════════════════════════
+  //  MINING & CONSENSUS
+  // ═══════════════════════════════════════
+  {
+    id: "soft_fork_activation",
+    name: "Soft Fork Activation",
+    category: "mining",
+    status: "active",
+    definition: "Mechanisms for deploying consensus changes: BIP-8 (flag day with optional miner signaling), BIP-9 (miner signaling with timeout), speedy trial. The 2017 SegWit activation trauma still shapes all discussions.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/soft-fork-activation/"],
+      mailingList: [
+        { title: "Motion to Activate BIP 3", url: "https://gnusha.org/pi/bitcoindev/?q=motion+activate+BIP+3", date: "2025-12", messages: 32 },
+        { title: "Moving towards user activated soft fork activation", url: "https://gnusha.org/pi/bitcoindev/201702282120.29614.luke@das/", date: "2017-02", messages: 12 },
+        { title: "Flag day activation of segwit", url: "https://gnusha.org/pi/bitcoindev/okSC189KFynia2SWpnNrnOlVJ9v/", date: "2017-03", messages: 10 },
+        { title: "Taproot activation proposal 'Speedy Trial'", url: "https://gnusha.org/pi/bitcoindev/df906a63-6a13-c6f6-86c5-d08/", date: "2021-03", messages: 2 },
+        { title: "Improving BIP 8 soft fork activation", url: "https://gnusha.org/pi/bitcoindev/CAB3F3DubWD-xV53dBTHU6agzhT/", date: "2022-05", messages: 7 },
+        { title: "Modern Soft Fork Activation", url: "https://gnusha.org/pi/bitcoindev/?t=20200301000000", date: "2020-01", messages: 11 }
+      ],
+      bips: [
+        { number: 8, title: "Version bits with lock-in by height", url: "https://github.com/bitcoin/bips/blob/master/bip-0008.mediawiki" },
+        { number: 9, title: "Version bits with timeout and delay", url: "https://github.com/bitcoin/bips/blob/master/bip-0009.mediawiki" }
+      ],
+      mim: [{ name: "BIPs Course", url: "https://bips.magicinternetmath.com/" }]
+    ,
+      bitcointalk: [
+        { title: "Post your SegWit questions here - open discussion - big week for Bitcoin!", url: "https://bitcointalk.org/index.php?topic=1682183.0", replies: 629 },
+        { title: "Invoices/Payments/Receipts proposal discussion", url: "https://bitcointalk.org/index.php?topic=128442.0", replies: 304 },
+        { title: "Moving towards user activated soft fork activation", url: "https://bitcointalk.org/index.php?topic=1805060.0", replies: 209 },
+        { title: "[Guide] How to run a Bitcoin Core full node for under 50 bucks!", url: "https://bitcointalk.org/index.php?topic=5364742.0", replies: 104 },
+        { title: "New Mystery about Satoshi", url: "https://bitcointalk.org/index.php?topic=286883.0", replies: 97 }
+      ],
+      stackerNews: [
+        { title: "Soft-Fork/Covenant Dependent Layer 2 Review", url: "https://stacker.news/items/669475", sats: 114500 },
+        { title: "The Pleb Economist #3: On the political economy of blocksize", url: "https://stacker.news/items/875560", sats: 16670 },
+        { title: "LNhance - A soft fork proposal for bitcoin", url: "https://stacker.news/items/823941", sats: 15900 }
+      ]
+    },
+    transcripts: [
+        { title: "Bitcoin Explained: Breaking Down Taproot Activation Options", url: "https://btctranscripts.com/bitcoin-explained/breaking-down-taproot-activation-options" },
+        { title: "Bitcoin Explained: Taproot Activation Lockinontimeout", url: "https://btctranscripts.com/bitcoin-explained/taproot-activation-lockinontimeout" },
+        { title: "Bitcoin Explained: Taproot Activation Speedy Trial", url: "https://btctranscripts.com/bitcoin-explained/taproot-activation-speedy-trial" },
+        { title: "Bitcoin Explained: Taproot Activation Update", url: "https://btctranscripts.com/bitcoin-explained/taproot-activation-update" },
+        { title: "Bitcoin Magazine: 2020 08 03 Eric Lombrozo Luke Dashjr Taproot Activation", url: "https://btctranscripts.com/bitcoin-magazine/2020-08-03-eric-lombrozo-luke-dashjr-taproot-activation" }
+      ],
+      delving: [
+        { title: "64 bit arithmetic soft fork", url: "https://delvingbitcoin.org/t/64-bit-arithmetic-soft-fork/397" },
+        { title: "Proposing a P2QRH BIP towards a quantum resistant soft fork", url: "https://delvingbitcoin.org/t/proposing-a-p2qrh-bip-towards-a-quantum-resistant-soft-fork/956" },
+        { title: "Economic-Majority Signaling for OP_CTV Activation", url: "https://delvingbitcoin.org/t/economic-majority-signaling-for-op-ctv-activation/635" }
+      ],
+      related: ["consensus_cleanup","covenants","transitory_soft_forks"],
+    quotes: []
+  },
+  {
+    id: "stratum_v2",
+    name: "Stratum v2 / Pooled Mining",
+    category: "mining",
+    status: "active",
+    definition: "Next-generation mining pool protocol with encrypted connections, miner-selected transactions, and reduced bandwidth. Includes oblivious shares research for privacy.",
+    refs: {
+      optech: ["https://bitcoinops.org/en/topics/pooled-mining/"],
+      mailingList: [{ title: "Mining pools, stratumv2 and oblivious shares", url: "https://gnusha.org/pi/bitcoindev/?q=mining+pools+stratumv2+oblivious", date: "2024-08", messages: 8 }],
+      bips: [],
+      mim: []
+    ,
+      bitcointalk: [
+        { title: "Vanitygen: Vanity bitcoin address generator/miner [v0.22]", url: "https://bitcointalk.org/index.php?topic=25804.0", replies: 3813 },
+        { title: "Vanity Pool - vanity address generator pool", url: "https://bitcointalk.org/index.php?topic=84569.0", replies: 711 },
+        { title: "[Megathread] The long-known PoW vs. PoS debate", url: "https://bitcointalk.org/index.php?topic=5387588.0", replies: 259 },
+        { title: "[Stratum] Overlay network protocol over Bitcoin", url: "https://bitcointalk.org/index.php?topic=55842.0", replies: 218 },
+        { title: "Pooled/Remote Mining - Open Source - Updated 2010-12-24", url: "https://bitcointalk.org/index.php?topic=1458.0", replies: 165 }
+      ],
+      stackerNews: [
+        { title: "Stratum V2: More Censorship-Resistant and Efficient Mining Protocol?", url: "https://stacker.news/items/537092", sats: 2396 },
+        { title: "Stratum V2 Pool DMND Launches, Announces Raise", url: "https://stacker.news/items/916718", sats: 1823 },
+        { title: "Stratum V2 Will Save Bitcoin Mining", url: "https://stacker.news/items/148196", sats: 1252 }
+      ]
+    },
+    related: [],
+    quotes: []
+  }
+];
+
+// === END DATA ===
+let activeCategory = null;
+let activeTopic = null;
+
+// Stats
+const totalRefs = TOPICS.reduce((sum, t) => {
+  return sum + Object.values(t.refs).reduce((s, r) => s + (Array.isArray(r) ? r.length : 1), 0);
+}, 0);
+document.getElementById('stat-topics').textContent = TOPICS.length;
+document.getElementById('stat-sources').textContent = Object.keys(SOURCES).length;
+document.getElementById('stat-refs').textContent = totalRefs;
+
+// Render filter pills
+const filtersEl = document.getElementById('filters');
+CATEGORIES.forEach(cat => {
+  const btn = document.createElement('button');
+  btn.className = 'pill';
+  btn.textContent = cat.name;
+  btn.dataset.cat = cat.id;
+  btn.style.setProperty('--pill-color', cat.color);
+  btn.onclick = () => {
+    if (activeCategory === cat.id) { activeCategory = null; btn.classList.remove('active'); }
+    else {
+      document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      activeCategory = cat.id;
+      btn.classList.add('active');
+    }
+    renderList();
+  };
+  filtersEl.appendChild(btn);
+});
+
+// Search
+document.getElementById('search').addEventListener('input', () => renderList());
+
+function getFilteredTopics() {
+  const q = document.getElementById('search').value.toLowerCase().trim();
+  return TOPICS.filter(t => {
+    if (activeCategory && t.category !== activeCategory) return false;
+    if (q && !t.name.toLowerCase().includes(q) && !t.definition.toLowerCase().includes(q) && !t.id.includes(q)) return false;
+    return true;
+  });
+}
+
+function renderList() {
+  const list = document.getElementById('topic-list');
+  const filtered = getFilteredTopics();
+  // Group by category
+  const groups = {};
+  filtered.forEach(t => {
+    const cat = CATEGORIES.find(c => c.id === t.category) || { id: 'other', name: 'Other', color: '#888' };
+    if (!groups[cat.id]) groups[cat.id] = { cat, topics: [] };
+    groups[cat.id].topics.push(t);
+  });
+
+  let html = '';
+  for (const g of Object.values(groups)) {
+    html += `<div class="section-hdr" style="color:${g.cat.color}">${g.cat.name}</div>`;
+    for (const t of g.topics) {
+      const refCount = Object.values(t.refs).reduce((s, r) => s + (Array.isArray(r) ? r.length : 1), 0);
+      const isActive = activeTopic === t.id ? ' active' : '';
+      html += `<div class="topic-item${isActive}" data-id="${t.id}" onclick="selectTopic('${t.id}')">
+        <span class="cat-dot" style="background:${g.cat.color}"></span>
+        <span class="topic-name">${t.name}</span>
+        <span class="topic-count${refCount > 5 ? ' many' : ''}">${refCount}</span>
+      </div>`;
+    }
+  }
+  list.innerHTML = html || '<div style="padding:2rem;color:var(--text-dim);text-align:center">No topics match</div>';
+}
+
+function selectTopic(id) {
+  activeTopic = id;
+  renderList(); // update active state
+  const t = TOPICS.find(x => x.id === id);
+  if (!t) return;
+  const panel = document.getElementById('detail-panel');
+  const cat = CATEGORIES.find(c => c.id === t.category) || {};
+  const statusClass = t.status === 'deployed' ? 'status-deployed' : t.status === 'stalled' ? 'status-stalled' : 'status-active';
+
+  let html = `
+    <div class="detail-title">${t.name}</div>
+    <div class="detail-meta">
+      <span class="status-tag ${statusClass}">${t.status}</span>
+      <span style="color:${cat.color||'#888'};font-weight:600;font-size:0.75rem">${cat.name||''}</span>
+    </div>
+    <div class="definition">${t.definition}</div>
+  `;
+
+  // Quotes
+  if (t.quotes && t.quotes.length) {
+    t.quotes.forEach(q => {
+      html += `<div class="quote-block">${q.text}<div class="quote-attr">&mdash; ${q.author}</div></div>`;
+    });
+  }
+
+  // Sources
+  for (const [srcKey, refs] of Object.entries(t.refs)) {
+    const src = SOURCES[srcKey];
+    if (!src) continue;
+    const items = Array.isArray(refs) ? refs : [refs];
+    if (!items.length) continue;
+
+    html += `<div class="source-section">
+      <div class="source-header">
+        <span class="source-icon" style="background:${src.color}">${src.icon}</span>
+        ${src.name}
+      </div>`;
+
+    items.forEach(ref => {
+      if (typeof ref === 'string') {
+        // Direct URL (optech)
+        html += `<a class="ref-link" href="${ref}" target="_blank">${ref.replace(/https?:\/\//, '').replace(/\/$/, '')}</a>`;
+      } else if (ref.number !== undefined) {
+        // BIP
+        html += `<a class="ref-link" href="${ref.url}" target="_blank">BIP-${ref.number}: ${ref.title}</a>`;
+      } else if (ref.title) {
+        // Mailing list / BitcoinTalk thread
+        let meta = '';
+        if (ref.date) meta += ref.date;
+        if (ref.messages) meta += ` &middot; ${ref.messages}+ messages`;
+        if (ref.replies !== undefined) meta += ` &middot; ${ref.replies} replies`;
+        if (ref.sats !== undefined) meta += `${meta ? ' &middot; ' : ''}${ref.sats.toLocaleString()} sats`;
+        html += `<a class="ref-link" href="${ref.url}" target="_blank">${ref.title}${meta ? `<div class="ref-meta">${meta}</div>` : ''}</a>`;
+      } else if (ref.name) {
+        // MIM course
+        html += `<a class="ref-link" href="${ref.url}" target="_blank" style="color:var(--accent)">${ref.name}</a>`;
+      }
+    });
+    html += '</div>';
+  }
+
+  // Related
+  if (t.related && t.related.length) {
+    html += '<div class="related"><div class="related-title">Related Topics</div>';
+    t.related.forEach(rid => {
+      const rt = TOPICS.find(x => x.id === rid);
+      const name = rt ? rt.name : rid;
+      html += `<a class="related-chip" onclick="event.preventDefault();selectTopic('${rid}')" href="#">${name}</a>`;
+    });
+    html += '</div>';
+  }
+
+  panel.innerHTML = html;
+  panel.scrollTop = 0;
+}
+
+// Initial render
+renderList();
+</script>
+</body>
+</html>

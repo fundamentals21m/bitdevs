@@ -1,25 +1,19 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-functions.js';
-import { initializeAppCheck, ReCaptchaV3Provider } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app-check.js';
 import { firebaseConfig } from './firebase-config.js';
 
 // Firebase app instance (singleton) - make it global for nostrAuth.js
 window.firebaseApp = null;
-window.appCheckInitialized = false;
 
-// Initialize Firebase and App Check together
+// App Check is intentionally disabled on this site. The shared reCAPTCHA v3
+// site key used by magicinternetmath.com isn't registered for
+// bitdevs.magicinternetmath.com, so App Check would 400 on token exchange.
+// None of the callable functions we invoke (bitdevsContent, isBitdevsAdmin,
+// nostrAuth) enforce App Check, so skipping init is safe and avoids console
+// noise.
 function ensureFirebaseInitialized() {
   if (!window.firebaseApp) {
     window.firebaseApp = initializeApp(firebaseConfig);
-  }
-  // Skip App Check on localhost (reCAPTCHA doesn't work locally)
-  const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-  if (!window.appCheckInitialized && !isLocalhost) {
-    initializeAppCheck(window.firebaseApp, {
-      provider: new ReCaptchaV3Provider('6LcXylwsAAAAAFsnYhXfOcG7vv8j1w65M_m5XwO1'),
-      isTokenAutoRefreshEnabled: true
-    });
-    window.appCheckInitialized = true;
   }
 }
 

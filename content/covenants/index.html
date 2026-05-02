@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bitcoin Covenants: A Complete Summary</title>
+<meta name="description" content="The complete guide to Bitcoin covenants: 14 proposals, the math behind them, key developer debates, and the full timeline from 2010 to 2026.">
+<meta property="og:title" content="Bitcoin Covenants: A Complete Summary">
+<meta property="og:description" content="14 covenant proposals, the mathematics behind them, key developer debates from the bitcoindev mailing list, and the full timeline from 2010 to 2026.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://covenants.magicinternetmath.com">
+<meta property="og:image" content="https://covenants.magicinternetmath.com/mim_logo_best4.png">
+<meta property="og:site_name" content="Magic Internet Math">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Bitcoin Covenants: A Complete Summary">
+<meta name="twitter:description" content="14 proposals, the math, the debates, the timeline. From CTV to ColliderScript.">
+<meta name="twitter:image" content="https://covenants.magicinternetmath.com/mim_logo_best4.png">
+<link rel="canonical" href="https://covenants.magicinternetmath.com/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #08090d;
+    --bg2: #12141c;
+    --bg3: #1a1d2a;
+    --bg-glass: rgba(18,20,28,0.85);
+    --border: #252836;
+    --border-glow: rgba(232,167,80,0.2);
+    --text: #b8bcc8;
+    --text-dim: #6b7084;
+    --heading: #f0f0f5;
+    --accent: #e8a750;
+    --accent-dim: rgba(232,167,80,0.12);
+    --accent2: #6fa3e8;
+    --accent3: #6ee7a0;
+    --quote-border: #e8a750;
+    --link: #6fa3e8;
+    --table-row: #12141c;
+    --table-row-alt: #161a24;
+    --code-bg: #0e1018;
+    --tag-bg: rgba(232,167,80,0.1);
+    --tag-text: #e8a750;
+    --glow-orange: 0 0 40px rgba(232,167,80,0.08);
+    --glow-blue: 0 0 30px rgba(111,163,232,0.06);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    font-size: 16px;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(232,167,80,0.04) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 100%, rgba(111,163,232,0.03) 0%, transparent 50%);
+    background-attachment: fixed;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 28px 100px;
+  }
+
+  /* -- Hero -- */
+  .hero {
+    text-align: center;
+    padding: 100px 0 60px;
+    margin-bottom: 56px;
+    position: relative;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 10%; right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 3.6em;
+    font-weight: 900;
+    color: var(--heading);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 20px;
+  }
+  .hero h1 span {
+    background: linear-gradient(135deg, #e8a750, #f0c878);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero .meta {
+    color: var(--text-dim);
+    font-size: 0.9em;
+    line-height: 2;
+    letter-spacing: 0.01em;
+  }
+  .hero .meta strong { color: var(--text); font-weight: 600; }
+
+  /* -- Table of Contents -- */
+  .toc {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 36px 40px;
+    margin-bottom: 56px;
+    box-shadow: var(--glow-orange);
+  }
+  .toc h2 {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.75em;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    margin-bottom: 20px;
+    font-weight: 700;
+  }
+  .toc ol { list-style: none; counter-reset: toc-counter; }
+  .toc ol li {
+    counter-increment: toc-counter;
+    margin-bottom: 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+  }
+  .toc ol li:last-child { border-bottom: none; }
+  .toc ol li::before {
+    content: counter(toc-counter, upper-roman) ".";
+    color: var(--accent);
+    font-weight: 800;
+    margin-right: 12px;
+    font-size: 0.8em;
+    font-family: 'Playfair Display', serif;
+  }
+  .toc a {
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+  .toc a:hover { color: var(--accent); }
+
+  /* -- Part headers -- */
+  .part-header {
+    margin-top: 80px;
+    margin-bottom: 36px;
+    padding-bottom: 20px;
+    position: relative;
+  }
+  .part-header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 80px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    border-radius: 2px;
+  }
+  .part-header h2 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 2em;
+    font-weight: 900;
+    color: var(--heading);
+    letter-spacing: -0.02em;
+  }
+  .part-header .part-num {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent), #d4903e);
+    color: var(--bg);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.55em;
+    font-weight: 800;
+    padding: 3px 12px;
+    border-radius: 5px;
+    margin-right: 12px;
+    vertical-align: middle;
+    letter-spacing: 0.02em;
+  }
+
+  /* -- Proposal cards -- */
+  .proposal {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px 36px;
+    margin-bottom: 24px;
+    transition: border-color 0.3s, box-shadow 0.3s, transform 0.2s;
+    position: relative;
+  }
+  .proposal:hover {
+    border-color: rgba(232,167,80,0.35);
+    box-shadow: var(--glow-orange);
+    transform: translateY(-1px);
+  }
+  .proposal h3 {
+    font-family: 'Inter', sans-serif;
+    font-size: 1.25em;
+    font-weight: 700;
+    color: var(--heading);
+    margin-bottom: 14px;
+    line-height: 1.4;
+  }
+  .proposal h3 .num {
+    font-family: 'Playfair Display', serif;
+    color: var(--accent);
+    margin-right: 8px;
+    font-weight: 900;
+    font-size: 1.1em;
+  }
+  .proposal .meta-line {
+    font-size: 0.85em;
+    color: var(--text-dim);
+    margin-bottom: 5px;
+    line-height: 1.6;
+  }
+  .proposal .meta-line strong { color: var(--text); font-weight: 600; }
+
+  /* -- Subsections -- */
+  h4 {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85em;
+    font-weight: 700;
+    color: var(--accent2);
+    margin-top: 24px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* -- Body text -- */
+  p {
+    margin-bottom: 16px;
+    font-feature-settings: 'liga' 1, 'kern' 1;
+  }
+
+  ul, ol { margin-bottom: 16px; padding-left: 24px; }
+  li { margin-bottom: 8px; }
+  li strong { color: var(--heading); }
+
+  /* -- Blockquotes -- */
+  blockquote {
+    border-left: none;
+    padding: 24px 28px 24px 48px;
+    margin: 24px 0;
+    background: linear-gradient(135deg, rgba(232,167,80,0.06), rgba(232,167,80,0.02));
+    border-radius: 8px;
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 1.05em;
+    font-style: italic;
+    color: var(--heading);
+    line-height: 1.7;
+    position: relative;
+    border: 1px solid rgba(232,167,80,0.12);
+  }
+  blockquote::before {
+    content: '\201C';
+    position: absolute;
+    top: 8px;
+    left: 14px;
+    font-family: 'Playfair Display', serif;
+    font-size: 3em;
+    color: var(--accent);
+    opacity: 0.4;
+    line-height: 1;
+  }
+  blockquote .attribution {
+    display: block;
+    font-family: 'Inter', sans-serif;
+    font-style: normal;
+    color: var(--text-dim);
+    font-size: 0.78em;
+    margin-top: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  /* -- Tables -- */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0 28px;
+    font-size: 0.9em;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  th {
+    background: var(--bg3);
+    color: var(--accent);
+    text-align: left;
+    padding: 12px 16px;
+    font-weight: 700;
+    font-size: 0.75em;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border-bottom: 1px solid var(--accent);
+  }
+  td {
+    padding: 11px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: var(--table-row-alt); }
+  tr:hover td { background: rgba(232,167,80,0.04); }
+
+  /* -- Code / spectrum -- */
+  .spectrum {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px 28px;
+    margin: 24px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82em;
+    overflow-x: auto;
+    white-space: pre;
+    color: var(--accent3);
+    line-height: 1.7;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.3);
+  }
+
+  /* -- Tags -- */
+  .tag {
+    display: inline-block;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    font-size: 0.72em;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-right: 5px;
+    letter-spacing: 0.02em;
+  }
+  .tag.green { background: rgba(110,231,160,0.1); color: var(--accent3); }
+  .tag.blue { background: rgba(111,163,232,0.1); color: var(--accent2); }
+
+  /* -- Divider -- */
+  hr {
+    border: none;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 56px 0;
+  }
+
+  em { color: var(--text); }
+  strong { color: var(--heading); font-weight: 600; }
+
+  a { color: var(--link); text-decoration: none; transition: color 0.2s; }
+  a:hover { color: var(--accent); text-decoration: none; }
+
+  /* -- Back to top -- */
+  .back-top {
+    display: inline-block;
+    text-align: center;
+    margin: 56px auto 0;
+    font-size: 0.8em;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+    color: var(--text-dim);
+    padding: 10px 28px;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    transition: all 0.2s;
+    width: fit-content;
+  }
+  .back-top:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  /* -- Footer -- */
+  .footer {
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.82em;
+    margin-top: 72px;
+    padding-top: 36px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* -- Math -- */
+  .math {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-style: italic;
+    color: var(--accent3);
+  }
+  .math-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 28px;
+    margin: 20px 0;
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 1.05em;
+    text-align: center;
+    color: var(--accent3);
+    line-height: 2.1;
+    overflow-x: auto;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.3);
+  }
+  .math-block .label {
+    display: block;
+    font-family: 'Inter', sans-serif;
+    font-style: normal;
+    font-size: 0.68em;
+    color: var(--text-dim);
+    margin-top: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 500;
+  }
+  .def {
+    background: rgba(111,163,232,0.04);
+    border-left: 3px solid var(--accent2);
+    padding: 18px 24px;
+    margin: 20px 0;
+    border-radius: 0 8px 8px 0;
+  }
+  .def .def-title {
+    font-weight: 700;
+    color: var(--accent2);
+    font-size: 0.78em;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+  .warning {
+    background: rgba(255,85,85,0.05);
+    border-left: 3px solid #e05555;
+    padding: 18px 24px;
+    margin: 20px 0;
+    border-radius: 0 8px 8px 0;
+  }
+  .warning .warn-title {
+    font-weight: 700;
+    color: #e05555;
+    font-size: 0.78em;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+
+  /* -- MIM course links -- */
+  .mim-links {
+    background: linear-gradient(135deg, rgba(232,167,80,0.06), rgba(232,167,80,0.02));
+    border: 1px solid rgba(232,167,80,0.18);
+    border-radius: 8px;
+    padding: 16px 22px;
+    margin: 20px 0;
+    font-size: 0.88em;
+  }
+  .mim-links .mim-label {
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 0.72em;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+  .mim-links a {
+    display: inline-block;
+    margin-right: 18px;
+    margin-bottom: 5px;
+    color: var(--accent);
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+  .mim-links a:hover { color: var(--heading); }
+
+  sub, sup { font-size: 0.75em; }
+
+  /* -- Selection -- */
+  ::selection {
+    background: rgba(232,167,80,0.25);
+    color: var(--heading);
+  }
+
+  /* -- Responsive -- */
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 2.2em; }
+    .hero { padding: 60px 0 40px; }
+    .container { padding: 0 16px 60px; }
+    .proposal { padding: 22px 20px; border-radius: 8px; }
+    .toc { padding: 24px 20px; border-radius: 8px; }
+    blockquote { padding: 18px 20px 18px 40px; }
+    blockquote::before { font-size: 2.2em; left: 10px; }
+  }
+  /* -- Sidebar layout -- */
+  .page-layout {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 48px;
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 0 28px;
+  }
+  .sidebar {
+    position: sticky;
+    top: 32px;
+    align-self: start;
+    height: fit-content;
+    max-height: calc(100vh - 64px);
+    overflow-y: auto;
+    padding-right: 12px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  .sidebar h2 {
+    font-size: 0.65em;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    margin-bottom: 16px;
+    font-weight: 700;
+    padding-left: 12px;
+  }
+  .sidebar ol { list-style: none; }
+  .sidebar ol li { margin-bottom: 2px; }
+  .sidebar a {
+    display: block;
+    padding: 6px 12px;
+    color: var(--text-dim);
+    font-size: 0.78em;
+    font-weight: 500;
+    border-radius: 6px;
+    transition: all 0.2s;
+    line-height: 1.4;
+    border-left: 2px solid transparent;
+  }
+  .sidebar a:hover {
+    color: var(--heading);
+    background: rgba(255,255,255,0.03);
+    text-decoration: none;
+  }
+  .sidebar a.active {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    background: var(--accent-dim);
+  }
+  .main-content {
+    max-width: 860px;
+    padding-bottom: 100px;
+  }
+  @media (max-width: 900px) {
+    .page-layout { grid-template-columns: 1fr; gap: 0; }
+    .sidebar { display: none; }
+  }
+
+  /* -- Visual timeline -- */
+  .timeline {
+    position: relative;
+    padding-left: 40px;
+    margin: 32px 0;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 14px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    background: linear-gradient(180deg, var(--accent), var(--accent2), var(--accent3));
+    border-radius: 1px;
+  }
+  .tl-item {
+    position: relative;
+    padding: 0 0 28px 24px;
+  }
+  .tl-item::before {
+    content: '';
+    position: absolute;
+    left: -33px;
+    top: 6px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 0 3px var(--accent-dim);
+  }
+  .tl-item:nth-child(even)::before { background: var(--accent2); box-shadow: 0 0 0 3px rgba(111,163,232,0.15); }
+  .tl-item:nth-child(3n)::before { background: var(--accent3); box-shadow: 0 0 0 3px rgba(110,231,160,0.12); }
+  .tl-year {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3em;
+    font-weight: 900;
+    color: var(--heading);
+    margin-bottom: 4px;
+  }
+  .tl-text {
+    color: var(--text);
+    font-size: 0.9em;
+    line-height: 1.6;
+  }
+  .tl-text a { font-weight: 500; }
+
+  /* -- Power spectrum SVG area -- */
+  .spectrum-visual {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 36px 28px 20px;
+    margin: 28px 0;
+    overflow-x: auto;
+  }
+  .spectrum-visual svg text {
+    font-family: 'Inter', sans-serif;
+  }
+
+  /* -- Section ornaments -- */
+  .ornament {
+    text-align: center;
+    margin: 64px 0 48px;
+    color: var(--border);
+    font-size: 1.4em;
+    letter-spacing: 0.5em;
+  }
+
+  /* -- Hero overhaul -- */
+  .hero-wrap {
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 0;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23e8a750' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  /* -- Dependency graph -- */
+  .dep-graph {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px 28px;
+    margin: 24px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8em;
+    overflow-x: auto;
+    white-space: pre;
+    color: var(--accent3);
+    line-height: 1.8;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.3);
+  }
+  .dep-graph .dep-heading {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .dep-graph .dep-child {
+    color: var(--text);
+  }
+  .dep-graph .dep-combo {
+    color: var(--accent2);
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ HERO ============ -->
+<div class="hero-wrap">
+  <div class="hero-bg"></div>
+  <div class="hero" id="top" style="max-width:860px;margin:0 auto;padding:100px 28px 60px;">
+    <a href="https://magicinternetmath.com"><img src="mim_logo_best4.png" alt="Magic Internet Math" style="height:80px;margin-bottom:24px;"></a>
+    <h1>Bitcoin <span>Covenants</span></h1>
+    <p class="meta">
+      <strong>Sources:</strong> <a href="https://gnusha.org/pi/bitcoindev/">bitcoindev mailing list</a> &middot; <a href="https://bitcoinops.org/en/topics/covenants/">Bitcoin Optech</a> &middot; <a href="https://bitcointalk.org/index.php?board=6.0">BitcoinTalk</a> &middot; <a href="https://github.com/bitcoin/bips">BIP documents</a><br>
+      <strong>Coverage:</strong> 2016&ndash;2026 &middot; ~500+ mailing list messages &middot; 17 Optech topic pages &middot; 12 BitcoinTalk threads
+    </p>
+  </div>
+</div>
+
+<!-- ============ LAYOUT ============ -->
+<div class="page-layout">
+
+<!-- Sticky sidebar -->
+<nav class="sidebar" id="sidebar">
+  <h2>Navigation</h2>
+  <ol>
+    <li><a href="#part1">Overview</a></li>
+    <li><a href="#part2">The 14 Proposals</a></li>
+    <li><a href="#ctv">&emsp;CTV</a></li>
+    <li><a href="#csfs">&emsp;CSFS</a></li>
+    <li><a href="#ctv-csfs">&emsp;CTV + CSFS</a></li>
+    <li><a href="#apo">&emsp;APO</a></li>
+    <li><a href="#txhash">&emsp;TXHASH</a></li>
+    <li><a href="#optx">&emsp;OP_TX</a></li>
+    <li><a href="#vault">&emsp;OP_VAULT</a></li>
+    <li><a href="#cat">&emsp;OP_CAT</a></li>
+    <li><a href="#matt">&emsp;MATT / CCV</a></li>
+    <li><a href="#restoration">&emsp;Script Restoration</a></li>
+    <li><a href="#lnhance">&emsp;LNHANCE</a></li>
+    <li><a href="#graftleaf">&emsp;Graftleaf</a></li>
+    <li><a href="#colliderscript">&emsp;ColliderScript</a></li>
+    <li><a href="#slashing">&emsp;Slashing</a></li>
+    <li><a href="#part3">Use Cases</a></li>
+    <li><a href="#part4">OP_RETURN War</a></li>
+    <li><a href="#part5">Consensus Cleanup</a></li>
+    <li><a href="#part6">Landscape</a></li>
+    <li><a href="#part7">Agreed / Contested</a></li>
+    <li><a href="#part8">Key Voices</a></li>
+    <li><a href="#part9">Dependency Graph</a></li>
+    <li><a href="#part10">Timeline</a></li>
+    <li><a href="#part11">Alt. Scripting</a></li>
+    <li><a href="#math">Mathematics</a></li>
+  </ol>
+</nav>
+
+<!-- Main content -->
+<div class="main-content">
+
+<!-- ============ PART I ============ -->
+<div class="part-header" id="part1">
+  <h2><span class="part-num">I</span> Overview</h2>
+</div>
+
+<p>A <strong>covenant</strong> is a spending condition that restricts not just <em>who</em> can spend a UTXO, but <em>how</em> it can be spent &mdash; constraining the future transaction's outputs, inputs, or other fields. In traditional Bitcoin Script, a locking script answers one question: &ldquo;prove you're authorized to spend this.&rdquo; A covenant adds a second question: &ldquo;prove you're spending this in the way the creator intended.&rdquo;</p>
+
+<p>The term comes from property law &mdash; a deed restriction that runs with the land. In Bitcoin, a covenant &ldquo;runs with the UTXO.&rdquo;</p>
+
+<blockquote>
+  &ldquo;Covenants are a category of proposed changes to Bitcoin's consensus rules that would allow a script to prevent an authorized spender from spending to certain other scripts.&rdquo; Anthony Towns refines: &ldquo;the most useful definition of covenant is that it's when the scriptPubKey of a UTXO restricts the scriptPubKey in the output(s) of a tx spending that UTXO.&rdquo;
+  <span class="attribution">&mdash; <a href="https://bitcoinops.org/en/topics/covenants/">Bitcoin Optech canonical definition</a></span>
+</blockquote>
+
+<h4>Why This Matters</h4>
+<p>Without covenants, Bitcoin scripts are stateless one-shot predicates. With covenants, scripts can:</p>
+<ul>
+  <li><strong>Enforce vault withdrawal delays</strong> &mdash; funds must wait N blocks before final withdrawal, with a clawback path</li>
+  <li><strong>Constrain output destinations</strong> &mdash; funds can only go to pre-approved addresses</li>
+  <li><strong>Enable recursive structures</strong> &mdash; an output that can only be spent back to itself (perpetual covenant)</li>
+  <li><strong>Build Layer 2 protocols</strong> &mdash; LN-symmetry, Ark, CoinPools, timeout trees</li>
+</ul>
+
+<h4>The Fundamental Tension</h4>
+<p>The covenant debate is the deepest ideological split in Bitcoin development since the blocksize war. It touches:</p>
+<ul>
+  <li><strong>Technical risk:</strong> Do covenants introduce unacceptable complexity or attack surface?</li>
+  <li><strong>Philosophical risk:</strong> Should UTXOs have &ldquo;memory&rdquo;? Should money constrain its own future?</li>
+  <li><strong>Governance risk:</strong> Who decides what Bitcoin's Script can do? Bitcoin Core has effective veto power over consensus changes.</li>
+</ul>
+
+<p>Bitcoin's scripting system is at its most contested inflection point since Taproot's activation in 2021. The central tension: Script was deliberately crippled in 2010 when Satoshi disabled 15 opcodes to prevent DoS attacks. Now, a decade and a half later, developers are debating whether to restore, extend, or fundamentally redesign that scripting layer.</p>
+
+<div class="ornament">&loz; &loz; &loz;</div>
+
+<!-- ============ PART II ============ -->
+<div class="part-header" id="part2">
+  <h2><span class="part-num">II</span> The Competing Proposals</h2>
+</div>
+
+<!-- CTV -->
+<div class="proposal" id="ctv">
+  <h3><span class="num">1.</span> OP_CHECKTEMPLATEVERIFY (CTV) &mdash; <a href="https://github.com/bitcoin/bips/blob/master/bip-0119.mediawiki">BIP-119</a></h3>
+
+  <p class="meta-line"><strong>Author:</strong> Jeremy Rubin (2019), championed by James O'Beirne</p>
+  <p class="meta-line"><strong>Status:</strong> <span class="tag">Reviewed 5+ years</span> <span class="tag" style="background:rgba(255,85,85,0.15);color:#ff5555;">No activation</span></p>
+  <p class="meta-line"><strong>Optech:</strong> <a href="https://bitcoinops.org/en/topics/op_checktemplateverify/">bitcoinops.org/en/topics/op_checktemplateverify</a> &middot; <strong>MIM:</strong> <a href="https://bips.magicinternetmath.com/">bips.magicinternetmath.com</a></p>
+  <p class="meta-line"><strong>Thread:</strong> <a href="https://gnusha.org/pi/bitcoindev/a86c2737-db79-4f54-9c1d-51beeb765163n@googlegroups.com/">CTV+CSFS open letter (~70 messages)</a></p>
+
+  <h4>What it does</h4>
+  <p>A single opcode that takes a 32-byte hash from the stack and verifies that the spending transaction matches that hash exactly. The hash commits to: version, locktime, scriptSigs hash, input count, sequences hash, output count, outputs hash, and the input index. It's the minimum viable covenant &mdash; a hash check.</p>
+
+  <h4>What it enables</h4>
+  <ul>
+    <li><strong>Congestion control:</strong> Batched payouts via pre-committed transaction trees</li>
+    <li><strong>Vaults:</strong> Pre-committed delayed withdrawal path with recovery key</li>
+    <li><strong>Non-custodial mining pools:</strong> Committed payout distributions</li>
+    <li><strong>Payment channel factories</strong></li>
+  </ul>
+
+  <h4>Key debates</h4>
+  <ul>
+    <li><strong>James O'Beirne (proponent):</strong> CTV has been under review for 5+ years. Together with CSFS it enables vaults, congestion control, non-custodial mining, DLCs, and LN-symmetry. Their limited scope makes them realistic.</li>
+    <li><strong>Matt Corallo (skeptic, favors TXHASH):</strong> &ldquo;I have yet to see a reasoned explanation of why we should prefer CTV over TXHASH.&rdquo; If TXHASH specs must be defined anyway for future upgradability, CTV is a wasted intermediate step.</li>
+    <li><strong>Greg Maxwell (deep skeptic):</strong> Questions whether any real-world hack has been defeated by a vault design. Notes &ldquo;the lack of implementation of these tools in systems where its already easy to do so&rdquo; suggests limited practical demand.</li>
+    <li><strong>Anthony Towns (process critic):</strong> &ldquo;the ongoing lack of examples of killer apps demonstrating big wins from limited slices of new functionality leaves me completely unexcited about rushing something in the short term.&rdquo;</li>
+    <li><strong>Erik Aronesty (minimalist):</strong> &ldquo;op_ctv is quite literally not the best at anything. That's the whole point.&rdquo; CTV's deliberate limitation is its strength.</li>
+  </ul>
+
+  <blockquote>
+    &ldquo;op_ctv is quite literally not the best at anything. That's the whole point.&rdquo;
+    <span class="attribution">&mdash; Erik Aronesty (<a href="https://gnusha.org/pi/bitcoindev/CAJowKg+cCoocSEYsTT3bLwte=-3Kbzo5k6YT--UnDwzoZPF1wQ@mail.gmail.com/">mailing list</a>)</span>
+  </blockquote>
+
+  <p class="meta-line"><strong>Optech newsletter coverage:</strong> May 2019 (original COSHV), Dec 2019 (renamed CTV), Jan 2020 (BIP119), Feb 2020 (workshop), Apr 2022 (activation debate), Jul 2025 (open letter), Jan 2026 (CTV footgun analysis). 40+ newsletter issues.</p>
+</div>
+
+<!-- CSFS -->
+<div class="proposal" id="csfs">
+  <h3><span class="num">2.</span> OP_CHECKSIGFROMSTACK (CSFS) &mdash; <a href="https://github.com/bitcoin/bips/blob/master/bip-0348.mediawiki">BIP-348</a></h3>
+
+  <p class="meta-line"><strong>Authors:</strong> Russell O'Connor, Andrew Poelstra</p>
+  <p class="meta-line"><strong>Status:</strong> <span class="tag green">BIP merged Dec 2024 &middot; Deployed on Liquid 8+ years</span></p>
+  <p class="meta-line"><strong>Optech:</strong> <a href="https://bitcoinops.org/en/topics/op_checksigfromstack/">bitcoinops.org/en/topics/op_checksigfromstack</a> &middot; <strong>MIM:</strong> <a href="https://bips.magicinternetmath.com/">bips.magicinternetmath.com</a></p>
+
+  <h4>What it does</h4>
+  <p>Verifies a BIP-340 Schnorr signature against an <em>arbitrary message</em> (not the transaction hash). Standard OP_CHECKSIG only verifies signatures against the transaction's sighash. CSFS removes that restriction. Takes three parameters: signature, message, and public key.</p>
+
+  <h4>What it enables (especially combined with CTV)</h4>
+  <ul>
+    <li><strong>LN-Symmetry (Eltoo):</strong> Simplified payment channels where the latest state always wins</li>
+    <li><strong>Oracle attestations:</strong> Scripts can verify signatures from external data sources</li>
+    <li><strong>Delegation:</strong> Sign over spending authority to another key</li>
+    <li><strong>DLC optimizations:</strong> Simpler Discreet Log Contract implementations</li>
+    <li><strong>Transaction introspection:</strong> With OP_CAT for message construction</li>
+  </ul>
+
+  <p>The Covenants Support Wiki compiled by /dev/fd0 (December 2024) found CSFS has &ldquo;unanimous support&rdquo; and appears in multiple proposal bundles.</p>
+
+  <p class="meta-line"><strong>Optech newsletter coverage:</strong> Oct 2018, May 2019, Dec 2024 (BIP348 merged), Jul 2025 (open letter). 15+ newsletter issues.</p>
+</div>
+
+<!-- CTV + CSFS Together -->
+<div class="proposal" id="ctv-csfs">
+  <h3><span class="num">3.</span> CTV + CSFS Together</h3>
+
+  <p class="meta-line"><strong>The open letter (June 2025):</strong> 40+ developers and companies signed. ~70 mailing list messages followed.</p>
+  <p class="meta-line"><strong>Threads:</strong> <a href="https://gnusha.org/pi/bitcoindev/a86c2737-db79-4f54-9c1d-51beeb765163n@googlegroups.com/">CTV + CSFS: a letter</a> &middot; <a href="https://gnusha.org/pi/bitcoindev/F5vsDVNGXP_hmCvp4kFnptFLBCXOoRxWk9d05kSInq_kXj0ePqVAJGADkBFJxYIGkjk8Pw1gzBonTivH6WUUb4f6mwNCmJIwdXBMrjjQ0lI=@protonmail.com/">Making the case for CTV+CSFS</a></p>
+
+  <blockquote>
+    &ldquo;if nobody in Core wants to engage at all with consensus changes, then the result is effectively the same as a veto.&rdquo;
+    <span class="attribution">&mdash; Andrew Poelstra (signed despite technical reservations: &ldquo;technically good enough&rdquo;)</span>
+  </blockquote>
+
+  <p><strong>Antoine Poinsot &amp; Greg Sanders (&ldquo;Making the case for CTV+CSFS&rdquo;):</strong> Argued CTV+CSFS represents &ldquo;the valid Schelling point&rdquo; &mdash; specific use cases (LN-symmetry, Ark, DLCs, BitVM) are well-understood and proven. &ldquo;The onus is on the proposer to overcome objections.&rdquo;</p>
+
+  <h4>The recursive covenant revelation</h4>
+  <p><a href="https://gnusha.org/pi/bitcoindev/Z8eUQCfCWjdivIzn@erisian.com.au/">Anthony Towns demonstrated</a> that CTV+CSFS <strong>trivially enables recursive covenants</strong> &mdash; the very thing BIP-119's motivation section claims to avoid. The construction: create a throwaway key pair, build a tapscript combining CSFS and CTV, derive the scriptPubKey, calculate the CTV hash for a payment back to itself, sign with the throwaway key, then <strong>destroy the private key</strong>. Funds sent to this address can only ever be spent back to themselves &mdash; a perpetual self-spending covenant. Working demo on mutinynet.</p>
+
+  <p><strong>Olaoluwa Osuntokun (pushback):</strong> &ldquo;The example that you've come up with to 'directly undermine' the claimed motivations of BIP 119 is still fully enumerated (the sole state is declared up front), and doesn't contain dynamic state.&rdquo;</p>
+</div>
+
+<!-- APO -->
+<div class="proposal" id="apo">
+  <h3><span class="num">4.</span> SIGHASH_ANYPREVOUT (APO) &mdash; <a href="https://github.com/bitcoin/bips/blob/master/bip-0118.mediawiki">BIP-118</a></h3>
+
+  <p class="meta-line"><strong>Author:</strong> Anthony Towns (2019, building on Christian Decker's SIGHASH_NOINPUT)</p>
+  <p class="meta-line"><strong>Status:</strong> <span class="tag" style="background:rgba(255,85,85,0.15);color:#ff5555;">Stalled &mdash; limited developer interest</span></p>
+  <p class="meta-line"><strong>Optech:</strong> <a href="https://bitcoinops.org/en/topics/sighash_anyprevout/">bitcoinops.org/en/topics/sighash_anyprevout</a> &middot; <strong>MIM:</strong> <a href="https://bips.magicinternetmath.com/">bips.magicinternetmath.com</a></p>
+
+  <p>A new sighash flag that allows signatures to <em>not</em> commit to the input being spent. The same signature can authorize spending from different UTXOs &mdash; enabling rebindable transactions.</p>
+
+  <h4>What it enables</h4>
+  <ul>
+    <li><strong>LN-Symmetry (Eltoo):</strong> The original motivation; each new channel state replaces any previous with the same signature</li>
+    <li><strong>Drivechains</strong> (with trusted setup)</li>
+    <li><strong>Covenants</strong> (indirectly, combined with other opcodes)</li>
+  </ul>
+
+  <p><strong>Why it stalled:</strong> Designed for a specific use case (LN-symmetry). Developers increasingly prefer CTV+CSFS as a more general primitive. The Covenants Wiki noted APO &ldquo;lacks developer interest; alternatives exist for achieving similar functionality.&rdquo;</p>
+
+  <p class="meta-line"><strong>Optech newsletter coverage:</strong> Jul 2018 (as NOINPUT), extensive through 2022. 25+ newsletter issues.</p>
+</div>
+
+<!-- TXHASH -->
+<div class="proposal" id="txhash">
+  <h3><span class="num">5.</span> OP_TXHASH &mdash; The Generalized Alternative</h3>
+
+  <p class="meta-line"><strong>Authors:</strong> Russell O'Connor (original concept), Brandon Black (minimal implementation)</p>
+  <p class="meta-line"><strong>Optech:</strong> covered within <a href="https://bitcoinops.org/en/topics/covenants/">covenants topic</a></p>
+
+  <p>Computes a hash of <em>selected</em> transaction fields based on a flags argument. Where CTV commits to the <em>entire</em> template, TXHASH lets the script select <em>which</em> fields to commit to.</p>
+
+  <p><strong>Brandon Black's minimal TXHASH+CSFS:</strong> Three new opcodes that subsume both CTV and APO. OP_TXHASH with 5 hash modes (mode 0 = CTV, modes 1-4 = APO variants), plus OP_CHECKSIGFROMSTACK and OP_CHECKSIGFROMSTACKVERIFY.</p>
+
+  <blockquote>
+    &ldquo;By splitting the hashing from the validation of BIP-119, the hash can be used in ways other than OP_EQUALVERIFY.&rdquo;
+    <span class="attribution">&mdash; Brandon Black</span>
+  </blockquote>
+
+  <p><strong>The key debate:</strong> Matt Corallo argues that if TXHASH specs must be defined anyway for future upgradability, CTV is a wasted intermediate step: &ldquo;Preferring to do something worse because something better would require someone reasonable pick some reasonable encoding is not a good way of engineering.&rdquo;</p>
+
+  <p>The Covenants Wiki found TXHASH is &ldquo;more expressive&rdquo; but generates &ldquo;meaningless&rdquo; template combinations.</p>
+</div>
+
+<!-- OP_TX -->
+<div class="proposal" id="optx">
+  <h3><span class="num">6.</span> OP_TX &mdash; Generalized Introspection</h3>
+
+  <p class="meta-line"><strong>Author:</strong> Rusty Russell (May 2022), part of the 4-BIP Script Restoration Quartet (BIP [3/4])</p>
+  <p class="meta-line"><strong>Thread:</strong> <a href="https://gnusha.org/pi/bitcoindev/871pnsnnhh.fsf@rustcorp.com.au/">Script Restoration</a></p>
+
+  <p>Pushes <em>raw transaction fields</em> onto the stack (version, locktime, input/output counts, amounts, scripts, witness data). Unlike TXHASH which produces a hash, OP_TX gives the script direct access to transaction data.</p>
+
+  <p><strong>Why it's more powerful:</strong> With OP_TX, a script can examine and compare individual fields &mdash; not just verify a hash match. Conditions like &ldquo;output 0 must send at least X satoshis to address Y&rdquo; without committing to the entire transaction structure. Russell showed CTV is &ldquo;approximated by&rdquo; a specific combination of nine OP_TX flags &mdash; making CTV a trivial special case.</p>
+</div>
+
+<!-- OP_VAULT -->
+<div class="proposal" id="vault">
+  <h3><span class="num">7.</span> OP_VAULT &mdash; Purpose-Built Vault Covenant</h3>
+
+  <p class="meta-line"><strong>BIP:</strong> 345 (added Mar 2024, later withdrawn in favor of OP_CCV) &middot; <strong>Author:</strong> James O'Beirne (January 2023)</p>
+  <p class="meta-line"><strong>Status:</strong> <span class="tag" style="background:rgba(255,85,85,0.15);color:#ff5555;">Withdrawn</span></p>
+  <p class="meta-line"><strong>Optech:</strong> <a href="https://bitcoinops.org/en/topics/vaults/">bitcoinops.org/en/topics/vaults</a></p>
+
+  <p>Two purpose-built opcodes (OP_VAULT and OP_VAULT_RECOVER) specifically for vault workflows. O'Beirne: &ldquo;a design solely concerned with making the best vault use possible, with covenant functionality as a secondary consideration.&rdquo;</p>
+
+  <h4>Towns' critique</h4>
+  <ul>
+    <li>Recovery address exposure is dangerous: &ldquo;as soon as your recovery address is revealed, anyone can move all your funds into cold storage&rdquo;</li>
+    <li>No withdrawal caps &mdash; can't limit amounts</li>
+    <li>UTXO locking inefficiency</li>
+  </ul>
+
+  <blockquote>
+    &ldquo;if you can secure the rescue/abort key you could use the process for the primary&rdquo;
+    <span class="attribution">&mdash; Greg Maxwell (challenging vaults generally)</span>
+  </blockquote>
+
+  <p class="meta-line"><strong>Optech newsletter coverage:</strong> Jan 2023 (proposal), Mar 2024 (BIP345 added), May 2025 (withdrawn for CCV). 15+ newsletter issues.</p>
+</div>
+
+<!-- OP_CAT -->
+<div class="proposal" id="cat">
+  <h3><span class="num">8.</span> OP_CAT &mdash; The Simplest Primitive</h3>
+
+  <p class="meta-line"><strong>BIP:</strong> 347 &middot; <strong>Author:</strong> Ethan Heilman (re-enablement, October 2023)</p>
+  <p class="meta-line"><strong>Status:</strong> <span class="tag green">Active &middot; Bitcoin Inquisition signet</span></p>
+  <p class="meta-line"><strong>Optech:</strong> <a href="https://bitcoinops.org/en/topics/op_cat/">bitcoinops.org/en/topics/op_cat</a></p>
+  <p class="meta-line"><strong>Thread:</strong> <a href="https://gnusha.org/pi/bitcoindev/CAEM=y+XDB7GGa5BTAWrQHqTqQHBE2VRyd7VWjEb+zCOMzRP+Lg@mail.gmail.com/">Proposed BIP for OP_CAT</a></p>
+
+  <p>Concatenates the top two stack elements. That's it. Disabled by Satoshi in 2010 because repeated OP_DUP + OP_CAT could create exponentially large elements (1 byte to 1TB in 40 iterations). Tapscript's 520-byte element limit eliminates this vulnerability. Proposed as opcode 126 (OP_SUCCESS126) in tapscript.</p>
+
+  <h4>What it enables</h4>
+  <ul>
+    <li><strong>Tree signatures:</strong> ~1,000 keys in &lt;1KB (logarithmic)</li>
+    <li><strong>Post-quantum Lamport/Winternitz signatures:</strong> Quantum-resistant using only hash + concatenation</li>
+    <li><strong>Merkle proof verification on stack</strong></li>
+    <li><strong>Covenant emulation:</strong> Combined with OP_CHECKSIGFROMSTACK, enables transaction introspection</li>
+    <li><strong>Non-equivocation contracts:</strong> Punish double-signing in payment channels</li>
+    <li><strong>MATT generality:</strong> &ldquo;With this new opcode, the full generality of MATT (including the fraud proofs) can be obtained with just two opcodes: OP_CHECKCONTRACTVERIFY and OP_CAT.&rdquo; &mdash; Salvatore Ingala</li>
+  </ul>
+
+  <p><strong>Why it's controversial:</strong> OP_CAT's power comes from composition. Alone it's trivial. Combined with existing opcodes, it creates emergent capabilities &mdash; including things some developers don't want (inscriptions, AMMs, state-carrying covenants). LNHANCE explicitly excluded OP_CAT for this reason.</p>
+
+  <h4>Winternitz signatures (with OP_CAT)</h4>
+  <p><a href="https://gnusha.org/pi/bitcoindev/uCSokD_EM3XBQBiVIEeju5mPOy2OU-TTAQaavyo0Zs8s2GhAdokhJXLFpcBpG9cKF03dNZfq2kqO-PpxXouSIHsDosjYhdBGkFArC5yIHU0=@proton.me/">conduition demonstrated</a> that WOTS can be implemented in Bitcoin Script with OP_CAT, providing post-quantum security. Winternitz = 7,948 bytes total vs. Lamport = ~10,721 bytes &mdash; a 26% reduction.</p>
+
+  <h4>Lamport signatures (no changes needed)</h4>
+  <p><a href="https://gnusha.org/pi/bitcoindev/CAEM=y+XyW8wNOekw13C5jDMzQ-dOJpQrBC+qR8-uDot25tM=XA@mail.gmail.com/">Ethan Heilman showed</a> Lamport signatures can be verified in Bitcoin Script TODAY by exploiting ECDSA signature length variability (the &ldquo;ECDSA nonce trick&rdquo;). Achieves 2<sup>84</sup> security but: &ldquo;Do not use this signature scheme in a Bitcoin output unless your intent is for that output to be a fun crypto bounty.&rdquo;</p>
+
+  <p class="meta-line"><strong>Optech newsletter coverage:</strong> May 2019, Oct 2023 (BIP proposed), May 2024 (BIP347, Inquisition deployment), Sep 2024 (research fund), Jul 2025 (Winternitz sigs). 15+ newsletter issues.</p>
+</div>
+
+<!-- MATT/CCV -->
+<div class="proposal" id="matt">
+  <h3><span class="num">9.</span> MATT / OP_CHECKCONTRACTVERIFY (CCV)</h3>
+
+  <p class="meta-line"><strong>BIP:</strong> 443 (merged May 2025) &middot; <strong>Author:</strong> Salvatore Ingala (2023)</p>
+  <p class="meta-line"><strong>Status:</strong> <span class="tag green">Active development</span> <span class="tag blue">Supersedes OP_VAULT</span></p>
+  <p class="meta-line"><strong>Optech:</strong> <a href="https://bitcoinops.org/en/topics/matt/">bitcoinops.org/en/topics/matt</a></p>
+  <p class="meta-line"><strong>Thread:</strong> <a href="https://gnusha.org/pi/bitcoindev/CAMhCMoFYF+9NL1sqKfn=ma3C_mfQv7mj2fqbqO5WXVwd6vyhLw@mail.gmail.com/">Concrete MATT opcodes</a></p>
+
+  <p>A single opcode that takes 5 stack parameters (data, index, pk, taptree, flags) and checks whether a specified input or output's scriptPubKey matches a P2TR address derived from those parameters. This lets scripts verify that outputs conform to expected contract states.</p>
+
+  <p>Combined with OP_CAT, achieves &ldquo;full generality of MATT&rdquo; &mdash; Merklize All The Things &mdash; including fraud proofs for arbitrary computation.</p>
+
+  <p><strong>Limitation:</strong> Amount introspection is limited &mdash; input amounts toward the same output are summed as a lower bound. Johan Toras Halseth found this &ldquo;insufficient at least for the use cases I had in mind&rdquo; for CoinPool (which requires splitting/combining output amounts).</p>
+
+  <p class="meta-line"><strong>Optech newsletter coverage:</strong> Nov 2022 (proposal), May 2023 (vaults), Jun 2023 (CTV replication), Apr 2025 (draft BIP), May 2025 (OP_VAULT withdrawn for CCV, BIP443 merged). 10+ newsletter issues.</p>
+</div>
+
+<!-- Script Restoration -->
+<div class="proposal" id="restoration">
+  <h3><span class="num">10.</span> Rusty Russell's 4-BIP Script Restoration Quartet</h3>
+
+  <p class="meta-line"><strong>Author:</strong> Rusty Russell (September 2025)</p>
+  <p class="meta-line"><strong>Status:</strong> <span class="tag blue">BIP drafts submitted, received BIP numbers (2026)</span></p>
+  <p class="meta-line"><strong>Thread:</strong> <a href="https://gnusha.org/pi/bitcoindev/871pnsnnhh.fsf@rustcorp.com.au/">Script Restoration (4-BIP quartet)</a></p>
+
+  <p>The maximalist proposal &mdash; restore Bitcoin's scripting language to its original power:</p>
+
+  <ul>
+    <li><strong>BIP [1/4] &mdash; Varops Budget:</strong> The safety net. Extends the sigops budget into a variable-operations budget using benchmarks. This makes everything else safe.</li>
+    <li><strong>BIP [2/4] &mdash; Tapscript v2 (tapleaf 0xc2):</strong> Re-enables 15 disabled opcodes:
+      <ul>
+        <li>Splice: OP_CAT, OP_SUBSTR, OP_LEFT, OP_RIGHT</li>
+        <li>Bitwise: OP_INVERT, OP_AND, OP_OR, OP_XOR</li>
+        <li>Bitshift: OP_UPSHIFT, OP_DOWNSHIFT</li>
+        <li>Arithmetic: OP_2MUL, OP_2DIV, OP_MUL, OP_DIV, OP_MOD</li>
+      </ul>
+      Increases max stack element (520 &rarr; 4MB), stack capacity (&rarr; 8MB), stack element count (1,000 &rarr; 32,768), removes 32-bit arithmetic restrictions.
+    </li>
+    <li><strong>BIP [3/4] &mdash; OP_TX:</strong> Transaction introspection. The covenant primitive.</li>
+    <li><strong>BIP [4/4] &mdash; New Opcodes:</strong> OP_CHECKSIGFROMSTACK, OP_SEGMENT, OP_BYTEREV, OP_ECPOINTADD, OP_INTERNALKEY, OP_MULTI.</li>
+  </ul>
+
+  <blockquote>
+    &ldquo;These restrictions removed much of the ability for users to control spending conditions, frustrating the ideal of programmable money without third-party trust.&rdquo;
+    <span class="attribution">&mdash; Rusty Russell</span>
+  </blockquote>
+
+  <blockquote>
+    &ldquo;Once the safety net of the varops budget is in place, disabled opcodes can be re-enabled, stack object size and total capacity extended.&rdquo;
+    <span class="attribution">&mdash; Rusty Russell</span>
+  </blockquote>
+</div>
+
+<!-- LNHANCE -->
+<div class="proposal" id="lnhance">
+  <h3><span class="num">11.</span> LNHANCE &mdash; The Conservative Bundle</h3>
+
+  <p class="meta-line"><strong>Author:</strong> moonsettler (November 2025)</p>
+
+  <p>Bundles four opcodes: CTV + CSFS + OP_INTERNALKEY + OP_PAIRCOMMIT. Specifically designed to improve Lightning and L2 scaling while <em>avoiding</em> general covenant capabilities.</p>
+
+  <p><strong>Explicitly excluded OP_CAT</strong> because it &ldquo;enables introspection, including parent transaction introspection, state carrying and script intractable exogenous asset protocols.&rdquo; LNHANCE wants better Lightning without enabling inscriptions, AMMs, or MEV.</p>
+</div>
+
+<!-- Graftleaf -->
+<div class="proposal" id="graftleaf">
+  <h3><span class="num">12.</span> Graftleaf &mdash; Program Composition and Delegation</h3>
+
+  <p class="meta-line"><strong>Author:</strong> Josh Doman (May 2025)</p>
+
+  <p>A new Taproot leaf version (0xc2) enabling:</p>
+  <ul>
+    <li><strong>Program composition:</strong> Multiple witness programs execute sequentially on a single leaf</li>
+    <li><strong>Generic delegation:</strong> Users commit to additional spending conditions at signature-time via the annex</li>
+    <li><strong>Vault-of-vaults:</strong> Compose multiple personal vaults into higher-level multisig structures</li>
+  </ul>
+
+  <p>Core execution logic: fewer than 60 lines of code. Works within existing P2TR addresses. &ldquo;Delegation from any valid spending path to arbitrarily complex compositions.&rdquo;</p>
+</div>
+
+<!-- ColliderScript -->
+<div class="proposal" id="colliderscript">
+  <h3><span class="num">13.</span> ColliderScript &mdash; Covenants Without Soft Forks</h3>
+
+  <p class="meta-line"><strong>Author:</strong> Ethan Heilman (November 2024)</p>
+
+  <p>Achieves covenants using 160-bit hash collisions (SHA-1 + RIPEMD-160) within <em>existing</em> Bitcoin Script. Requires ~2<sup>86</sup> hash operations to spend &mdash; equivalent to the entire Bitcoin network's output over ~33 hours. Transactions near the 4MB limit.</p>
+
+  <p>&ldquo;Not a replacement for a covenant opcode&rdquo; but proves covenants are theoretically achievable today. Demonstrates that Bitcoin's Script already contains latent capabilities.</p>
+</div>
+
+<!-- Slashing Covenants -->
+<div class="proposal" id="slashing">
+  <h3><span class="num">14.</span> Slashing Covenants &mdash; Covenants via Economic Incentives</h3>
+
+  <p class="meta-line"><strong>Author:</strong> Ethan Heilman (November 2024)</p>
+
+  <p>Instead of cryptographic enforcement, slashing covenants use <em>economic penalties</em> &mdash; if you violate the covenant, your funds are burned. Works by requiring two parallel signatures (ECDSA + Lamport) that must match; a mismatch makes a &ldquo;slashing output&rdquo; spendable by anyone.</p>
+
+  <p>Works today, no new opcodes needed. &ldquo;Less secure than a covenant enforced by an opcode&rdquo; but parallels how &ldquo;bitcoin mining itself is secure only through cryptoeconomic incentives.&rdquo;</p>
+</div>
+
+<div class="ornament">&loz; &loz; &loz;</div>
+
+<!-- ============ PART III ============ -->
+<div class="part-header" id="part3">
+  <h2><span class="part-num">III</span> What Covenants Enable</h2>
+</div>
+
+<div class="proposal">
+  <h3>Vaults</h3>
+  <p class="meta-line"><strong>Optech:</strong> <a href="https://bitcoinops.org/en/topics/vaults/">bitcoinops.org/en/topics/vaults</a></p>
+  <p>The most cited covenant use case. A vault enforces: (1) withdrawals require a time delay, (2) during the delay, a recovery key can clawback to cold storage, (3) after the delay, funds release normally.</p>
+  <p>Multiple design approaches exist: pre-signed transactions (key deletion), CTV-based, OP_VAULT/OP_UNVAULT (withdrawn), MATT-based, OP_CAT-based.</p>
+  <blockquote>
+    &ldquo;if you can secure the rescue/abort key you could use the process for the primary&rdquo;
+    <span class="attribution">&mdash; Greg Maxwell (the fundamental challenge to vaults)</span>
+  </blockquote>
+  <p>Vault advocates respond that the recovery key can be less accessible (geographically distributed, multi-party) because it's only needed in emergencies.</p>
+</div>
+
+<div class="proposal">
+  <h3>LN-Symmetry (Eltoo)</h3>
+  <p class="meta-line"><strong>Optech:</strong> <a href="https://bitcoinops.org/en/topics/eltoo/">bitcoinops.org/en/topics/eltoo</a></p>
+  <p>Requires CTV+CSFS or APO. Replaces Lightning's current penalty-based channel mechanism with a simpler &ldquo;latest state wins&rdquo; approach. No more toxic waste problem. Enables multiparty channels (3+ participants). Minimal storage requirements (few kilobytes) &mdash; ideal for hardware wallets.</p>
+  <p><strong>Current Lightning (penalty-based):</strong> If Alice broadcasts an old state, Bob can take <em>all</em> the funds as punishment. Requires watching the chain constantly and storing every old state.</p>
+  <p><strong>LN-Symmetry:</strong> Any party can publish any state, and a newer state can always replace an older one. No punishment needed &mdash; just correction. Safer backup restoration. Multiparty variant with optional penalties proposed (Jan 2025).</p>
+</div>
+
+<div class="proposal">
+  <h3>Ark Protocol</h3>
+  <p class="meta-line"><strong>Optech:</strong> <a href="https://bitcoinops.org/en/topics/ark/">bitcoinops.org/en/topics/ark</a> &middot; <strong>BitcoinTalk FAQ:</strong> <a href="https://bitcointalk.org/index.php?topic=5505515.0">bitcointalk.org</a></p>
+  <p>A second-layer protocol (Burak Keceli, May 2023) where users hold off-chain &ldquo;virtual UTXOs&rdquo; (vTXOs) that expire after ~4 weeks. An Ark Service Provider (ASP) creates rapid blinded coinjoin sessions every ~5 seconds. Recipients receive payments <strong>without inbound liquidity</strong> (unlike Lightning). On-chain footprint is &ldquo;orders of magnitude less&rdquo; than Lightning. Privacy via blinded mixing and standardized denomination sets.</p>
+  <p><strong>Covenant requirement:</strong> Full non-interactive Ark needs CTV or APO. Without covenants, recipients must be online to co-sign n-of-n multisig. The covenant-less variant (clArk) has significant limitations.</p>
+  <p><strong>Current status:</strong> Bark implementation on mainnet (Oct 2024). Arkade launched (Nov 2025). Ark Wallet SDK released (Feb 2025). hArk (hash-lock variant) released (Feb 2026). V-PACK standard for stateless VTXO verification (Mar 2026).</p>
+  <p><strong>BitcoinTalk perspective (BlackHatCoiner):</strong> Self-custody caveat &mdash; users retain control &ldquo;as long as they interact with their ASP at least once every few days.&rdquo; MarryWithBTC raised skepticism about VTXO expiry creating fund seizure risk.</p>
+</div>
+
+<div class="proposal">
+  <h3>Congestion Control / Timeout Trees</h3>
+  <p class="meta-line"><strong>Optech:</strong> <a href="https://bitcoinops.org/en/topics/timeout-trees/">bitcoinops.org/en/topics/timeout-trees</a></p>
+  <p>CTV enables a single on-chain transaction to commit to a tree of N future payouts. The exchange or service posts one transaction; users settle when they choose. Reduces block space by orders of magnitude during high-fee periods.</p>
+  <p>Timeout trees: offchain transaction trees that only remain safe against counterparty theft for a limited period. Superscalar (timeout tree channel factories) proposed Nov 2024.</p>
+</div>
+
+<div class="proposal">
+  <h3>CoinPools / Joinpools</h3>
+  <p class="meta-line"><strong>Optech:</strong> <a href="https://bitcoinops.org/en/topics/joinpools/">bitcoinops.org/en/topics/joinpools</a></p>
+  <p>Shared UTXO ownership where multiple users share a single on-chain output with privacy (spending member not identifiable on-chain). Each can exit unilaterally. Requires covenant introspection (OP_CHECKCONTRACTVERIFY or OP_TX) to verify exit transactions. MATT + OP_CAT can manage joinpool state transitions. CTV-based payment pool proof-of-concept (Jan 2025).</p>
+</div>
+
+<div class="proposal">
+  <h3>DLCs &amp; BitVM</h3>
+  <p>CTV+CSFS enables significant DLC optimizations: oracle attestation verification, reduced on-chain footprint, simpler implementation. BitVM fraud proofs benefit from CSFS (verify signatures against arbitrary messages). Glock (garbled locks) achieves 550x improvement over BitVM2 using Schnorr signatures as fraud proofs.</p>
+</div>
+
+<div class="ornament">&loz; &loz; &loz;</div>
+
+<!-- ============ PART IV ============ -->
+<div class="part-header" id="part4">
+  <h2><span class="part-num">IV</span> The OP_RETURN War</h2>
+</div>
+
+<p>Not technically covenants, but the OP_RETURN debate is inseparable from the covenant debate because both concern what Bitcoin's Script should be <em>for</em>.</p>
+
+<h4>The Status Quo</h4>
+<p>Bitcoin Core limits OP_RETURN outputs to 83 bytes and one per transaction. These are standardness rules (relay policy), not consensus rules.</p>
+
+<h4>Antoine Poinsot's Proposal (April 2025)</h4>
+<p><strong><a href="https://gnusha.org/pi/bitcoindev/rhfyCHr4RfaEalbfGejVdolYCVWIyf84PT2062DQbs5-eU8BPYty5sGyvI3hKeRZQtVC7rn_ugjUWFnWCymz9e9Chbn7FjWJePllFhZRKYk=@protonmail.com/">Mailing list thread (~70 messages)</a>:</strong> Relax or remove the limits. The restrictions have failed &mdash; developers store data in unspendable Taproot outputs instead, which is <em>worse</em> because those bloat the UTXO set permanently (OP_RETURN outputs are prunable). The Citrea Clementine bridge stores data in unspendable Taproot outputs specifically because OP_RETURN limits are too small.</p>
+
+<h4>The Mailing List Positions</h4>
+
+<blockquote>
+  &ldquo;million-dollar (or more) business incentives&rdquo; cannot be thwarted by relay policy. If restrictions push users to private transaction rails, &ldquo;I feel we'd be giving up on one of the most valuable properties the network has&rdquo; &mdash; permissionless access. &ldquo;There is no need to discriminate&rdquo; when blocks are consistently full.
+  <span class="attribution">&mdash; Pieter Wuille (reversed his own earlier position)</span>
+</blockquote>
+
+<blockquote>
+  &ldquo;standardness limits aren't holy, they're a hack... sometimes a very useful hack. They should only exist when their benefits well outweigh their costs.&rdquo; Since 2014, minimum feerate buying power increased 171x, blocks are consistently full, and compact block relay means the old propagation argument is inverted.
+  <span class="attribution">&mdash; Greg Maxwell</span>
+</blockquote>
+
+<blockquote>
+  &ldquo;This idea is utter insanity. The bugs should be fixed, not the abuse embraced.&rdquo;
+  <span class="attribution">&mdash; Luke Dashjr (strong opponent, advocates returning to script whitelisting)</span>
+</blockquote>
+
+<p><strong>Peter Todd:</strong> Supports full removal of both size and count limits. Multiple OP_RETURN outputs serve legitimate purposes like SIGHASH_SINGLE signing.</p>
+
+<p><strong>Anthony Towns:</strong> Encoding data undetectably is &ldquo;a standard exercise.&rdquo; Filtering is a perpetual losing game. &ldquo;Acting tough about it at best has zero effect, and at worst generates publicity for the spammers.&rdquo;</p>
+
+<h4>BitcoinTalk Forum Perspective</h4>
+
+<p><strong><a href="https://bitcointalk.org/index.php?topic=5539943.0">Thread (341+ replies)</a>:</strong> The forum surfaced the cultural dimension that the mailing list largely avoided.</p>
+
+<blockquote>
+  The 80-byte limit is actively harmful because it pushes data embedders toward <em>worse</em> methods. OP_RETURN data is &ldquo;completely prunable and pruned.&rdquo; &ldquo;Having some developer going around playing wack-a-mole blocking stuff that isn't perfectly imitating ordinary transactions is a huge liability.&rdquo; &ldquo;If you don't want to store that prunable data, simply don't.&rdquo;
+  <span class="attribution">&mdash; gmaxwell (on BitcoinTalk)</span>
+</blockquote>
+
+<p><strong>d5000:</strong> Removing limits is actually <em>anti-centralization</em>: &ldquo;restrictive standardness settings&rdquo; create &ldquo;strong centralization effect&rdquo; by giving large pools additional income from non-standard transaction fees that small miners can't access.</p>
+
+<p><strong>pooya87 (skeptic):</strong> Historical evidence shows limits <em>work</em> &mdash; most spam respects the 80-byte boundary. Analogy: &ldquo;Like going to emergency room for appendicitis but they remove your kidney instead.&rdquo;</p>
+
+<p><strong>takuma sato (purist):</strong> &ldquo;The point of Bitcoin is to move money from A to B, everything else is bloat.&rdquo;</p>
+
+<h4>&ldquo;Bitcoin is Money&rdquo; Counterproposals</h4>
+
+<p><strong><a href="https://gnusha.org/pi/bitcoindev/AWiF9dIo9yjUF9RAs_NLwYdGK11BF8C8oEArR6Cys-rbcZ8_qs3RoJURqK3CqwCCWM_zwGFn5n3RECW_j5hGS01ntGzPLptqcOyOejunYsU=@proton.me/">Reduced Data Temporary Softfork (~30 messages)</a>:</strong> A temporary softfork (expiring after one year) to restrict arbitrary data storage at consensus level, &ldquo;strongly re-affirming in consensus that bitcoin is money, not data storage.&rdquo;</p>
+
+<p><strong><a href="https://gnusha.org/pi/bitcoindev/f513d0af-90d1-43ee-ac8e-df55760674dan@googlegroups.com/">Soft Fork Compromise on OP_RETURN (~12 messages)</a>:</strong> Majorian proposed making the existing 83-byte limit into a <em>consensus</em> rule: &ldquo;By enforcing this at consensus, we simply make permanent the relay standards that nodes have followed in practice for much of Bitcoin's history.&rdquo;</p>
+
+<p><strong><a href="https://bitcointalk.org/index.php?topic=5563694.0">BitcoinTalk: BIP 110 (59+ replies)</a>:</strong> The forum unanimously rejected BIP 110. Peter Todd demonstrated its futility by embedding BIP-110's full text into a compliant transaction. Jameson Lopp: &ldquo;Why would anyone voluntarily take a pay cut?&rdquo; and &ldquo;kicks off a never-ending game of cat and mouse.&rdquo; pooya87 called it &ldquo;an attack on Bitcoin and its principles.&rdquo; gmaxwell pointed out that presigned transactions could be rendered unspendable retroactively.</p>
+
+<h4>d5000's &ldquo;Three Doors&rdquo; Analysis (Bitcoin Core 30)</h4>
+
+<p><strong><a href="https://bitcointalk.org/index.php?topic=5559215.0">BitcoinTalk (51 merits, 20+ replies)</a>:</strong> Three methods of on-chain data storage, ranked by harm:</p>
+<ul>
+  <li><strong>Door 1 (fake public keys):</strong> Most harmful, creates permanent UTXOs</li>
+  <li><strong>Door 2 (Taproot witness):</strong> Second most harmful</li>
+  <li><strong>Door 3 (OP_RETURN):</strong> Least harmful, prunable</li>
+</ul>
+<p>Opening Door 3 wider encourages spammers toward the least destructive method. The change doesn't make NFTs cheaper since alternative methods remain competitive on fees.</p>
+
+<div class="ornament">&loz; &loz; &loz;</div>
+
+<!-- ============ PART V ============ -->
+<div class="part-header" id="part5">
+  <h2><span class="part-num">V</span> The Great Consensus Cleanup</h2>
+</div>
+
+<p class="meta-line"><strong>BIP:</strong> 54 (merged May 2025) &middot; <strong>Optech:</strong> <a href="https://bitcoinops.org/en/topics/consensus-cleanup-soft-fork/">bitcoinops.org/en/topics/consensus-cleanup-soft-fork</a></p>
+<p class="meta-line"><strong>Authors:</strong> Matt Corallo (2019 original), Antoine Poinsot (2024-2025 revival)</p>
+<p class="meta-line"><strong>Thread:</strong> <a href="https://gnusha.org/pi/bitcoindev/gnM89sIQ7MhDgI62JciQEGy63DassEv7YZAMhj0IEuIo0EdnafykF6RH4OqjTTHIHsIoZvC2MnTUzJI7EfET4o-UQoD-XAQRDcct994VarE=@protonmail.com/">Great Consensus Cleanup revival</a></p>
+
+<p><strong>The one thing nearly everyone agrees on.</strong> Four bug fixes through a soft fork:</p>
+
+<ol>
+  <li><strong>Timewarp attack:</strong> Miners can manipulate difficulty by exploiting timestamp validation across difficulty periods. Fix: 7200-second grace period + invalidate negative-duration difficulty periods (Murch-Zawy attack).</li>
+  <li><strong>Worst-case block validation time:</strong> Legacy transactions can be crafted to take minutes to validate. Fix: per-transaction sigops limit for legacy scripts.</li>
+  <li><strong>Merkle tree weakness:</strong> 64-byte transactions create ambiguity between internal Merkle nodes and transaction data. Fix: make 64-byte transactions consensus-invalid (BIP53, merged May 2025).</li>
+  <li><strong>Duplicate coinbase transactions:</strong> BIP-34 doesn't fully prevent duplicate coinbase txids after block 1,983,702. Fix: mandate nLockTime = block height - 1.</li>
+</ol>
+
+<p><strong>Status:</strong> BIP54 merged May 2025. Bitcoin Core #32521 and #32155 implementing changes. Bitcoin Inquisition added BIP54 implementation (Feb 2026). Test vectors published (Nov 2025). Active implementation phase.</p>
+
+<p>Demonstrates that Bitcoin <em>can</em> evolve through consensus when changes are clearly beneficial and don't expand the protocol's scope.</p>
+
+<p class="meta-line"><strong>Optech newsletter coverage:</strong> Mar 2019 (original), Apr 2024 (revisited), May 2025 (BIP54 merged), through Feb 2026. 15+ newsletter issues.</p>
+
+<div class="ornament">&loz; &loz; &loz;</div>
+
+<!-- ============ PART VI ============ -->
+<div class="part-header" id="part6">
+  <h2><span class="part-num">VI</span> The Covenants Landscape</h2>
+</div>
+
+<h4>The Covenants Support Wiki</h4>
+<p><a href="https://gnusha.org/pi/bitcoindev/38a6f252-afe9-4155-a341-11a42a9a9007n@googlegroups.com/">/dev/fd0 compiled a Bitcoin Wiki page</a> (December 2024) where developers evaluated proposals. Key findings:</p>
+<ul>
+  <li><strong>CSFS</strong> has &ldquo;unanimous support&rdquo; and appears in multiple proposals</li>
+  <li><strong>OP_CAT</strong> enables introspection but is criticized for inefficiency alone</li>
+  <li><strong>CTV</strong> is &ldquo;limited in scope&rdquo; &mdash; some prefer gradual upgrades</li>
+  <li><strong>TXHASH</strong> is &ldquo;more expressive&rdquo; but generates &ldquo;meaningless&rdquo; template combinations</li>
+  <li><strong>APO</strong> &ldquo;lacks developer interest&rdquo; &mdash; alternatives exist</li>
+  <li><strong>OP_VAULT</strong> is &ldquo;specialized&rdquo; with limited demand</li>
+</ul>
+
+<h4>Power/Simplicity Spectrum</h4>
+<div class="spectrum-visual">
+  <svg width="100%" viewBox="0 0 780 160" xmlns="http://www.w3.org/2000/svg">
+    <!-- Gradient bar -->
+    <defs>
+      <linearGradient id="specGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#e8a750"/>
+        <stop offset="50%" stop-color="#6fa3e8"/>
+        <stop offset="100%" stop-color="#6ee7a0"/>
+      </linearGradient>
+    </defs>
+    <rect x="40" y="48" width="700" height="6" rx="3" fill="url(#specGrad)" opacity="0.7"/>
+    <!-- Endpoints -->
+    <text x="40" y="30" fill="#6b7084" font-size="10" font-weight="600" text-anchor="start" letter-spacing="0.08em">LEAST POWERFUL</text>
+    <text x="740" y="30" fill="#6b7084" font-size="10" font-weight="600" text-anchor="end" letter-spacing="0.08em">MOST POWERFUL</text>
+    <!-- Dots and labels -->
+    <circle cx="70" cy="51" r="8" fill="#e8a750" opacity="0.9"/><text x="70" y="80" fill="#e8a750" font-size="12" font-weight="700" text-anchor="middle">CTV</text><text x="70" y="96" fill="#6b7084" font-size="9" text-anchor="middle">Template hash</text>
+    <circle cx="170" cy="51" r="8" fill="#d4903e" opacity="0.9"/><text x="170" y="80" fill="#d4903e" font-size="12" font-weight="700" text-anchor="middle">APO</text><text x="170" y="96" fill="#6b7084" font-size="9" text-anchor="middle">Rebind sigs</text>
+    <circle cx="290" cy="51" r="8" fill="#a89060" opacity="0.9"/><text x="290" y="80" fill="#a89060" font-size="12" font-weight="700" text-anchor="middle">CTV+CSFS</text><text x="290" y="96" fill="#6b7084" font-size="9" text-anchor="middle">+ Arbitrary msg</text>
+    <circle cx="420" cy="51" r="8" fill="#7c9ac8" opacity="0.9"/><text x="420" y="80" fill="#7c9ac8" font-size="12" font-weight="700" text-anchor="middle">TXHASH</text><text x="420" y="96" fill="#6b7084" font-size="9" text-anchor="middle">Selective fields</text>
+    <circle cx="530" cy="51" r="8" fill="#6fa3e8" opacity="0.9"/><text x="530" y="80" fill="#6fa3e8" font-size="12" font-weight="700" text-anchor="middle">OP_CAT</text><text x="530" y="96" fill="#6b7084" font-size="9" text-anchor="middle">Compose anything</text>
+    <circle cx="620" cy="51" r="8" fill="#5cbf88" opacity="0.9"/><text x="620" y="80" fill="#5cbf88" font-size="12" font-weight="700" text-anchor="middle">OP_TX</text><text x="620" y="96" fill="#6b7084" font-size="9" text-anchor="middle">Raw field access</text>
+    <circle cx="720" cy="51" r="8" fill="#6ee7a0" opacity="0.9"/><text x="720" y="80" fill="#6ee7a0" font-size="11" font-weight="700" text-anchor="middle">Restoration</text><text x="720" y="96" fill="#6b7084" font-size="9" text-anchor="middle">Full restore</text>
+    <!-- Connecting lines to bar -->
+    <line x1="70" y1="51" x2="70" y2="68" stroke="#e8a750" stroke-width="1" opacity="0.4"/>
+    <line x1="170" y1="51" x2="170" y2="68" stroke="#d4903e" stroke-width="1" opacity="0.4"/>
+    <line x1="290" y1="51" x2="290" y2="68" stroke="#a89060" stroke-width="1" opacity="0.4"/>
+    <line x1="420" y1="51" x2="420" y2="68" stroke="#7c9ac8" stroke-width="1" opacity="0.4"/>
+    <line x1="530" y1="51" x2="530" y2="68" stroke="#6fa3e8" stroke-width="1" opacity="0.4"/>
+    <line x1="620" y1="51" x2="620" y2="68" stroke="#5cbf88" stroke-width="1" opacity="0.4"/>
+    <line x1="720" y1="51" x2="720" y2="68" stroke="#6ee7a0" stroke-width="1" opacity="0.4"/>
+    <!-- Camp brackets -->
+    <rect x="45" y="110" width="200" height="28" rx="6" fill="none" stroke="#e8a750" stroke-width="1" opacity="0.3"/>
+    <text x="145" y="128" fill="#e8a750" font-size="10" font-weight="600" text-anchor="middle" opacity="0.7">MINIMALISTS</text>
+    <rect x="270" y="110" width="290" height="28" rx="6" fill="none" stroke="#6fa3e8" stroke-width="1" opacity="0.3"/>
+    <text x="415" y="128" fill="#6fa3e8" font-size="10" font-weight="600" text-anchor="middle" opacity="0.7">GENERALISTS</text>
+    <rect x="590" y="110" width="160" height="28" rx="6" fill="none" stroke="#6ee7a0" stroke-width="1" opacity="0.3"/>
+    <text x="670" y="128" fill="#6ee7a0" font-size="10" font-weight="600" text-anchor="middle" opacity="0.7">RESTORATIONISTS</text>
+  </svg>
+</div>
+
+<h4>The Three Philosophical Camps</h4>
+
+<div class="proposal">
+  <h3>1. Minimalists <span class="tag">CTV / LNHANCE</span></h3>
+  <p>Add the least possible. CTV's weakness <em>is</em> its strength. Ship something small, iterate later. &ldquo;The onus is on the proposer to overcome objections.&rdquo; LNHANCE explicitly excludes OP_CAT to avoid enabling inscriptions, AMMs, or MEV.</p>
+  <blockquote>&ldquo;The onus is on the proposer to overcome objections.&rdquo; <span class="attribution">&mdash; Antoine Poinsot</span></blockquote>
+</div>
+
+<div class="proposal">
+  <h3>2. Generalists <span class="tag blue">TXHASH+CSFS / OP_CAT</span></h3>
+  <p>If you're going to change consensus, don't waste the opportunity on something too narrow. Build primitives, not features. &ldquo;By splitting the hashing from the validation, the hash can be used in ways other than OP_EQUALVERIFY.&rdquo;</p>
+</div>
+
+<div class="proposal">
+  <h3>3. Restorationists <span class="tag green">Russell's Quartet</span></h3>
+  <p>Bitcoin's Script was crippled unnecessarily. Restore it properly with safety constraints. The varops budget makes everything safe. Don't do this piecemeal. &ldquo;These restrictions removed much of the ability for users to control spending conditions.&rdquo;</p>
+</div>
+
+<div class="ornament">&loz; &loz; &loz;</div>
+
+<!-- ============ PART VII ============ -->
+<div class="part-header" id="part7">
+  <h2><span class="part-num">VII</span> Agreed / Contested / Unresolved</h2>
+</div>
+
+<h4>Agreed</h4>
+<ol>
+  <li><strong>Bitcoin's Script is too limited.</strong> Even skeptics like Greg Maxwell don't argue Script is perfect &mdash; they disagree about whether proposed changes address real problems.</li>
+  <li><strong>OP_RETURN standardness limits have failed.</strong> Near-consensus (Luke Dashjr as the notable exception) that 83-byte limits are easily circumvented and push data storage toward worse alternatives.</li>
+  <li><strong>The Great Consensus Cleanup should happen.</strong> Broad support. BIP54 merged. Active implementation.</li>
+  <li><strong>Taproot's versioning system works.</strong> All proposals use Taproot's leaf versioning or OP_SUCCESSx mechanism for safe deployment, validating Taproot's design as an upgrade platform.</li>
+  <li><strong>CSFS is broadly supported.</strong> Appears in nearly every proposal bundle. The Covenants Wiki found &ldquo;unanimous support.&rdquo;</li>
+</ol>
+
+<h4>Deeply Contested</h4>
+<ol>
+  <li><strong>CTV vs. TXHASH vs. OP_TX.</strong> Three competing approaches to transaction commitment/introspection with different power/risk tradeoffs. CTV is the narrowest (hash of the whole transaction), TXHASH allows selecting specific fields, OP_TX pushes raw fields onto the stack.</li>
+  <li><strong>Whether covenants are needed at all.</strong> Maxwell: presigned transactions replicate most functionality. Towns: no demonstrated killer apps. Proponents: LN-symmetry, Ark, vaults are proven use cases.</li>
+  <li><strong>Piecemeal vs. comprehensive.</strong> CTV+CSFS now vs. Russell's quartet vs. clean-sheet redesign (Simplicity/bll).</li>
+  <li><strong>The governance question.</strong> Bitcoin Core has effective veto power. The open letter was controversial &mdash; is it advocacy or pressure? Poelstra: &ldquo;if nobody in Core wants to engage at all with consensus changes, then the result is effectively the same as a veto.&rdquo;</li>
+  <li><strong>OP_CAT's emergent risks.</strong> Does re-enabling concatenation open Pandora's box? LNHANCE's explicit exclusion reflects real concern.</li>
+</ol>
+
+<h4>Unresolved</h4>
+<ol>
+  <li><strong>Activation mechanism.</strong> No consensus on BIP-8, BIP-9, flag day, etc. The 2017 SegWit activation trauma looms. No new activation has occurred since Taproot (2021). See <a href="https://bitcoinops.org/en/topics/soft-fork-activation/">Optech: Soft Fork Activation</a>.</li>
+  <li><strong>The philosophical question.</strong> Should UTXOs constrain their own future spending? Both sides have technically valid arguments.</li>
+  <li><strong>Data storage on chain.</strong> Is Bitcoin purely money, or a general-purpose commitment layer? The answer determines whether Ordinals, Runes, and Inscriptions are features or attacks. BitcoinTalk debates this explicitly; the mailing list treats it as settled.</li>
+  <li><strong>Post-quantum preparedness.</strong> Script-based quantum resistance is possible (Lamport/Winternitz) but impractical at current sizes. Whether to optimize for this threat is open. <a href="https://bitcointalk.org/index.php?topic=5550298.0">BitcoinTalk's debate on Lopp's BIP</a>.</li>
+  <li><strong>Timeline.</strong> Despite 5+ years of CTV review, no activation date exists for any proposal as of early 2026.</li>
+  <li><strong>Accidental confiscation risk.</strong> Soft forks that restrict previously valid behavior can make existing funds unspendable &mdash; only reversible via hard fork. See <a href="https://bitcoinops.org/en/topics/accidental-confiscation/">Optech: Accidental Confiscation</a>.</li>
+</ol>
+
+<div class="ornament">&loz; &loz; &loz;</div>
+
+<!-- ============ PART VIII ============ -->
+<div class="part-header" id="part8">
+  <h2><span class="part-num">VIII</span> Key Voices</h2>
+</div>
+
+<h4>Developers &amp; Researchers</h4>
+<table>
+  <thead>
+    <tr><th>Developer</th><th>Position</th><th>Notable Quote</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>James O'Beirne</strong></td><td>CTV champion, OP_VAULT author</td><td>&ldquo;vaults are an almost necessary part of bitcoin's viability&rdquo;</td></tr>
+    <tr><td><strong>Matt Corallo</strong></td><td>Prefers TXHASH over CTV</td><td>&ldquo;I have yet to see a reasoned explanation of why we should prefer CTV over TXHASH&rdquo;</td></tr>
+    <tr><td><strong>Greg Maxwell</strong></td><td>Deep skeptic of covenants generally</td><td>&ldquo;if you can secure the rescue/abort key you could use the process for the primary&rdquo;</td></tr>
+    <tr><td><strong>Andrew Poelstra</strong></td><td>Pragmatic CTV+CSFS supporter</td><td>&ldquo;if nobody in Core wants to engage at all with consensus changes, the result is effectively the same as a veto&rdquo;</td></tr>
+    <tr><td><strong>Anthony Towns</strong></td><td>Process critic, prefers clean-sheet (bllsh/Simplicity)</td><td>&ldquo;the ongoing lack of examples of killer apps...leaves me completely unexcited&rdquo;</td></tr>
+    <tr><td><strong>Rusty Russell</strong></td><td>Script Restoration maximalist</td><td>&ldquo;These restrictions removed much of the ability for users to control spending conditions&rdquo;</td></tr>
+    <tr><td><strong>Ethan Heilman</strong></td><td>OP_CAT champion, ColliderScript, slashing covenants</td><td>Demonstrated Lamport sigs work today, ColliderScript covenants without forks</td></tr>
+    <tr><td><strong>Antoine Poinsot</strong></td><td>CTV+CSFS as &ldquo;Schelling point,&rdquo; OP_RETURN relaxation</td><td>&ldquo;the onus is on the proposer to overcome objections&rdquo;</td></tr>
+    <tr><td><strong>Salvatore Ingala</strong></td><td>MATT/CCV architect</td><td>&ldquo;the full generality of MATT including fraud proofs with just two opcodes&rdquo;</td></tr>
+    <tr><td><strong>moonsettler</strong></td><td>LNHANCE (conservative bundle)</td><td>Excluded OP_CAT to avoid &ldquo;state carrying and script intractable exogenous asset protocols&rdquo;</td></tr>
+    <tr><td><strong>Erik Aronesty</strong></td><td>CTV minimalist</td><td>&ldquo;op_ctv is quite literally not the best at anything. That's the whole point&rdquo;</td></tr>
+    <tr><td><strong>Luke Dashjr</strong></td><td>Opposes all data storage relaxation</td><td>&ldquo;This idea is utter insanity&rdquo;</td></tr>
+    <tr><td><strong>Pieter Wuille</strong></td><td>Reversed position on OP_RETURN</td><td>&ldquo;There is no need to discriminate&rdquo; when blocks are full</td></tr>
+    <tr><td><strong>Burak Keceli</strong></td><td>Ark protocol author</td><td>Ark needs covenants for full non-interactive operation</td></tr>
+    <tr><td><strong>Josh Doman</strong></td><td>Graftleaf (composition + delegation)</td><td>&ldquo;Delegation from any valid spending path to arbitrarily complex compositions&rdquo;</td></tr>
+    <tr><td><strong>Brandon Black</strong></td><td>TXHASH+CSFS as CTV+APO unifier</td><td>&ldquo;By splitting the hashing from the validation, the hash can be used in ways other than OP_EQUALVERIFY&rdquo;</td></tr>
+    <tr><td><strong>Antoine Riard</strong></td><td>Technical refinement of CTV</td><td>CTV should be restricted to witness v1 to reduce attack surface</td></tr>
+    <tr><td><strong>Olaoluwa Osuntokun</strong></td><td>Defends BIP-119 motivations</td><td>Recursive covenant example is &ldquo;still fully enumerated...doesn't contain dynamic state&rdquo;</td></tr>
+    <tr><td><strong>conduition</strong></td><td>Winternitz signatures with OP_CAT</td><td>Demonstrated 26% size reduction over Lamport for post-quantum sigs</td></tr>
+  </tbody>
+</table>
+
+<h4>BitcoinTalk Voices</h4>
+<table>
+  <thead>
+    <tr><th>Forum Member</th><th>Role</th><th>Notable Quote</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>d5000</strong></td><td>Decentralization maximalist, empirical analyst</td><td>&ldquo;Lifting the limits would thus be an anti-centralization measure&rdquo;</td></tr>
+    <tr><td><strong>pooya87</strong></td><td>Skeptic of developer authority</td><td>&ldquo;Like going to emergency room for appendicitis but they remove your kidney instead&rdquo;</td></tr>
+    <tr><td><strong>Satofan44</strong></td><td>Immutability / property rights defender</td><td>&ldquo;How we approach this lack of consensus will have a bigger impact on Bitcoin's future than any amount of 'stolen coins'&rdquo;</td></tr>
+    <tr><td><strong>BlackHatCoiner</strong></td><td>Bridges technical and philosophical</td><td>&ldquo;Bitcoin has clearly charted another course...become the cornerstone of honest and true money&rdquo;</td></tr>
+    <tr><td><strong>gmaxwell</strong> (on forum)</td><td>Authoritative technical voice</td><td>&ldquo;standardness limits aren't holy, they're a hack&rdquo;</td></tr>
+  </tbody>
+</table>
+
+<div class="ornament">&loz; &loz; &loz;</div>
+
+<!-- ============ PART IX ============ -->
+<div class="part-header" id="part9">
+  <h2><span class="part-num">IX</span> Dependency Graph: What Enables What</h2>
+</div>
+
+<div class="dep-graph"><span class="dep-heading">SIGHASH_ANYPREVOUT (BIP118)</span>
+<span class="dep-child">  +-- Eltoo / LN-Symmetry</span>
+<span class="dep-child">  +-- Drivechains (with trusted setup)</span>
+
+<span class="dep-heading">OP_CHECKTEMPLATEVERIFY (BIP119)</span>
+<span class="dep-child">  +-- Congestion control</span>
+<span class="dep-child">  +-- Vaults (CTV-based)</span>
+<span class="dep-child">  +-- Joinpools / Payment pools</span>
+<span class="dep-child">  +-- Ark (more efficient with CTV)</span>
+<span class="dep-combo">  +-- + CSFS --> LN-Symmetry, delegation, perpetual covenants</span>
+
+<span class="dep-heading">OP_CHECKSIGFROMSTACK (BIP348)</span>
+<span class="dep-child">  +-- Oracle contracts</span>
+<span class="dep-child">  +-- Delegation</span>
+<span class="dep-combo">  +-- + CTV --> LN-Symmetry, BitVM improvements</span>
+<span class="dep-combo">  +-- + OP_CAT --> Transaction introspection, covenants</span>
+
+<span class="dep-heading">OP_CAT (BIP347)</span>
+<span class="dep-child">  +-- Equivocation bonds</span>
+<span class="dep-combo">  +-- + CSFS --> Covenants, vaults</span>
+<span class="dep-combo">  +-- + MATT --> Joinpool management</span>
+<span class="dep-child">  +-- Recursive covenants (with other ops)</span>
+<span class="dep-child">  +-- Winternitz signatures (post-quantum)</span>
+
+<span class="dep-heading">MATT / OP_CHECKCONTRACTVERIFY (BIP443)</span>
+<span class="dep-child">  +-- Generalized smart contracts</span>
+<span class="dep-child">  +-- Vaults (supersedes OP_VAULT/BIP345)</span>
+<span class="dep-child">  +-- Joinpool state transitions (with OP_CAT)</span>
+<span class="dep-child">  +-- Arbitrary program verification</span>
+
+<span class="dep-heading">Consensus Cleanup (BIP54)</span>
+<span class="dep-child">  +-- Time warp fix</span>
+<span class="dep-child">  +-- Merkle tree fix (BIP53)</span>
+<span class="dep-child">  +-- Slow validation fix</span>
+<span class="dep-child">  +-- Duplicate transaction fix</span>
+<span class="dep-child">  (Independent of covenant proposals)</span>
+
+<span class="dep-heading">Simplicity / bll</span>
+<span class="dep-child">  +-- Could subsume all above opcodes</span>
+<span class="dep-child">  +-- No concrete activation proposal</span></div>
+
+<div class="ornament">&loz; &loz; &loz;</div>
+
+<!-- ============ PART X ============ -->
+<div class="part-header" id="part10">
+  <h2><span class="part-num">X</span> Timeline</h2>
+</div>
+
+<div class="timeline">
+  <div class="tl-item"><div class="tl-year">2010</div><div class="tl-text">Satoshi disables 15 opcodes (including OP_CAT) to prevent DoS</div></div>
+  <div class="tl-item"><div class="tl-year">2016</div><div class="tl-text">First vault proposals</div></div>
+  <div class="tl-item"><div class="tl-year">2018</div><div class="tl-text">SIGHASH_NOINPUT proposed (precursor to APO). Script roundtable on CSFS.</div></div>
+  <div class="tl-item"><div class="tl-year">2019</div><div class="tl-text">Jeremy Rubin proposes CTV (BIP-119, originally COSHV). Anthony Towns proposes ANYPREVOUT (BIP-118). Matt Corallo proposes Great Consensus Cleanup.</div></div>
+  <div class="tl-item"><div class="tl-year">2020</div><div class="tl-text">CTV workshop. Vault prototypes. CoinPool proposed.</div></div>
+  <div class="tl-item"><div class="tl-year">2021</div><div class="tl-text">Taproot activates (Nov), enabling future script upgrades via leaf versioning</div></div>
+  <div class="tl-item"><div class="tl-year">2022</div><div class="tl-text"><a href="https://gnusha.org/pi/bitcoindev/871pnsnnhh.fsf@rustcorp.com.au/">Rusty Russell proposes OP_TX</a>. Russell O'Connor proposes TXHASH+CSFS. CTV activation debate. <a href="https://gnusha.org/pi/bitcoindev/CAMhCMoFYF+9NL1sqKfn=ma3C_mfQv7mj2fqbqO5WXVwd6vyhLw@mail.gmail.com/">MATT proposed (Nov)</a>.</div></div>
+  <div class="tl-item"><div class="tl-year">2023</div><div class="tl-text"><a href="https://gnusha.org/pi/bitcoindev/CAPfvXfL65cneOabmxfOzTZq14xN4vXNaGboq_g15-frM14RqGA@mail.gmail.com/">O'Beirne proposes OP_VAULT</a>. <a href="https://gnusha.org/pi/bitcoindev/CAEM=y+XDB7GGa5BTAWrQHqTqQHBE2VRyd7VWjEb+zCOMzRP+Lg@mail.gmail.com/">Heilman proposes OP_CAT re-enablement (Oct)</a>. Ingala proposes MATT/CCV. <a href="https://gnusha.org/pi/bitcoindev/1300890009.1516890.1684742043892@eu1.myprofessionalmail.com/">Keceli proposes Ark (May)</a>. Brandon Black proposes minimal TXHASH+CSFS.</div></div>
+  <div class="tl-item"><div class="tl-year">2024</div><div class="tl-text"><a href="https://gnusha.org/pi/bitcoindev/CAEM=y+XyW8wNOekw13C5jDMzQ-dOJpQrBC+qR8-uDot25tM=XA@mail.gmail.com/">Heilman: Lamport sigs without changes (Apr)</a>. <a href="https://gnusha.org/pi/bitcoindev/CAEM=y+W2jyFoJAq9XrE9whQ7EZG4HRST01TucWHJtBhQiRTSNQ@mail.gmail.com/">ColliderScript</a> + <a href="https://gnusha.org/pi/bitcoindev/CAEM=y+VqDLC_2nBUk+iDLiP=H3tc3tgSb1A-diAxw=AZch24Xw@mail.gmail.com/">slashing covenants</a> (Nov). <a href="https://gnusha.org/pi/bitcoindev/38a6f252-afe9-4155-a341-11a42a9a9007n@googlegroups.com/">Covenants Support Wiki</a> compiled by /dev/fd0 (Dec). BIP348 (CSFS) merged (Dec). Bark on mainnet (Oct). BIP345 (OP_VAULT) added (Mar).</div></div>
+  <div class="tl-item"><div class="tl-year">2025</div><div class="tl-text"><a href="https://gnusha.org/pi/bitcoindev/a86c2737-db79-4f54-9c1d-51beeb765163n@googlegroups.com/">CTV+CSFS open letter</a>, 40+ signers, ~70 messages (Jun-Aug). <a href="https://gnusha.org/pi/bitcoindev/rhfyCHr4RfaEalbfGejVdolYCVWIyf84PT2062DQbs5-eU8BPYty5sGyvI3hKeRZQtVC7rn_ugjUWFnWCymz9e9Chbn7FjWJePllFhZRKYk=@protonmail.com/">OP_RETURN relaxation debate</a>, ~70 messages (Apr-May). <a href="https://gnusha.org/pi/bitcoindev/871pnsnnhh.fsf@rustcorp.com.au/">Russell's 4-BIP Script Restoration quartet</a> submitted (Sep). LNHANCE proposed (Nov). Graftleaf proposed (May). BIP54 (Consensus Cleanup) merged (May). BIP443 (MATT/CCV) merged (May). OP_VAULT withdrawn for CCV (May). Ark Wallet SDK (Feb). Arkade launched (Nov).</div></div>
+  <div class="tl-item"><div class="tl-year">2026</div><div class="tl-text">No activation achieved. Script Restoration BIPs receive BIP numbers. Bitcoin Inquisition adds BIP54 implementation (Feb). hArk released (Feb). V-PACK standard (Mar). Debate continues.</div></div>
+</div>
+
+<div class="ornament">&loz; &loz; &loz;</div>
+
+<!-- ============ PART XI ============ -->
+<div class="part-header" id="part11">
+  <h2><span class="part-num">XI</span> Alternative Scripting Languages</h2>
+</div>
+
+<p>Two clean-sheet alternatives to extending Bitcoin Script:</p>
+
+<div class="proposal">
+  <h3>Simplicity</h3>
+  <p class="meta-line"><strong>Optech:</strong> <a href="https://bitcoinops.org/en/topics/simplicity/">bitcoinops.org/en/topics/simplicity</a></p>
+  <p>Nine primitive operators (&ldquo;combinators&rdquo;) with formally specified semantics. Jets provide performance-equivalent implementations of common functions. Could implement SIGHASH_ANYPREVOUT and other features without separate soft forks. SimplicityHL (compile Rust-like programs to Simplicity) released Aug 2025. Currently on Elements/Liquid test branches. No soft fork proposal for Bitcoin.</p>
+</div>
+
+<div class="proposal">
+  <h3>Basic Bitcoin Lisp Language (bll)</h3>
+  <p class="meta-line"><strong>Optech:</strong> <a href="https://bitcoinops.org/en/topics/basic-bitcoin-lisp-language/">bitcoinops.org/en/topics/basic-bitcoin-lisp-language</a></p>
+  <p>Conceptually based on Chia Lisp. Includes symbll (compiler) and bllsh (REPL). Can implement quantum-safe signatures. Proposed Nov 2024. No BIP submitted.</p>
+</div>
+
+<p>Anthony Towns advocates for these clean-sheet approaches over piecemeal opcode additions.</p>
+
+<div class="ornament">&loz; &loz; &loz;</div>
+
+<!-- ============ MATH ============ -->
+<div class="part-header" id="math">
+  <h2><span class="part-num">XII</span> The Mathematics of Covenants</h2>
+</div>
+
+<p>Every covenant proposal rests on a small set of mathematical primitives. This section covers all of them, from the ground up. If you understand these, you can read any covenant BIP.</p>
+
+<!-- A: FINITE FIELDS -->
+<div class="proposal">
+  <h3>A. Finite Fields and Modular Arithmetic</h3>
+
+  <p>All Bitcoin cryptography operates in <strong>finite fields</strong> &mdash; sets of integers where arithmetic wraps around at a prime number <span class="math">p</span>.</p>
+
+  <div class="def">
+    <div class="def-title">Definition: Finite Field F<sub>p</sub></div>
+    The set {0, 1, 2, &hellip;, <span class="math">p</span>&minus;1} with addition and multiplication performed modulo <span class="math">p</span>.
+  </div>
+
+  <p>Bitcoin uses two primes:</p>
+  <ul>
+    <li><strong>The field prime</strong> (coordinates): <span class="math">p</span> = 2<sup>256</sup> &minus; 2<sup>32</sup> &minus; 977</li>
+    <li><strong>The group order</strong> (scalars): <span class="math">n</span> = FFFFFFFF FFFFFFFF FFFFFFFF FFFFFFFE BAAEDCE6 AF48A03B BFD25E8C D0364141</li>
+  </ul>
+
+  <p>Key operations:</p>
+
+  <div class="math-block">
+    <span class="math">a</span> + <span class="math">b</span> mod <span class="math">p</span> &mdash; addition wraps at <span class="math">p</span><br>
+    <span class="math">a</span> &middot; <span class="math">b</span> mod <span class="math">p</span> &mdash; multiplication wraps at <span class="math">p</span><br>
+    <span class="math">a</span><sup>&minus;1</sup> mod <span class="math">p</span> &mdash; the unique value where <span class="math">a</span> &middot; <span class="math">a</span><sup>&minus;1</sup> &equiv; 1 (mod <span class="math">p</span>)
+    <span class="label">Modular arithmetic in F<sub>p</sub></span>
+  </div>
+
+  <p>The <strong>modular inverse</strong> exists for every nonzero element because <span class="math">p</span> is prime. Computed via Fermat's little theorem: <span class="math">a</span><sup>&minus;1</sup> &equiv; <span class="math">a</span><sup><span class="math">p</span>&minus;2</sup> (mod <span class="math">p</span>).</p>
+
+  <div class="mim-links">
+    <div class="mim-label">Study at magicinternetmath.com</div>
+    <a href="https://ff-lidl.magicinternetmath.com/">Introduction to Finite Fields</a>
+    <a href="https://cryptography.magicinternetmath.com/">Cryptography Math</a>
+    <a href="https://mod-race.magicinternetmath.com/">Mod Racing (interactive)</a>
+    <a href="https://num-theor-stilwell.magicinternetmath.com/">Elements of Number Theory</a>
+    <a href="https://numbers-geometry.magicinternetmath.com/">Numbers and Geometry</a>
+  </div>
+</div>
+
+<!-- B: ELLIPTIC CURVES -->
+<div class="proposal">
+  <h3>B. Elliptic Curves and secp256k1</h3>
+
+  <div class="def">
+    <div class="def-title">Definition: secp256k1</div>
+    The curve <span class="math">y</span><sup>2</sup> = <span class="math">x</span><sup>3</sup> + 7 over F<sub>p</sub>, where <span class="math">p</span> = 2<sup>256</sup> &minus; 2<sup>32</sup> &minus; 977.
+  </div>
+
+  <p>Points on this curve form a <strong>group</strong> under an operation called <em>point addition</em>:</p>
+
+  <div class="math-block">
+    Given points <span class="math">P</span> = (<span class="math">x</span><sub>1</sub>, <span class="math">y</span><sub>1</sub>) and <span class="math">Q</span> = (<span class="math">x</span><sub>2</sub>, <span class="math">y</span><sub>2</sub>):<br><br>
+
+    <span class="math">&lambda;</span> = (<span class="math">y</span><sub>2</sub> &minus; <span class="math">y</span><sub>1</sub>) &middot; (<span class="math">x</span><sub>2</sub> &minus; <span class="math">x</span><sub>1</sub>)<sup>&minus;1</sup> mod <span class="math">p</span><br>
+    <span class="math">x</span><sub>3</sub> = <span class="math">&lambda;</span><sup>2</sup> &minus; <span class="math">x</span><sub>1</sub> &minus; <span class="math">x</span><sub>2</sub> mod <span class="math">p</span><br>
+    <span class="math">y</span><sub>3</sub> = <span class="math">&lambda;</span>(<span class="math">x</span><sub>1</sub> &minus; <span class="math">x</span><sub>3</sub>) &minus; <span class="math">y</span><sub>1</sub> mod <span class="math">p</span>
+    <span class="label">Point addition (P &ne; Q)</span>
+  </div>
+
+  <div class="math-block">
+    For <span class="math">P</span> = <span class="math">Q</span> (point doubling):<br><br>
+    <span class="math">&lambda;</span> = (3<span class="math">x</span><sub>1</sub><sup>2</sup>) &middot; (2<span class="math">y</span><sub>1</sub>)<sup>&minus;1</sup> mod <span class="math">p</span>
+    <span class="label">Point doubling (tangent line slope) &mdash; the +7 term vanishes because its derivative is 0</span>
+  </div>
+
+  <p><strong>Scalar multiplication:</strong> <span class="math">d</span> &middot; <span class="math">G</span> means adding <span class="math">G</span> to itself <span class="math">d</span> times. This is a one-way function: given <span class="math">d</span> and <span class="math">G</span>, computing <span class="math">P</span> = <span class="math">d</span> &middot; <span class="math">G</span> is fast (double-and-add, O(256) steps). Given <span class="math">P</span> and <span class="math">G</span>, recovering <span class="math">d</span> is the <strong>Elliptic Curve Discrete Logarithm Problem (ECDLP)</strong> &mdash; believed to require ~2<sup>128</sup> operations classically.</p>
+
+  <div class="def">
+    <div class="def-title">The generator point G</div>
+    A fixed point on secp256k1 with coordinates:<br>
+    <span class="math">x</span> = 79BE667E F9DCBBAC 55A06295 CE870B07 029BFCDB 2DCE28D9 59F2815B 16F81798<br>
+    <span class="math">y</span> = 483ADA77 26A3C465 5DA4FBFC 0E1108A8 FD17B448 A6855419 9C47D08F FB10D4B8<br>
+    Every public key is <span class="math">P</span> = <span class="math">d</span> &middot; <span class="math">G</span> for some secret scalar <span class="math">d</span> (the private key).
+  </div>
+
+  <div class="warning">
+    <div class="warn-title">Why quantum computing matters</div>
+    Shor's algorithm solves ECDLP in polynomial time on a quantum computer. This is why P2PK outputs (which expose the public key) are vulnerable, while P2PKH outputs (which expose only a hash) require breaking both ECDLP <em>and</em> the hash preimage.
+  </div>
+
+  <div class="mim-links">
+    <div class="mim-label">Study at magicinternetmath.com</div>
+    <a href="https://secp256k1.magicinternetmath.com/">secp256k1: The Curve That Powers Bitcoin</a>
+    <a href="https://ec-wash.magicinternetmath.com/">Elliptic Curves (Washington)</a>
+    <a href="https://aa.magicinternetmath.com/">Abstract Algebra</a>
+    <a href="https://koblitz-course.magicinternetmath.com/">Advanced Number Theory and Cryptography</a>
+  </div>
+</div>
+
+<!-- C: HASH FUNCTIONS -->
+<div class="proposal">
+  <h3>C. Hash Functions</h3>
+
+  <p>Hash functions are the workhorses of covenants. Every proposal uses them differently.</p>
+
+  <div class="def">
+    <div class="def-title">SHA-256</div>
+    Maps arbitrary-length input to a 256-bit (32-byte) output. Bitcoin uses <strong>double-SHA-256</strong> (SHA-256d): H(<span class="math">x</span>) = SHA-256(SHA-256(<span class="math">x</span>)). Used for: transaction IDs, block hashes, proof-of-work, CTV template hashes.
+  </div>
+
+  <div class="def">
+    <div class="def-title">HASH160</div>
+    RIPEMD-160(SHA-256(<span class="math">x</span>)). Produces a 160-bit (20-byte) output. Used for: P2PKH addresses, P2SH addresses, P2WPKH witness programs. The 160-bit output is why ColliderScript needs ~2<sup>80</sup> operations for a birthday collision.
+  </div>
+
+  <div class="def">
+    <div class="def-title">Tagged Hashes (BIP-340)</div>
+    SHA-256(SHA-256(<span class="math">tag</span>) || SHA-256(<span class="math">tag</span>) || <span class="math">message</span>)<br><br>
+    The tag prefix ensures that hashes in different contexts can never collide. Tags used in Taproot:<br>
+    &bull; <code>"TapLeaf"</code> &mdash; hashing a tapscript leaf<br>
+    &bull; <code>"TapBranch"</code> &mdash; combining two branches in the Merkle tree<br>
+    &bull; <code>"TapTweak"</code> &mdash; tweaking the internal key<br>
+    &bull; <code>"BIP0340/challenge"</code> &mdash; Schnorr signature challenge
+  </div>
+
+  <h4>Properties that matter for covenants</h4>
+  <ul>
+    <li><strong>Preimage resistance:</strong> Given H(<span class="math">x</span>), finding <span class="math">x</span> requires ~2<sup>256</sup> work. This is why CTV's hash commitment is binding.</li>
+    <li><strong>Collision resistance:</strong> Finding any <span class="math">x</span> &ne; <span class="math">y</span> where H(<span class="math">x</span>) = H(<span class="math">y</span>) requires ~2<sup>128</sup> work (birthday bound). ColliderScript exploits the weaker 2<sup>80</sup> birthday bound of RIPEMD-160.</li>
+    <li><strong>Determinism:</strong> Same input always produces same output. This is what makes CTV work &mdash; only one transaction can match the committed hash.</li>
+  </ul>
+
+  <div class="mim-links">
+    <div class="mim-label">Study at magicinternetmath.com</div>
+    <a href="https://crypt-paar-pelzl.magicinternetmath.com/">Cryptography (Paar/Pelzl)</a>
+    <a href="https://binohash.magicinternetmath.com/">Transaction Introspection without Softforks</a>
+    <a href="https://crypt-stinson.magicinternetmath.com/">Cryptography (Stinson)</a>
+    <a href="https://base-race.magicinternetmath.com/">Base Conversion Racing (hex/binary)</a>
+  </div>
+</div>
+
+<!-- D: SCHNORR SIGNATURES -->
+<div class="proposal">
+  <h3>D. Schnorr Signatures (BIP-340)</h3>
+
+  <p>Taproot uses Schnorr signatures instead of ECDSA. All covenant proposals that interact with Tapscript use Schnorr verification. CSFS extends it to arbitrary messages.</p>
+
+  <h4>Key generation</h4>
+  <div class="math-block">
+    Private key: <span class="math">d</span> &isin; {1, 2, &hellip;, <span class="math">n</span>&minus;1}<br>
+    Public key: <span class="math">P</span> = <span class="math">d</span> &middot; <span class="math">G</span>
+    <span class="label">BIP-340 uses x-only public keys (just the x-coordinate, 32 bytes)</span>
+  </div>
+
+  <h4>Signing</h4>
+  <div class="math-block">
+    Choose random nonce <span class="math">k</span>, compute <span class="math">R</span> = <span class="math">k</span> &middot; <span class="math">G</span><br>
+    Compute challenge: <span class="math">e</span> = H<sub>tag</sub>(<span class="math">R</span><sub>x</sub> || <span class="math">P</span><sub>x</sub> || <span class="math">m</span>)<br>
+    Compute: <span class="math">s</span> = <span class="math">k</span> + <span class="math">e</span> &middot; <span class="math">d</span> mod <span class="math">n</span><br>
+    Signature: (<span class="math">R</span><sub>x</sub>, <span class="math">s</span>) &mdash; 64 bytes total
+    <span class="label">Schnorr signing</span>
+  </div>
+
+  <h4>Verification</h4>
+  <div class="math-block">
+    Compute <span class="math">e</span> = H<sub>tag</sub>(<span class="math">R</span><sub>x</sub> || <span class="math">P</span><sub>x</sub> || <span class="math">m</span>)<br>
+    Check: <span class="math">s</span> &middot; <span class="math">G</span> = <span class="math">R</span> + <span class="math">e</span> &middot; <span class="math">P</span>
+    <span class="label">Verification equation &mdash; this is what OP_CHECKSIG computes</span>
+  </div>
+
+  <div class="warning">
+    <div class="warn-title">Why the message m matters for covenants</div>
+    In standard OP_CHECKSIG, <span class="math">m</span> is always the transaction's <strong>sighash</strong> &mdash; a hash of the spending transaction's fields. The signer cannot choose <span class="math">m</span> freely.<br><br>
+    <strong>OP_CHECKSIGFROMSTACK (CSFS)</strong> removes this restriction. It lets the script specify <span class="math">m</span> as any value from the stack. This is what enables oracle attestations, delegation, and &mdash; combined with CTV &mdash; covenants.
+  </div>
+
+  <h4>Why Schnorr (not ECDSA) for Taproot</h4>
+  <ul>
+    <li><strong>Linearity:</strong> Schnorr signatures are linear &mdash; (<span class="math">s</span><sub>1</sub> + <span class="math">s</span><sub>2</sub>) &middot; <span class="math">G</span> = <span class="math">s</span><sub>1</sub> &middot; <span class="math">G</span> + <span class="math">s</span><sub>2</sub> &middot; <span class="math">G</span>. This enables <strong>key aggregation</strong> (MuSig), <strong>signature aggregation</strong> (DahLIAS), and <strong>adaptor signatures</strong>. ECDSA lacks this property.</li>
+    <li><strong>Provable security:</strong> Schnorr has a security proof in the random oracle model. ECDSA does not.</li>
+    <li><strong>Simpler:</strong> No DER encoding, no s-value malleability, fixed 64-byte size.</li>
+  </ul>
+
+  <div class="mim-links">
+    <div class="mim-label">Study at magicinternetmath.com</div>
+    <a href="https://secp256k1.magicinternetmath.com/">secp256k1 (Schnorr &amp; ECDSA)</a>
+    <a href="https://frost.magicinternetmath.com/">FROST: Threshold Signatures</a>
+    <a href="https://lcn.magicinternetmath.com/">Little Crypto Notebook (MuSig, ZK proofs)</a>
+    <a href="https://cryptography.magicinternetmath.com/">Cryptography Math</a>
+  </div>
+</div>
+
+<!-- E: TAPROOT -->
+<div class="proposal">
+  <h3>E. Taproot Mathematics</h3>
+
+  <p>Taproot is the foundation all covenant proposals build on. Understanding the key tweak and Merkle tree is essential.</p>
+
+  <h4>The Key Tweak</h4>
+  <p>A Taproot output commits to an <strong>internal key</strong> <span class="math">P</span> and an optional <strong>script tree</strong> <span class="math">c</span>. The output key <span class="math">Q</span> is:</p>
+
+  <div class="math-block">
+    <span class="math">Q</span> = <span class="math">P</span> + H<sub>TapTweak</sub>(<span class="math">P</span><sub>x</sub> || <span class="math">r</span>) &middot; <span class="math">G</span>
+    <span class="label">where r is the Merkle root of the script tree (or empty for key-path-only)</span>
+  </div>
+
+  <p>The tweak <span class="math">t</span> = H<sub>TapTweak</sub>(<span class="math">P</span><sub>x</sub> || <span class="math">r</span>) is a scalar. The output key is a point. Anyone who knows <span class="math">P</span> and <span class="math">r</span> can verify the tweak, but the output key <span class="math">Q</span> looks like any other public key on the curve.</p>
+
+  <h4>Key-path spend</h4>
+  <p>If you know the private key <span class="math">d</span> for <span class="math">P</span>, you can spend with private key <span class="math">d</span> + <span class="math">t</span> (mod <span class="math">n</span>). This produces a standard Schnorr signature &mdash; indistinguishable from any other spend.</p>
+
+  <h4>Script-path spend (MAST)</h4>
+  <p>The script tree is a <strong>Merkle tree</strong> of TapLeaf hashes:</p>
+
+  <div class="math-block">
+    Leaf hash: H<sub>TapLeaf</sub>(<span class="math">v</span> || compact_size(<span class="math">script</span>) || <span class="math">script</span>)<br><br>
+    Branch hash: H<sub>TapBranch</sub>(min(<span class="math">h</span><sub>L</sub>, <span class="math">h</span><sub>R</sub>) || max(<span class="math">h</span><sub>L</sub>, <span class="math">h</span><sub>R</sub>))<br><br>
+    Root: <span class="math">r</span> = the top-level branch hash
+    <span class="label">v is the leaf version byte (0xc0 for current tapscript)</span>
+  </div>
+
+  <p>To spend via script path, you reveal: the script, a Merkle proof (sibling hashes), and the internal key <span class="math">P</span>. The verifier recomputes <span class="math">Q</span> and checks it matches the output.</p>
+
+  <div class="warning">
+    <div class="warn-title">Why leaf versions matter for covenants</div>
+    Current tapscript uses leaf version <code>0xc0</code>. Covenant proposals use <strong>new leaf versions</strong> to activate new opcodes safely:<br>
+    &bull; Russell's Script Restoration and Graftleaf both propose <code>0xc2</code><br>
+    &bull; OP_SUCCESSx opcodes in current <code>0xc0</code> leaves make the script succeed unconditionally &mdash; this is the upgrade hook for CTV, CSFS, OP_CAT
+  </div>
+
+  <h4>NUMS points (Nothing Up My Sleeve)</h4>
+  <p>Some covenant constructions (Winternitz signatures, key-path-disabled covenants) need an internal key <span class="math">P</span> where <strong>nobody knows the private key</strong>. A NUMS point is generated by hashing a known string and mapping to a curve point:</p>
+
+  <div class="math-block">
+    <span class="math">P</span><sub>NUMS</sub> = lift_x(SHA-256("some publicly known string"))
+    <span class="label">If nobody knows d such that d &middot; G = P<sub>NUMS</sub>, key-path spending is impossible</span>
+  </div>
+
+  <div class="mim-links">
+    <div class="mim-label">Study at magicinternetmath.com</div>
+    <a href="https://bips.magicinternetmath.com/">Bitcoin Improvement Proposals (BIP-340, BIP-341, BIP-342)</a>
+    <a href="https://secp256k1.magicinternetmath.com/">secp256k1 (key tweaking, Taproot)</a>
+    <a href="https://crypt-paar-pelzl.magicinternetmath.com/">Cryptography (Merkle trees, hash constructions)</a>
+  </div>
+</div>
+
+<!-- F: CTV HASH -->
+<div class="proposal">
+  <h3>F. The CTV Template Hash</h3>
+
+  <p>CTV (BIP-119) commits to a <strong>template hash</strong> of the spending transaction. Understanding exactly what's hashed is essential for understanding what CTV constrains and what it leaves free.</p>
+
+  <div class="math-block">
+    DefaultCheckTemplateVerifyHash(<span class="math">tx</span>, <span class="math">i</span>) =<br>
+    SHA-256d(<br>
+    &emsp;&emsp;<span class="math">nVersion</span><br>
+    &emsp;&emsp;|| <span class="math">nLockTime</span><br>
+    &emsp;&emsp;|| SHA-256d(<span class="math">scriptSigs</span>)<br>
+    &emsp;&emsp;|| <span class="math">input_count</span><br>
+    &emsp;&emsp;|| SHA-256d(<span class="math">sequences</span>)<br>
+    &emsp;&emsp;|| <span class="math">output_count</span><br>
+    &emsp;&emsp;|| SHA-256d(<span class="math">outputs</span>)<br>
+    &emsp;&emsp;|| <span class="math">input_index</span><br>
+    )
+    <span class="label">BIP-119 template hash &mdash; the spending transaction must match this exactly</span>
+  </div>
+
+  <p><strong>What's committed:</strong> All outputs (amounts + scriptPubKeys), all sequences, version, locktime, input count, input index.</p>
+  <p><strong>What's NOT committed:</strong> The input outpoints (which UTXOs are being spent) and their values. This is deliberate &mdash; it means the same CTV template can be satisfied by spending different UTXOs, enabling batched payouts.</p>
+
+  <h4>Why this is a covenant</h4>
+  <p>The locking script is: <code>&lt;hash&gt; OP_CHECKTEMPLATEVERIFY</code>. When you try to spend, the node computes the template hash of your transaction and checks: does it equal <code>&lt;hash&gt;</code>? If not, the spend fails. The output has <em>constrained its own future</em>.</p>
+
+  <div class="mim-links">
+    <div class="mim-label">Study at magicinternetmath.com</div>
+    <a href="https://bips.magicinternetmath.com/">Bitcoin Improvement Proposals (BIP-119)</a>
+    <a href="https://binohash.magicinternetmath.com/">Transaction Introspection without Softforks</a>
+    <a href="https://ln-bolts.magicinternetmath.com/">Lightning Network BOLTs</a>
+  </div>
+</div>
+
+<!-- G: LAMPORT AND WINTERNITZ -->
+<div class="proposal">
+  <h3>G. Post-Quantum Signature Primitives</h3>
+
+  <p>Several covenant-adjacent proposals use hash-based signature schemes that resist quantum computers.</p>
+
+  <h4>Lamport Signatures</h4>
+
+  <div class="def">
+    <div class="def-title">Construction</div>
+    To sign a 256-bit message:
+    <ol>
+      <li><strong>Key generation:</strong> Generate 512 random 256-bit values: <span class="math">sk</span>[0][0], <span class="math">sk</span>[0][1], <span class="math">sk</span>[1][0], <span class="math">sk</span>[1][1], &hellip;, <span class="math">sk</span>[255][0], <span class="math">sk</span>[255][1]</li>
+      <li><strong>Public key:</strong> Hash each one: <span class="math">pk</span>[<span class="math">i</span>][<span class="math">b</span>] = H(<span class="math">sk</span>[<span class="math">i</span>][<span class="math">b</span>])</li>
+      <li><strong>Signing:</strong> For each bit <span class="math">i</span> of the message, reveal <span class="math">sk</span>[<span class="math">i</span>][<span class="math">m</span><sub>i</sub>]</li>
+      <li><strong>Verification:</strong> Hash each revealed value and check it matches the public key</li>
+    </ol>
+  </div>
+
+  <p><strong>Size:</strong> Public key = 512 &times; 32 = 16,384 bytes. Signature = 256 &times; 32 = 8,192 bytes. Total: ~24 KB per signature. One-time use only &mdash; signing two messages reveals enough secret keys to forge.</p>
+
+  <p><strong>Security:</strong> Relies only on hash preimage resistance. No algebraic structure for quantum computers to exploit.</p>
+
+  <h4>Winternitz One-Time Signatures (WOTS)</h4>
+
+  <p>Winternitz compresses Lamport signatures by using <strong>hash chains</strong> instead of individual hashes:</p>
+
+  <div class="math-block">
+    With parameter <span class="math">w</span> = 16 (chain length):<br><br>
+    Break the 256-bit hash into 64 four-bit words<br>
+    For each word <span class="math">i</span>: chain<sub>i</sub> = H<sup>(15)</sup>(<span class="math">sk</span><sub>i</sub>)<br><br>
+    Public key: {H<sup>(15)</sup>(<span class="math">sk</span><sub>0</sub>), &hellip;, H<sup>(15)</sup>(<span class="math">sk</span><sub>63</sub>)}<br>
+    Signature for word value <span class="math">v</span>: H<sup>(<span class="math">v</span>)</sup>(<span class="math">sk</span><sub>i</sub>)
+    <span class="label">H<sup>(k)</sup> means applying H iteratively k times</span>
+  </div>
+
+  <p><strong>Size with OP_CAT (conduition's scheme):</strong> 7,948 bytes total (5,610 script + 2,240 witness) &mdash; a <strong>26% reduction</strong> vs. Lamport.</p>
+
+  <h4>The ECDSA nonce trick (Heilman)</h4>
+  <p>Lamport signatures can be verified in <em>today's</em> Bitcoin Script by exploiting ECDSA signature length variability. Set the nonce <span class="math">k</span> = 2<sup>&minus;1</sup> mod <span class="math">n</span> (the modular inverse of 2), producing an exceptionally short <span class="math">r</span>-value. A known <span class="math">k</span> leaks the private key &mdash; but the Lamport layer provides the real security. OP_SIZE measures signature length; different lengths encode different bit values.</p>
+
+  <div class="mim-links">
+    <div class="mim-label">Study at magicinternetmath.com</div>
+    <a href="https://crypt-stinson.magicinternetmath.com/">Cryptography (Stinson) &mdash; post-quantum chapter</a>
+    <a href="https://koblitz-course.magicinternetmath.com/">Advanced Number Theory and Cryptography</a>
+    <a href="https://secp256k1.magicinternetmath.com/">secp256k1 (ECDSA nonce mechanics)</a>
+    <a href="https://coding-theory.magicinternetmath.com/">Algebraic Coding Theory</a>
+  </div>
+</div>
+
+<!-- H: COLLISION MATH -->
+<div class="proposal">
+  <h3>H. Hash Collision Mathematics (ColliderScript)</h3>
+
+  <p>ColliderScript achieves covenants without new opcodes by exploiting the <strong>birthday paradox</strong> applied to 160-bit hashes.</p>
+
+  <div class="def">
+    <div class="def-title">Birthday Bound</div>
+    For a hash function with <span class="math">N</span>-bit output, the expected number of random inputs needed to find a collision is approximately 2<sup><span class="math">N</span>/2</sup>.<br><br>
+    &bull; SHA-256 (256-bit): collision at ~2<sup>128</sup> &mdash; infeasible<br>
+    &bull; RIPEMD-160 (160-bit): collision at ~2<sup>80</sup> &mdash; expensive but achievable<br>
+    &bull; SHA-1 (160-bit): collision at ~2<sup>80</sup> &mdash; same
+  </div>
+
+  <p>ColliderScript uses a <strong>dual-evaluation trick</strong>: the same data is processed two ways simultaneously:</p>
+
+  <div class="math-block">
+    "Big Script": OP_SHA1 and OP_RIPEMD160 operate on whole stack elements<br>
+    "Small Script": SHA-1 and RIPEMD-160 reimplemented using 32-bit OP_ADD/OP_SUB<br><br>
+    Find values <span class="math">A</span>, <span class="math">B</span> where:<br>
+    OP_SHA1(<span class="math">A</span>) = BigScript_dGen(<span class="math">w</span>, <span class="math">t</span>)<br>
+    SHA1(<span class="math">B</span>) = SmallScript_dGen(<span class="math">w</span>, <span class="math">t</span>)<br><br>
+    If both match &rarr; <span class="math">A</span> = <span class="math">B</span> (with overwhelming probability)
+    <span class="label">Cost: ~2<sup>86</sup> hash operations &asymp; 33 hours of the entire Bitcoin network</span>
+  </div>
+
+  <div class="mim-links">
+    <div class="mim-label">Study at magicinternetmath.com</div>
+    <a href="https://binohash.magicinternetmath.com/">Transaction Introspection without Softforks (Binohash)</a>
+    <a href="https://crypt-paar-pelzl.magicinternetmath.com/">Cryptography (birthday attacks, hash security)</a>
+    <a href="https://ross-prob.magicinternetmath.com/">Probability (birthday paradox foundations)</a>
+  </div>
+</div>
+
+<!-- I: MERKLE TREES -->
+<div class="proposal">
+  <h3>I. Merkle Trees (Beyond Taproot)</h3>
+
+  <p>Merkle trees appear in three distinct contexts in the covenant landscape:</p>
+
+  <h4>1. Taproot script trees (MAST)</h4>
+  <p>Binary tree of TapLeaf and TapBranch hashes. Reveals only the executed script path + Merkle proof. Covered in Section E above.</p>
+
+  <h4>2. CTV commitment trees</h4>
+  <p>CTV enables <strong>transaction trees</strong> &mdash; a single on-chain transaction commits to a binary tree of future transactions. Each leaf is a payout; internal nodes are intermediate transactions. The tree is pre-computed; users claim their leaf when ready.</p>
+
+  <div class="math-block">
+    Root tx: 1 input &rarr; 2 outputs (each a CTV-locked branch)<br>
+    Level 1: 2 txs &rarr; 4 outputs<br>
+    Level 2: 4 txs &rarr; 8 outputs<br>
+    &hellip;<br>
+    Level <span class="math">k</span>: 2<sup><span class="math">k</span></sup> leaf payouts<br><br>
+    On-chain cost: O(log <span class="math">N</span>) per claim instead of O(<span class="math">N</span>) for all payouts
+    <span class="label">Congestion control: batch N payouts with one on-chain transaction</span>
+  </div>
+
+  <h4>3. MATT fraud proofs</h4>
+  <p>Ingala's OP_CHECKCONTRACTVERIFY uses Merkle trees to represent <strong>computation states</strong>. Each leaf is a step in a computation; the Merkle root commits to the entire execution trace. A fraud proof reveals a single step where the claimed computation diverges from the correct one.</p>
+
+  <div class="mim-links">
+    <div class="mim-label">Study at magicinternetmath.com</div>
+    <a href="https://crypt-paar-pelzl.magicinternetmath.com/">Cryptography (Merkle tree constructions)</a>
+    <a href="https://bips.magicinternetmath.com/">Bitcoin Improvement Proposals (BIP-341 Taproot MAST)</a>
+    <a href="https://west-graphs.magicinternetmath.com/">Introduction to Graph Theory (tree structures)</a>
+  </div>
+</div>
+
+<!-- J: SIGHASH -->
+<div class="proposal">
+  <h3>J. Sighash Flags and Transaction Binding</h3>
+
+  <p>Understanding sighash flags is essential for APO and TXHASH proposals. A sighash flag determines <strong>which parts of the transaction the signature commits to</strong>.</p>
+
+  <table>
+    <thead><tr><th>Flag</th><th>Value</th><th>Commits to</th></tr></thead>
+    <tbody>
+      <tr><td>SIGHASH_ALL</td><td>0x01</td><td>All inputs and all outputs</td></tr>
+      <tr><td>SIGHASH_NONE</td><td>0x02</td><td>All inputs, no outputs</td></tr>
+      <tr><td>SIGHASH_SINGLE</td><td>0x03</td><td>All inputs, only the output at the same index</td></tr>
+      <tr><td>ANYONECANPAY | *</td><td>0x80 | *</td><td>Only the current input (not all inputs)</td></tr>
+    </tbody>
+  </table>
+
+  <h4>SIGHASH_ANYPREVOUT (BIP-118)</h4>
+  <p>Adds a new dimension: the signature does <strong>not commit to the input outpoint</strong> (which UTXO is being spent). The same signature can authorize spending from <em>any</em> UTXO with the same scriptPubKey. This is what enables LN-symmetry &mdash; a new state transaction can replace any previous one.</p>
+
+  <h4>TXHASH modes</h4>
+  <p>Brandon Black's proposal generalizes sighash flags into 5 hash modes for OP_TXHASH:</p>
+  <ul>
+    <li><strong>Mode 0:</strong> CTV-equivalent (all outputs, version, locktime, sequences)</li>
+    <li><strong>Modes 1-4:</strong> APO variants (different combinations of input/output commitment)</li>
+  </ul>
+  <p>Future modes use OP_SUCCESS semantics &mdash; they succeed unconditionally today, allowing safe extension later.</p>
+
+  <div class="mim-links">
+    <div class="mim-label">Study at magicinternetmath.com</div>
+    <a href="https://bips.magicinternetmath.com/">Bitcoin Improvement Proposals (BIP-118, BIP-341, BIP-342)</a>
+    <a href="https://secp256k1.magicinternetmath.com/">secp256k1 (sighash mechanics)</a>
+  </div>
+</div>
+
+<!-- K: PUTTING IT TOGETHER -->
+<div class="proposal">
+  <h3>K. Putting It All Together: How a Covenant Executes</h3>
+
+  <p>Here is the complete mathematical flow for a CTV+CSFS recursive covenant (Towns' construction):</p>
+
+  <div class="math-block">
+    <strong>Setup (one time):</strong><br>
+    1. Generate throwaway key pair: <span class="math">x</span> &larr; random, <span class="math">X</span> = <span class="math">x</span> &middot; <span class="math">G</span><br>
+    2. Build tapscript: <code>OP_OVER &lt;X&gt; OP_CSFS OP_VERIFY OP_CTV</code><br>
+    3. Compute leaf hash: <span class="math">&ell;</span> = H<sub>TapLeaf</sub>(0xc0 || script)<br>
+    4. Compute tweak: <span class="math">t</span> = H<sub>TapTweak</sub>(<span class="math">X</span><sub>x</sub> || <span class="math">&ell;</span>)<br>
+    5. Compute output key: <span class="math">Q</span> = <span class="math">X</span> + <span class="math">t</span> &middot; <span class="math">G</span><br>
+    6. Build CTV hash <span class="math">h</span> for a tx sending value back to <span class="math">Q</span><br>
+    7. Sign: (<span class="math">R</span>, <span class="math">s</span>) = Schnorr_sign(<span class="math">x</span>, <span class="math">h</span>)<br>
+    8. <strong>Destroy <span class="math">x</span></strong><br><br>
+
+    <strong>Spending (every time, forever):</strong><br>
+    1. Witness: <span class="math">h</span>, (<span class="math">R</span>, <span class="math">s</span>), script, control block<br>
+    2. Script executes: OP_OVER duplicates <span class="math">h</span>, OP_CSFS verifies sig on <span class="math">h</span>, OP_CTV checks tx matches <span class="math">h</span><br>
+    3. Output goes back to <span class="math">Q</span> &mdash; the cycle repeats
+    <span class="label">A perpetual self-spending covenant. The private key is gone; only the signature remains.</span>
+  </div>
+
+  <p>This construction uses every primitive covered in this section: finite field arithmetic, elliptic curve scalar multiplication, Schnorr signatures, tagged hashes, Taproot key tweaking, Merkle trees (single leaf), and the CTV template hash.</p>
+
+  <div class="mim-links">
+    <div class="mim-label">Study the full stack at magicinternetmath.com</div>
+    <a href="https://secp256k1.magicinternetmath.com/">secp256k1 (complete curve + signature math)</a>
+    <a href="https://bips.magicinternetmath.com/">Bitcoin Improvement Proposals (BIP-119, BIP-340, BIP-341, BIP-348)</a>
+    <a href="https://frost.magicinternetmath.com/">FROST Threshold Signatures</a>
+    <a href="https://lcn.magicinternetmath.com/">Little Crypto Notebook (commitments, MuSig, ZK)</a>
+    <a href="https://binohash.magicinternetmath.com/">Transaction Introspection without Softforks</a>
+    <a href="https://ln-bolts.magicinternetmath.com/">Lightning Network BOLTs</a>
+    <a href="https://satoshi.magicinternetmath.com/">Satoshi's Complete Writings</a>
+  </div>
+</div>
+
+<div style="text-align:center"><a class="back-top" href="#top">&uarr; Back to top</a></div>
+
+<div class="footer">
+  <p><a href="https://magicinternetmath.com">magicinternetmath.com</a><br>
+  Sources: <a href="https://gnusha.org/pi/bitcoindev/">bitcoindev mailing list</a> &middot; <a href="https://bitcoinops.org/en/topics/covenants/">Bitcoin Optech</a> &middot; <a href="https://bitcointalk.org/index.php?board=6.0">BitcoinTalk</a> &middot; <a href="https://github.com/bitcoin/bips">BIP documents</a></p>
+</div>
+
+</div><!-- .main-content -->
+</div><!-- .page-layout -->
+
+<script>
+// Sidebar scroll-spy
+const links = document.querySelectorAll('.sidebar a');
+const sections = [];
+links.forEach(a => {
+  const id = a.getAttribute('href')?.slice(1);
+  if (id) {
+    const el = document.getElementById(id);
+    if (el) sections.push({ el, a });
+  }
+});
+function updateActive() {
+  let current = sections[0];
+  for (const s of sections) {
+    if (s.el.getBoundingClientRect().top <= 120) current = s;
+  }
+  links.forEach(a => a.classList.remove('active'));
+  if (current) current.a.classList.add('active');
+}
+window.addEventListener('scroll', updateActive, { passive: true });
+updateActive();
+</script>
+</body>
+</html>

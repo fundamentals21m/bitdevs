@@ -57,22 +57,16 @@ function renderTable(items) {
 
   const rows = items.map(item => {
     const type = TYPE_MAP[item.category] || { class: '', label: item.category || 'item' };
-    const isExternal = item.hosting === 'external';
-    const linkAttrs = isExternal
-      ? `href="${escapeHtml(item.url)}" target="_blank" rel="noopener"`
-      : `href="${escapeHtml(item.url)}"`;
-    const linkCell = isExternal
-      ? `<span class="ext">ext ↗</span>`
-      : `→`;
+    const href = `href="${escapeHtml(item.url)}"`;
     return `
       <tr class="tx-row">
         <td>
-          <a class="hash" ${linkAttrs}>${escapeHtml(fakeHash(item.id))}</a>
+          <a class="hash" ${href}>${escapeHtml(fakeHash(item.id))}</a>
           <span class="topic">${escapeHtml(item.title)}</span>
         </td>
         <td><span class="type-badge ${type.class}">${escapeHtml(type.label)}</span></td>
         <td><span class="desc">${escapeHtml(item.description)}</span></td>
-        <td class="link-cell"><a ${linkAttrs}>${linkCell}</a></td>
+        <td class="link-cell"><a ${href}>→</a></td>
       </tr>`;
   }).join('');
 
