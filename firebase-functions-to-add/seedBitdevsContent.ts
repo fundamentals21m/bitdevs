@@ -3,9 +3,9 @@ import * as admin from 'firebase-admin';
 
 /**
  * One-shot seed for Philly BitDevs.
- * Call once via HTTPS GET with ?secret=... matching `bitdevs.seed_secret` in
- * Firebase Functions config:
- *   firebase functions:config:set bitdevs.seed_secret="<secret>"
+ * Call once via HTTPS GET with ?secret=... matching the shared SEED_SECRET
+ * (from functions/.env, same secret used by seedCourseConfig / seedStudyGuides
+ * / seedMembersContent).
  *
  * Writes the initial content list (all items with enabled:false — admin will
  * toggle on what they want) and seeds the admin npub.
@@ -34,9 +34,14 @@ const SEED_ITEMS = [
 ];
 
 export const seedBitdevsContent = functions.https.onRequest(async (req, res) => {
-  const expected = (functions.config().bitdevs?.seed_secret as string | undefined);
+  const expected = process.env.SEED_SECRET || (functions.config().seed?.secret as string | undefined);
   const provided = (req.query.secret as string | undefined);
-  if (!expected || !provided || provided !== expected) {
+  if (!expected) {
+    console.error('SECURITY: SEED_SECRET not configured. Add SEED_SECRET=xxx to .env file');
+    res.status(500).send('Server configuration error: SEED_SECRET not configured');
+    return;
+  }
+  if (!provided || provided !== expected) {
     res.status(401).send('Unauthorized');
     return;
   }

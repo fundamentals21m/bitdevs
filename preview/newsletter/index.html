@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Philly BitDevs — Issue №001</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,700;9..144,900&family=JetBrains+Mono:wght@400;500;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper:    #f5f0e6;
+    --ink:      #18130c;
+    --ink-soft: #4a3f2f;
+    --rule:     #c9b48a;
+    --accent:   #c2410c;
+    --accent-2: #f7931a;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Source Serif 4', 'Source Serif Pro', Georgia, serif;
+    font-size: 18px;
+    line-height: 1.65;
+    background-image:
+      radial-gradient(circle at 25% 30%, rgba(120, 80, 30, 0.04) 0, transparent 40%),
+      radial-gradient(circle at 75% 70%, rgba(120, 80, 30, 0.04) 0, transparent 40%);
+  }
+
+  /* Masthead */
+  .masthead {
+    border-bottom: 4px double var(--ink);
+    padding: 3rem 2rem 1.25rem;
+    text-align: center;
+    position: relative;
+  }
+  .mh-top {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 1.25rem;
+    max-width: 880px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .mh-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: clamp(3rem, 9vw, 6.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    margin: 0;
+    font-style: italic;
+  }
+  .mh-sub {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--ink-soft);
+    margin-top: 0.5rem;
+  }
+  .mh-issue {
+    margin-top: 1rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .mh-issue .num {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-style: normal;
+    font-size: 1.5rem;
+    color: var(--accent);
+    letter-spacing: 0;
+    vertical-align: -0.2em;
+    margin: 0 0.4rem;
+  }
+
+  /* Body */
+  main {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 3rem 2rem 5rem;
+  }
+  .lede {
+    font-family: 'Fraunces', serif;
+    font-size: 1.3rem;
+    font-style: italic;
+    color: var(--ink-soft);
+    text-align: center;
+    max-width: 640px;
+    margin: 0 auto 3.5rem;
+    line-height: 1.5;
+  }
+
+  /* Two-column with margin notes */
+  .article {
+    display: grid;
+    grid-template-columns: 1fr 200px;
+    gap: 3rem;
+    margin: 0 0 4rem;
+  }
+  .article.solo { grid-template-columns: 1fr; }
+  .article > .body { min-width: 0; }
+  .article > .margin {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+    line-height: 1.6;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+  }
+  .article > .margin .label {
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.7rem;
+  }
+
+  h2.section-head {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    margin: 0 0 0.4rem;
+  }
+  .section-rule {
+    border: none;
+    height: 0;
+    border-top: 1px solid var(--ink);
+    margin: 0 0 1.75rem;
+    position: relative;
+  }
+  .section-rule::after {
+    content: '⬥';
+    position: absolute;
+    top: -0.7rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--paper);
+    padding: 0 0.5rem;
+    color: var(--accent);
+    font-size: 0.85rem;
+  }
+
+  .body p { margin: 0 0 1rem; }
+  .body p.dropcap::first-letter {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-size: 4.5rem;
+    line-height: 0.85;
+    float: left;
+    padding: 0.3rem 0.6rem 0 0;
+    color: var(--accent);
+  }
+
+  a { color: var(--accent); text-decoration: none; border-bottom: 1px solid currentColor; }
+  a:hover { color: var(--ink); border-bottom-color: var(--ink); }
+
+  /* Meeting block */
+  .meeting {
+    border: 1px solid var(--ink);
+    padding: 1.5rem 1.75rem;
+    background: rgba(255, 255, 255, 0.4);
+  }
+  .meeting .stamp {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    border: 2px solid var(--accent);
+    color: var(--accent);
+    padding: 0.2rem 0.65rem;
+    transform: rotate(-2deg);
+    margin-bottom: 0.85rem;
+    font-weight: 700;
+  }
+  .meeting h3 { font-family: 'Fraunces', serif; font-size: 1.5rem; margin: 0 0 0.5rem; }
+  .meeting p  { margin: 0; }
+
+  /* Resources as a printed reference list */
+  ol.refs {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    counter-reset: ref;
+  }
+  ol.refs li {
+    counter-increment: ref;
+    padding: 1rem 0 1rem 3rem;
+    border-top: 1px solid var(--rule);
+    position: relative;
+  }
+  ol.refs li:last-child { border-bottom: 1px solid var(--rule); }
+  ol.refs li::before {
+    content: counter(ref, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 1.05rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 0.95rem;
+  }
+  ol.refs h4 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.15rem;
+    margin: 0 0 0.25rem;
+    font-weight: 700;
+  }
+  ol.refs h4 a { border: none; }
+  ol.refs .meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-top: 0.35rem;
+  }
+  ol.refs .meta .ext { color: var(--accent); }
+  ol.refs p { margin: 0.35rem 0 0; color: var(--ink-soft); font-size: 0.97rem; }
+
+  /* Contact box */
+  .colophon {
+    text-align: center;
+    margin-top: 6rem;
+    padding-top: 2rem;
+    border-top: 4px double var(--ink);
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-style: italic;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+  .colophon strong {
+    font-family: 'Fraunces', serif;
+    font-weight: 900;
+    font-style: normal;
+    color: var(--ink);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+  .colophon .lines { font-family: 'JetBrains Mono', monospace; font-style: normal; font-size: 0.8rem; }
+
+  @media (max-width: 720px) {
+    .article { grid-template-columns: 1fr; gap: 1.5rem; }
+    .article > .margin { border-top: 1px solid var(--rule); padding-top: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="mh-top">
+    <span>Philadelphia, Pa.</span>
+    <span>Independent · Free</span>
+  </div>
+  <h1 class="mh-title">Philly BitDevs</h1>
+  <div class="mh-sub">A monthly seminar in Bitcoin protocol research.</div>
+  <div class="mh-issue">Issue<span class="num">№001</span>· Anno 2026</div>
+</header>
+
+<main>
+
+<p class="lede">
+  We read the mailing list so you don't have to —<br>
+  but you'd be better off reading it with us.
+</p>
+
+<!-- ARTICLE: ABOUT -->
+<section class="article">
+  <div class="body">
+    <h2 class="section-head">Article I · About</h2>
+    <hr class="section-rule">
+    <p class="dropcap">
+      Philly BitDevs is part of the global <a href="https://bitdevs.org/" target="_blank">BitDevs</a>
+      family — a network of independent technical Bitcoin meetups that cover protocol
+      research, BIP activity, mempool policy, Lightning, and security in a socratic,
+      discussion-driven format.
+    </p>
+    <p>
+      We're location-based in Philadelphia and intend to run hybrid (in-person and
+      online) once we have a venue and a stable cadence. The first meeting is being
+      scheduled. If you read the bitcoindev mailing list, the Optech weekly, or just
+      run a node in your closet — you'll find your people here.
+    </p>
+  </div>
+  <aside class="margin">
+    <span class="label">Founded</span>
+    Anno Domini 2026<br>
+    Philadelphia, Pennsylvania<br><br>
+    <span class="label">Format</span>
+    Socratic seminar.<br>
+    No slides. No sponsors.<br>
+    Mailing-list discussion in the flesh.
+  </aside>
+</section>
+
+<!-- ARTICLE: NEXT MEETING -->
+<section class="article">
+  <div class="body">
+    <h2 class="section-head">Article II · Next Meeting</h2>
+    <hr class="section-rule">
+    <div class="meeting">
+      <div class="stamp">Pending Schedule</div>
+      <h3>Inaugural Session — TBD</h3>
+      <p>
+        Date and venue to be announced. Topics under consideration: <em>Covenants
+        in 2026</em>, <em>Mempool policy after TRUC/V3</em>, <em>Post-quantum debate
+        revisited</em>. Subscribe below to get the announcement.
+      </p>
+    </div>
+  </div>
+  <aside class="margin">
+    <span class="label">Cadence</span>
+    Monthly · Thursday evenings · 90 minutes<br><br>
+    <span class="label">Cost</span>
+    Free
+  </aside>
+</section>
+
+<!-- ARTICLE: REFERENCES (resources) -->
+<section class="article solo">
+  <div class="body">
+    <h2 class="section-head">Article III · Reading Room</h2>
+    <hr class="section-rule">
+    <p style="color: var(--ink-soft); margin-bottom: 1.5rem;">
+      Curated dossiers and deep-dives — most are summaries of recent bitcoindev
+      mailing-list activity, BIP discussions, and BitcoinTalk threads, organized by
+      topic. Pick one as a primer for any of our sessions.
+    </p>
+    <ol class="refs">
+      <li>
+        <h4><a href="#">Covenants — A Complete Summary</a></h4>
+        <div class="meta">Protocol Research · <span class="ext">covenants.magicinternetmath.com ↗</span></div>
+        <p>14 proposals (CTV, CSFS, OP_CAT, MATT, APO, OP_VAULT, …), 7 use cases, the OP_RETURN war, and Consensus Cleanup.</p>
+      </li>
+      <li>
+        <h4><a href="#">Post-Quantum Bitcoin</a></h4>
+        <div class="meta">Protocol Research</div>
+        <p>BIP-360/P2QRH, QRAMP, algorithm agility, SPHINCS+/Falcon, hash-based sigs, the legacy-coin debate.</p>
+      </li>
+      <li>
+        <h4><a href="#">Relay &amp; Fees</a></h4>
+        <div class="meta">Protocol Research</div>
+        <p>RBF, TRUC/V3, package relay, P2A, cluster mempool, CPFP, pinning, dust, free relay, replacement cycling. The full-RBF saga.</p>
+      </li>
+      <li>
+        <h4><a href="#">Signatures &amp; Crypto</a></h4>
+        <div class="meta">Protocol Research</div>
+        <p>Schnorr, Taproot, Tapscript, MuSig, FROST, CISA, adaptor sigs, DLEQ, silent payments, MAST, SegWit, Bech32, PSBTs, BIP324.</p>
+      </li>
+      <li>
+        <h4><a href="#">Lightning &amp; Layer-2</a></h4>
+        <div class="meta">Protocol Research</div>
+        <p>HTLCs, PTLCs, channel jamming, splicing, dual funding, offers, onion messages, ecash, statechains, CSV, submarine swaps.</p>
+      </li>
+      <li>
+        <h4><a href="#">OP_IF in Bitcoin</a></h4>
+        <div class="meta">Reference</div>
+        <p>Every script pattern, every transaction type, every protocol layer that uses opcode 0x63 — a complete reference.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<footer class="colophon">
+  <strong>Colophon</strong>
+  Set in Fraunces and Source Serif. Composed in Philadelphia.<br>
+  <span class="lines">contact: tbd@philly-bitdevs · nostr: tbd · x: tbd</span>
+</footer>
+
+</main>
+
+</body>
+</html>
