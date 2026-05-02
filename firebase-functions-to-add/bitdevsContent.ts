@@ -9,7 +9,7 @@ import * as admin from 'firebase-admin';
  *   bitdevsConfig/admins/{npub} — one doc per admin, presence = is admin
  *
  * Schema for an item:
- *   { id, title, description, category, hosting, url, sourcePath, enabled, order }
+ *   { id, title, description, category, url, sourcePath, enabled, order }
  */
 
 interface BitdevsItem {
@@ -17,8 +17,7 @@ interface BitdevsItem {
   title: string;
   description: string;
   category: 'protocol-research' | 'reference' | 'guide' | 'tool';
-  hosting: 'internal' | 'external';
-  url: string;
+  url: string;            // path under this site, e.g. /content/<id>/
   sourcePath?: string | null;
   enabled: boolean;
   order: number;
@@ -69,8 +68,8 @@ export const updateBitdevsContent = functions.https.onCall(async (data, context)
     if (typeof item.id !== 'string' || !item.id) {
       throw new functions.https.HttpsError('invalid-argument', 'Each item needs a string `id`.');
     }
-    if (item.hosting !== 'internal' && item.hosting !== 'external') {
-      throw new functions.https.HttpsError('invalid-argument', `Item ${item.id}: hosting must be 'internal' or 'external'.`);
+    if (typeof item.url !== 'string' || !item.url) {
+      throw new functions.https.HttpsError('invalid-argument', `Item ${item.id}: needs a string url.`);
     }
   }
   await admin.firestore().doc(CONTENT_DOC).set({
