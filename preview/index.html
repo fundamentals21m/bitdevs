@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Philly BitDevs — design preview</title>
+<style>
+  :root { color-scheme: light; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    background: #fafafa;
+    color: #18181b;
+    padding: 4rem 2rem;
+    line-height: 1.6;
+  }
+  main { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 1.5rem; margin: 0 0 0.5rem; font-family: ui-monospace, monospace; }
+  h1::before { content: '~/'; color: #f7931a; }
+  p { color: #555; margin: 0 0 2rem; }
+  .card-grid { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+  a.preview-card {
+    display: block;
+    padding: 1.5rem 1.75rem;
+    border: 1px solid #e5e5e5;
+    border-radius: 6px;
+    background: white;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  a.preview-card:hover { border-color: #f7931a; transform: translateY(-2px); }
+  a.preview-card .label {
+    font-family: ui-monospace, monospace;
+    font-size: 0.75rem;
+    color: #f7931a;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  a.preview-card h2 { margin: 0.4rem 0 0.5rem; font-size: 1.25rem; }
+  a.preview-card .desc { margin: 0; color: #555; font-size: 0.95rem; }
+</style>
+</head>
+<body>
+  <main>
+    <h1>philly-bitdevs / design preview</h1>
+    <p>Three directions. Open each in a tab and pick one (or describe what's wrong).</p>
+    <div class="card-grid">
+      <a class="preview-card" href="newsletter/">
+        <div class="label">Direction A</div>
+        <h2>Issue #001 Newsletter</h2>
+        <p class="desc">Printed dev-newsletter aesthetic — bold masthead, serif body, drop caps, margin notes, ornamental rules. Optech crossed with a 90s zine.</p>
+      </a>
+      <a class="preview-card" href="explorer/">
+        <div class="label">Direction B</div>
+        <h2>Mempool Block Explorer</h2>
+        <p class="desc">Homepage is a block explorer — meetings as blocks, resources as transactions, the next meeting pulses unconfirmed in the mempool. Heavy monospace.</p>
+      </a>
+      <a class="preview-card" href="constitution/">
+        <div class="label">Direction C</div>
+        <h2>Constitution Hall</h2>
+        <p class="desc">Philly civic identity — parchment background, Caslon-style serif, Roman numeral articles, engraved rules. Civic and serious, not cyberpunk.</p>
+      </a>
+    </div>
+  </main>
+</body>
+</html>
