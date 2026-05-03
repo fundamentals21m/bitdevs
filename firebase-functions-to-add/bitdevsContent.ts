@@ -5,11 +5,13 @@ import * as admin from 'firebase-admin';
  * Philly BitDevs content config.
  *
  * Storage:
- *   bitdevsConfig/content     — single doc, holds the full ordered list of items
+ *   bitdevsConfig/content     — single doc; holds the full ordered list of items
+ *                               and the editable page content (About, etc.)
  *   bitdevsConfig/admins/{npub} — one doc per admin, presence = is admin
  *
- * Schema for an item:
- *   { id, title, description, category, url, sourcePath, enabled, order }
+ * Schema:
+ *   items: [ { id, title, description, category, url, sourcePath, enabled, order } ]
+ *   pageContent: { about: string }   // markdown
  */
 
 interface BitdevsItem {
@@ -21,6 +23,10 @@ interface BitdevsItem {
   sourcePath?: string | null;
   enabled: boolean;
   order: number;
+}
+
+interface PageContent {
+  about?: string;
 }
 
 const CONTENT_DOC = 'bitdevsConfig/content';
@@ -40,30 +46,37 @@ function requireAuth(context: functions.https.CallableContext): string {
   return npub;
 }
 
-/**
- * Public read — anyone can fetch the published content list.
- */
-export const getBitdevsContent = functions.https.onCall(async () => {
-  const doc = await admin.firestore().doc(CONTENT_DOC).get();
-  const data = doc.exists ? doc.data() : null;
-  return { items: (data?.items as BitdevsItem[]) ?? [] };
-});
-
-/**
- * Admin-only — replace the full content list.
- * Caller must be authenticated as Nostr and have a doc in ADMINS_COLLECTION.
- */
-export const updateBitdevsContent = functions.https.onCall(async (data, context) => {
+async function requireAdmin(context: functions.https.CallableContext): Promise<string> {
   const npub = requireAuth(context);
   const isAdmin = await isBitdevsAdminNpub(npub);
   if (!isAdmin) {
     throw new functions.https.HttpsError('permission-denied', 'Not a bitdevs admin.');
   }
+  return npub;
+}
+
+/**
+ * Public read — anyone can fetch the published content list and page content.
+ */
+export const getBitdevsContent = functions.https.onCall(async () => {
+  const doc = await admin.firestore().doc(CONTENT_DOC).get();
+  const data = doc.exists ? doc.data() : null;
+  return {
+    items: (data?.items as BitdevsItem[]) ?? [],
+    pageContent: (data?.pageContent as PageContent) ?? {},
+  };
+});
+
+/**
+ * Admin-only — replace the items list. Merges into the doc, preserving
+ * pageContent and other fields.
+ */
+export const updateBitdevsContent = functions.https.onCall(async (data, context) => {
+  const npub = await requireAdmin(context);
   const items = data?.items;
   if (!Array.isArray(items)) {
     throw new functions.https.HttpsError('invalid-argument', '`items` must be an array.');
   }
-  // Validate each item
   for (const item of items as BitdevsItem[]) {
     if (typeof item.id !== 'string' || !item.id) {
       throw new functions.https.HttpsError('invalid-argument', 'Each item needs a string `id`.');
@@ -76,7 +89,38 @@ export const updateBitdevsContent = functions.https.onCall(async (data, context)
     items,
     lastUpdated: admin.firestore.FieldValue.serverTimestamp(),
     updatedBy: npub,
-  });
+  }, { merge: true });
+  return { ok: true };
+});
+
+/**
+ * Admin-only — update editable page content (About, etc.). Partial: only
+ * the keys provided in `pageContent` are written; other keys are preserved.
+ */
+export const updateBitdevsPageContent = functions.https.onCall(async (data, context) => {
+  const npub = await requireAdmin(context);
+  const incoming = (data?.pageContent ?? {}) as PageContent;
+  if (typeof incoming !== 'object' || Array.isArray(incoming)) {
+    throw new functions.https.HttpsError('invalid-argument', '`pageContent` must be an object.');
+  }
+  // Whitelist allowed fields to avoid arbitrary writes.
+  const ALLOWED: (keyof PageContent)[] = ['about'];
+  const update: Record<string, any> = {};
+  for (const key of ALLOWED) {
+    if (key in incoming) {
+      const value = (incoming as any)[key];
+      if (value !== null && typeof value !== 'string') {
+        throw new functions.https.HttpsError('invalid-argument', `pageContent.${key} must be a string.`);
+      }
+      update[`pageContent.${key}`] = value ?? '';
+    }
+  }
+  if (Object.keys(update).length === 0) {
+    throw new functions.https.HttpsError('invalid-argument', 'No allowed pageContent fields supplied.');
+  }
+  update.lastUpdated = admin.firestore.FieldValue.serverTimestamp();
+  update.updatedBy = npub;
+  await admin.firestore().doc(CONTENT_DOC).update(update);
   return { ok: true };
 });
 

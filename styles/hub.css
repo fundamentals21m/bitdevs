@@ -285,6 +285,18 @@ main.container {
 .footer a { color: var(--muted); text-decoration: none; }
 .footer a:hover { color: var(--teal); }
 
+/* Markdown-rendered prose (used by About panel and any other dynamic markdown) */
+.prose p { margin: 0 0 0.85rem; color: var(--text); line-height: 1.65; }
+.prose p:last-child { margin-bottom: 0; }
+.prose p + p { color: var(--muted); font-size: 0.95rem; }
+.prose a { color: var(--teal); text-decoration: none; border-bottom: 1px solid rgba(43, 213, 179, 0.3); }
+.prose a:hover { color: var(--text); border-bottom-color: var(--text); }
+.prose ul, .prose ol { padding-left: 1.4rem; margin: 0.5rem 0 0.85rem; }
+.prose li { margin: 0.3rem 0; }
+.prose code { background: var(--bg-3); border: 1px solid var(--line); padding: 0.1rem 0.4rem; border-radius: 3px; font-family: var(--font-mono); font-size: 0.85em; color: var(--teal); }
+.prose strong { color: var(--text); font-weight: 600; }
+.prose em { color: var(--text); }
+
 /* Loading */
 .loading-text {
   padding: 2rem;

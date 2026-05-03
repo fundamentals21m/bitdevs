@@ -1,14 +1,29 @@
 /**
- * Renders the Resources section on the Philly BitDevs landing page as a
- * mempool-style transaction table. Pulls from Firebase (callable:
- * getBitdevsContent) and falls back to the static seed in content.js.
+ * Renders the dynamic parts of the Philly BitDevs landing page:
+ *   - About panel (markdown from Firebase pageContent.about)
+ *   - Recent Transactions panel (resources table)
+ *
+ * Pulls from Firebase (callable: getBitdevsContent) and falls back to the
+ * static seed in content.js if Firebase is unreachable.
  */
 
 import { CONTENT as STATIC_CONTENT } from './content.js';
+import { marked } from 'https://esm.sh/marked@12';
+
+marked.setOptions({ gfm: true, breaks: false });
 
 const HOST = document.getElementById('tx-table-host');
 const COUNT_LINE = document.getElementById('tx-count-line');
 const RESOURCE_COUNT = document.getElementById('resource-count');
+const ABOUT_HOST = document.getElementById('about-content');
+
+const STATIC_ABOUT =
+  'Philly BitDevs is a monthly socratic seminar on Bitcoin protocol research. ' +
+  'We read the bitcoindev mailing list, dissect BIPs, and argue about mempool policy. ' +
+  'Hybrid (in-person + online) once a venue is set.\n\n' +
+  'If you run a node, follow Bitcoin Optech, or maintain your own setup — you\'ll find your people here. ' +
+  'No slides. No sponsors. No-frills socratic seminar in the spirit of the original ' +
+  '[BitDevs NYC](https://bitdevs.org/).';
 
 function escapeHtml(s) {
   return String(s ?? '')
@@ -24,7 +39,6 @@ function escapeHtml(s) {
  * Deterministic so the page is stable across reloads.
  */
 function fakeHash(id) {
-  // 5-char prefix from id (alphanum), then 4-hex suffix from a simple hash
   const prefix = (id || '').replace(/[^a-z0-9]/gi, '').slice(0, 5).padEnd(5, '0').toLowerCase();
   let h = 0;
   for (let i = 0; i < (id || '').length; i++) h = ((h << 5) - h + id.charCodeAt(i)) | 0;
@@ -51,10 +65,7 @@ function renderEmpty() {
 
 function renderTable(items) {
   if (!items.length) return renderEmpty();
-
-  // sort by order ascending
   items.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-
   const rows = items.map(item => {
     const type = TYPE_MAP[item.category] || { class: '', label: item.category || 'item' };
     const href = `href="${escapeHtml(item.url)}"`;
@@ -69,7 +80,6 @@ function renderTable(items) {
         <td class="link-cell"><a ${href}>→</a></td>
       </tr>`;
   }).join('');
-
   HOST.innerHTML = `
     <table class="tx-table">
       <thead>
@@ -84,11 +94,17 @@ function renderTable(items) {
     </table>`;
 }
 
+function renderAbout(markdown) {
+  if (!ABOUT_HOST) return;
+  const md = (typeof markdown === 'string' && markdown.trim()) ? markdown : STATIC_ABOUT;
+  ABOUT_HOST.innerHTML = marked.parse(md);
+}
+
 async function loadFromFirebase() {
   if (typeof window.callFunction !== 'function') return null;
   try {
     const data = await window.callFunction('getBitdevsContent');
-    if (Array.isArray(data?.items)) return data.items;
+    if (data && typeof data === 'object') return data;
   } catch (err) {
     console.warn('[bitdevs] Falling back to static content:', err?.message || err);
   }
@@ -96,17 +112,17 @@ async function loadFromFirebase() {
 }
 
 async function init() {
-  if (!HOST) return;
   const remote = await loadFromFirebase();
-  const allItems = remote ?? STATIC_CONTENT;
-  const enabled = allItems.filter(item => item.enabled);
+  const allItems = Array.isArray(remote?.items) ? remote.items : STATIC_CONTENT;
+  const aboutMd = remote?.pageContent?.about ?? null;
 
-  // Always update header counts based on what's enabled (drives transparency)
+  const enabled = allItems.filter(item => item.enabled);
   const total = allItems.length;
   if (COUNT_LINE) COUNT_LINE.textContent = `${enabled.length} of ${total} indexed · sorted by order`;
   if (RESOURCE_COUNT) RESOURCE_COUNT.textContent = String(enabled.length);
 
-  renderTable(enabled);
+  renderAbout(aboutMd);
+  if (HOST) renderTable(enabled);
 }
 
 init();
