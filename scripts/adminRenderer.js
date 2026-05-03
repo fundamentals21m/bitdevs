@@ -1,7 +1,8 @@
 /**
  * Admin GUI for Philly BitDevs.
- * Lists curated resources, lets admin toggle enabled/disabled, edit metadata,
- * reorder via drag, and save the whole list back to Firebase.
+ * Sections:
+ *   - About editor (textarea, markdown, separate save)
+ *   - Resources list (toggle/edit/reorder, save full list)
  */
 
 import { CONTENT as STATIC_CONTENT } from './content.js';
@@ -9,12 +10,21 @@ import { CONTENT as STATIC_CONTENT } from './content.js';
 const LOADING = document.getElementById('loading-state');
 const DENIED = document.getElementById('access-denied');
 const ADMIN = document.getElementById('admin-content');
+
+// Resources panel
 const LIST = document.getElementById('content-list');
 const SAVE_BTN = document.getElementById('save-btn');
 const SYNC = document.getElementById('sync-indicator');
 
+// About panel
+const ABOUT_TA = document.getElementById('about-textarea');
+const ABOUT_SAVE = document.getElementById('about-save-btn');
+const ABOUT_SYNC = document.getElementById('about-sync-line');
+
 let state = []; // current working list of items
 let dirty = false;
+let aboutLoaded = '';
+let aboutDirty = false;
 
 function escapeHtml(s) {
   return String(s ?? '')
@@ -25,36 +35,50 @@ function escapeHtml(s) {
     .replace(/'/g, '&#39;');
 }
 
+// ===== sync indicators =====
 function setSync(state, text) {
   SYNC.classList.remove('dirty', 'error', 'saving');
   if (state) SYNC.classList.add(state);
   SYNC.querySelector('.sync-text').textContent = text;
 }
-
 function markDirty() {
   dirty = true;
   SAVE_BTN.disabled = false;
-  setSync('dirty', 'Unsaved changes');
+  setSync('dirty', 'unsaved');
 }
-
 function markClean() {
   dirty = false;
   SAVE_BTN.disabled = true;
-  setSync(null, 'Saved');
+  setSync(null, 'saved');
 }
 
+function setAboutSync(text) {
+  if (ABOUT_SYNC) ABOUT_SYNC.textContent = `// ${text}`;
+}
+function markAboutDirty() {
+  aboutDirty = true;
+  ABOUT_SAVE.disabled = false;
+  setAboutSync('unsaved changes');
+}
+function markAboutClean() {
+  aboutDirty = false;
+  ABOUT_SAVE.disabled = true;
+  setAboutSync('saved');
+}
+
+// ===== visibility =====
 function showAdminUI() {
   LOADING.style.display = 'none';
   DENIED.style.display = 'none';
   ADMIN.style.display = '';
 }
-
 function showDenied() {
   LOADING.style.display = 'none';
   ADMIN.style.display = 'none';
   DENIED.style.display = '';
 }
 
+// ===== resources list =====
 function renderRow(item, index) {
   const row = document.createElement('div');
   row.className = 'content-row' + (item.enabled ? '' : ' disabled');
@@ -85,7 +109,6 @@ function renderRow(item, index) {
 
   row.querySelector('[data-action="edit"]').addEventListener('click', () => openEdit(index));
 
-  // Drag-and-drop reordering
   row.addEventListener('dragstart', (e) => {
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', String(index));
@@ -138,9 +161,6 @@ function openEdit(index) {
 
   form.querySelector('[data-action="cancel"]').addEventListener('click', () => form.remove());
   form.querySelector('[data-action="apply"]').addEventListener('click', () => {
-    const data = Object.fromEntries(new FormData(Object.assign(document.createElement('form'), {
-      // we use querySelectors instead, simpler:
-    })));
     state[index] = {
       ...state[index],
       title: form.querySelector('[name="title"]').value.trim(),
@@ -159,39 +179,55 @@ function render() {
   state.forEach((item, i) => LIST.appendChild(renderRow(item, i)));
 }
 
+// ===== firebase calls =====
 async function loadContent() {
-  // Try Firebase first, fall back to static seed
   if (typeof window.callFunction === 'function') {
     try {
       const data = await window.callFunction('getBitdevsContent');
-      if (Array.isArray(data?.items)) return data.items;
+      return {
+        items: Array.isArray(data?.items) ? data.items : STATIC_CONTENT.map(i => ({ ...i })),
+        about: data?.pageContent?.about ?? '',
+      };
     } catch (err) {
       console.warn('[bitdevs admin] getBitdevsContent failed, using static seed:', err?.message || err);
     }
   }
-  return STATIC_CONTENT.map(item => ({ ...item }));
+  return { items: STATIC_CONTENT.map(i => ({ ...i })), about: '' };
 }
 
-async function save() {
+async function saveResources() {
   if (!dirty) return;
-  setSync('saving', 'Saving…');
+  setSync('saving', 'saving…');
   SAVE_BTN.disabled = true;
   try {
-    if (typeof window.callFunction !== 'function') {
-      throw new Error('Firebase not initialized');
-    }
+    if (typeof window.callFunction !== 'function') throw new Error('Firebase not initialized');
     await window.callFunction('updateBitdevsContent', { items: state });
     markClean();
   } catch (err) {
-    console.error('[bitdevs admin] save failed:', err);
-    setSync('error', `Save failed: ${err.message || err}`);
+    console.error('[bitdevs admin] saveResources failed:', err);
+    setSync('error', `save failed: ${err.message || err}`);
     SAVE_BTN.disabled = false;
   }
 }
 
+async function saveAbout() {
+  if (!aboutDirty) return;
+  setAboutSync('saving…');
+  ABOUT_SAVE.disabled = true;
+  const value = ABOUT_TA.value;
+  try {
+    if (typeof window.callFunction !== 'function') throw new Error('Firebase not initialized');
+    await window.callFunction('updateBitdevsPageContent', { pageContent: { about: value } });
+    aboutLoaded = value;
+    markAboutClean();
+  } catch (err) {
+    console.error('[bitdevs admin] saveAbout failed:', err);
+    setAboutSync(`save failed: ${err.message || err}`);
+    ABOUT_SAVE.disabled = false;
+  }
+}
+
 async function checkAdmin() {
-  // Wait briefly for nostrAuth to resolve current user, then ask Firebase
-  // whether they're a bitdevs admin.
   for (let i = 0; i < 30; i++) {
     if (window.nostrAuthState?.npub) break;
     await new Promise(r => setTimeout(r, 100));
@@ -212,11 +248,28 @@ async function init() {
   const isAdmin = await checkAdmin();
   if (!isAdmin) return showDenied();
   showAdminUI();
-  state = await loadContent();
+
+  const { items, about } = await loadContent();
+
+  // Resources
+  state = items;
   state.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   render();
   markClean();
-  SAVE_BTN.addEventListener('click', save);
+  SAVE_BTN.addEventListener('click', saveResources);
+
+  // About
+  if (ABOUT_TA) {
+    aboutLoaded = about;
+    ABOUT_TA.value = about;
+    ABOUT_TA.placeholder = 'Markdown supported. Empty = use the default.';
+    ABOUT_TA.addEventListener('input', () => {
+      if (ABOUT_TA.value !== aboutLoaded) markAboutDirty();
+      else markAboutClean();
+    });
+    markAboutClean();
+  }
+  if (ABOUT_SAVE) ABOUT_SAVE.addEventListener('click', saveAbout);
 }
 
 init();

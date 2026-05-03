@@ -74,12 +74,30 @@
       </header>
 
       <p class="admin-lede">
-        Toggle which curated resources show up on the explorer's transaction list.
-        Drag rows to reorder. Edit titles, descriptions, and link targets inline.
-        <code>internal</code> items are served from <code>/content/&lt;id&gt;/</code>
-        on this site; <code>external</code> items link out.
+        Edit the About text and toggle which curated resources show up on the
+        explorer. All resources are hosted on this site at
+        <code>/content/&lt;id&gt;/</code>.
       </p>
 
+      <!-- About editor -->
+      <div class="panel" id="about-panel">
+        <div class="panel-header">
+          <h2>about</h2>
+          <span class="right" id="about-sync-line">// markdown · saved separately</span>
+        </div>
+        <div class="panel-content">
+          <textarea
+            id="about-textarea"
+            class="about-textarea"
+            rows="8"
+            placeholder="Markdown supported. Loading…"></textarea>
+          <div class="about-actions">
+            <button class="btn-primary btn-small" id="about-save-btn" disabled>save about</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resources -->
       <div class="panel">
         <div class="panel-header">
           <h2>curated resources</h2>

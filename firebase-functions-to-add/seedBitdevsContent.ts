@@ -37,6 +37,16 @@ const SEED_ITEMS = [
   { id: 'btc-atlas',         title: 'BTC Atlas',                       description: 'Interactive topic explorer — 70 topics across 5 sources, searchable and filterable.',                                                                            category: 'tool',              url: '/content/btc-atlas/',         sourcePath: null,                                                                            enabled: true, order: 100 },
 ];
 
+const DEFAULT_PAGE_CONTENT = {
+  about:
+    'Philly BitDevs is a monthly socratic seminar on Bitcoin protocol research. ' +
+    'We read the bitcoindev mailing list, dissect BIPs, and argue about mempool policy. ' +
+    'Hybrid (in-person + online) once a venue is set.\n\n' +
+    'If you run a node, follow Bitcoin Optech, or maintain your own setup — you\'ll find your people here. ' +
+    'No slides. No sponsors. No-frills socratic seminar in the spirit of the original ' +
+    '[BitDevs NYC](https://bitdevs.org/).',
+};
+
 export const seedBitdevsContent = functions.https.onRequest(async (req, res) => {
   const expected = process.env.SEED_SECRET || (functions.config().seed?.secret as string | undefined);
   const provided = (req.query.secret as string | undefined);
@@ -71,8 +81,20 @@ export const seedBitdevsContent = functions.https.onRequest(async (req, res) => 
     merged = merged.map(i => ({ ...i, enabled: false }));
   }
 
+  // Preserve any pageContent the admin has already edited; only seed defaults
+  // when the field is missing (or when ?reset=true wipes the doc).
+  const existingFull = (await docRef.get()).data() ?? {};
+  const existingPage = (req.query.reset === 'true' ? null : existingFull.pageContent) as
+    | { about?: string }
+    | null
+    | undefined;
+  const pageContent = existingPage && Object.keys(existingPage).length > 0
+    ? existingPage
+    : DEFAULT_PAGE_CONTENT;
+
   await docRef.set({
     items: merged,
+    pageContent,
     lastUpdated: admin.firestore.FieldValue.serverTimestamp(),
     updatedBy: 'seed',
   });
