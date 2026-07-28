@@ -206,7 +206,29 @@
             signalling by default on Jul 15 (<a href="https://cryptonews.net/news/bitcoin/33211293/" rel="noopener">Bitcoin.com</a>);
             the last completed period finished at 1.29%</li>
       </ul>
+
+      <h2>Why didn't past fixes need miners?</h2>
+      <p>
+        BIP-110's proponents point out that most of Bitcoin's consensus changes —
+        including every emergency CVE fix — activated with a 0% miner-signalling
+        threshold. True. But the 0% threshold was never the safety mechanism:
+        unanimity was. The ledger below goes row by row through all 21 consensus
+        changes and states why each 0% activation was safe — and why BIP-110,
+        contested and at ~3% signalling, can't borrow that precedent.
+      </p>
     </div>
+
+    <figure>
+      <a href="/btc_consensus_ledger.png" title="Open full-resolution PNG">
+        <img src="/btc_consensus_ledger.png"
+             alt="Ledger of all 21 Bitcoin consensus changes since 2009 with year, activation mechanism, miner-signalling threshold, and the reason no miner vote was needed: Satoshi-era unanimity, emergency CVE fixes, or near-unanimous agreement. The six miner-signalled soft forks (55–95%) are the exception. The highlighted BIP-110 row is contested with roughly 3% signalling and no demonstrated economic majority.">
+      </a>
+      <figcaption>
+        Every consensus change since 2009, and why the 0% rows were safe. Mechanism
+        labels follow the deployment-history table circulating in the BIP-110 debate.
+        Click for the full-resolution PNG.
+      </figcaption>
+    </figure>
   </main>
 </body>
 </html>
