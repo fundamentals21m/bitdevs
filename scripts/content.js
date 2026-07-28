@@ -34,6 +34,7 @@ export const CONTENT = [
 
   // ===== tools =====
   { id: 'btc-atlas',        title: 'BTC Atlas',                   description: 'Interactive topic explorer — 70 topics across 5 sources, searchable and filterable.',                                                                            category: 'tool',              url: url('btc-atlas'),        sourcePath: null,                                                                            enabled: true,  order: 100 },
+  { id: 'bip110-chart',     title: 'BIP-110 Activation Watch',    description: 'Chart: miner signalling for BIP-110 vs. every past fork attempt — successful soft forks, failed big-block campaigns, and the live UASF trajectory toward the Sep 1 flag-day.', category: 'protocol-research', url: url('bip110-chart'),     sourcePath: '~/Claude/bitdevs/plot_forks4.py',                                               enabled: true,  order: 110 },
 ];
 
 export const CATEGORIES = [
