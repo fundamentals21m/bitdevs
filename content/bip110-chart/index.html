@@ -61,35 +61,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    nav.top {
-      background: var(--bg-2);
-      border-bottom: 1px solid var(--line);
-      padding: 0 1.5rem;
-      height: 52px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-    nav.top .home {
-      font-family: var(--font-mono);
-      font-weight: 700;
-      font-size: 0.95rem;
-      color: var(--text);
-      text-decoration: none;
-    }
-    nav.top .home .pre  { color: var(--teal); }
-    nav.top .home .post { color: var(--muted); font-weight: 400; }
-    nav.top a {
-      color: var(--muted);
-      text-decoration: none;
-      font-family: var(--font-mono);
-      font-size: 0.85rem;
-    }
-    nav.top a:hover { color: var(--teal); }
 
     main {
       max-width: 1180px;
@@ -110,17 +81,11 @@
       font-family: var(--font-mono);
       letter-spacing: -0.01em;
       line-height: 1.25;
-      font-size: clamp(1.6rem, 4vw, 2.3rem);
+      font-size: clamp(2rem, 4.5vw, 2.6rem);
       font-weight: 700;
       margin: 0 0 1rem;
       padding-bottom: 1rem;
       border-bottom: 1px solid var(--line);
-    }
-    main h1::before {
-      content: '#';
-      color: var(--teal);
-      margin-right: 0.5rem;
-      font-weight: 400;
     }
 
     .updated {
@@ -166,23 +131,17 @@
       font-weight: 600;
       margin: 2rem 0 0.75rem;
     }
-    .notes h2::before {
-      content: '##';
-      color: var(--teal);
-      margin-right: 0.5rem;
-      font-weight: 400;
-      font-size: 0.85em;
-      vertical-align: 1px;
-    }
   </style>
+  <link rel="stylesheet" href="/styles/site-chrome.css">
 </head>
 <body>
-  <nav class="top">
-    <a class="home" href="/">
-      <span class="pre">~/</span>philly-bitdevs<span class="post">.network</span>
-    </a>
-    <a href="/#transactions">← all resources</a>
-  </nav>
+<nav class="site-bar">
+  <div class="site-left">
+    <a class="site-logo-link" href="https://magicinternetmath.com" title="Magic Internet Math"><img class="site-logo" src="/mim-logo.png" alt="Magic Internet Math" width="28" height="28"></a>
+    <a class="site-brand" href="/"><span class="pre">~/</span>philly-bitdevs<span class="post">.network</span></a>
+  </div>
+  <a class="site-back" href="/#transactions">← all resources</a>
+</nav>
   <main>
     <div class="tx-header">// chart · bip-110 activation watch</div>
     <h1>BIP-110 Miner Signalling vs. Past Fork Attempts</h1>
@@ -262,5 +221,9 @@
       </figcaption>
     </figure>
   </main>
+<footer class="site-footer">
+  <a class="site-logo-link" href="https://magicinternetmath.com" title="Magic Internet Math"><img class="site-logo" src="/mim-logo.png" alt="Magic Internet Math" width="28" height="28"></a>
+  <span>philly-bitdevs.network · genesis 2026 · part of <a href="https://bitdevs.org/" target="_blank" rel="noopener">bitdevs.org</a> · hosted by <a href="https://magicinternetmath.com" target="_blank" rel="noopener">magicinternetmath.com</a></span>
+</footer>
 </body>
 </html>

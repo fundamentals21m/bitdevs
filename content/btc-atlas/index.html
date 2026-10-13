@@ -16,29 +16,29 @@
 <meta name="twitter:description" content="Interactive explorer of Bitcoin protocol development topics, proposals, and debates.">
 <meta name="twitter:image" content="https://btc-atlas.magicinternetmath.com/mim_logo_best4.png">
 <link rel="canonical" href="https://btc-atlas.magicinternetmath.com/">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #08090d; --bg2: #12141c; --bg3: #1a1d2a; --bg-hover: #1e2130;
-  --border: #252836; --text: #b8bcc8; --text-muted: #6b7084; --text-dim: #454860;
-  --heading: #f0f0f5; --accent: #f7931a; --accent-dim: rgba(247,147,26,0.12);
-  --blue: #6fa3e8; --green: #6ee7a0; --purple: #c9a0ff; --red: #ff5566;
-  --teal: #44cccc; --amber: #e8a750;
+  --bg: #11141b; --bg2: #181c25; --bg3: #20252f; --bg-hover: #2a2f3b;
+  --border: #2a2f3b; --text: #e6e9ef; --text-muted: #7d8597; --text-dim: #4f5667;
+  --heading: #e6e9ef; --accent: #2bd5b3; --accent-dim: rgba(43,213,179,0.12);
+  --blue: #6fa3e8; --green: #6fd47e; --purple: #b48aff; --red: #ff6b6b;
+  --teal: #2bd5b3; --amber: #ffa53e;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
-::selection { background: rgba(247,147,26,0.25); }
+::selection { background: rgba(43,213,179,0.25); }
 
 /* Header */
 .header {
-  background: linear-gradient(135deg, #0a0b14, #14162a);
+  background: linear-gradient(135deg, #11141b, #181c25);
   border-bottom: 1px solid var(--border);
   padding: 1rem 2rem;
   display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap;
 }
 .header img { height: 36px; }
 .header h1 { font-size: 1.2rem; font-weight: 800; color: var(--heading); }
-.header h1 span { color: var(--accent); font-family: 'Playfair Display', serif; }
+.header h1 span { color: var(--accent); font-family: 'IBM Plex Mono', serif; }
 .header .back { color: var(--text-muted); text-decoration: none; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
 .header .back:hover { color: var(--accent); }
 .stats { display: flex; gap: 1.5rem; margin-left: auto; font-size: 0.7rem; color: var(--text-muted); text-align: center; }
@@ -94,22 +94,22 @@ body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color
 .section-hdr {
   padding: 0.45rem 1.2rem; font-size: 0.6rem; font-weight: 700;
   text-transform: uppercase; letter-spacing: 0.1em;
-  color: var(--accent); background: rgba(247,147,26,0.04);
+  color: var(--accent); background: rgba(43,213,179,0.04);
   border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 1;
 }
 
 /* Detail panel */
 .detail-empty { text-align: center; padding: 6rem 2rem; color: var(--text-dim); }
 .detail-empty h2 { font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--text-muted); }
-.detail-title { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 900; color: var(--heading); margin-bottom: 0.3rem; }
+.detail-title { font-family: 'IBM Plex Mono', serif; font-size: 1.8rem; font-weight: 900; color: var(--heading); margin-bottom: 0.3rem; }
 .detail-meta { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem; display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap; }
 .status-tag {
   display: inline-block; padding: 2px 10px; border-radius: 12px;
   font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
 }
-.status-deployed { background: rgba(110,231,160,0.12); color: var(--green); }
+.status-deployed { background: rgba(111,212,126,0.12); color: var(--green); }
 .status-active { background: rgba(111,163,232,0.12); color: var(--blue); }
-.status-stalled { background: rgba(255,85,102,0.12); color: var(--red); }
+.status-stalled { background: rgba(255,107,107,0.12); color: var(--red); }
 .definition { font-size: 0.95rem; line-height: 1.7; margin-bottom: 1.5rem; color: var(--text); }
 
 /* Source sections */
@@ -146,7 +146,7 @@ body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color
 /* Quote */
 .quote-block {
   border-left: 3px solid var(--accent); padding: 0.8rem 1rem; margin: 1rem 0;
-  background: rgba(247,147,26,0.04); border-radius: 0 6px 6px 0;
+  background: rgba(43,213,179,0.04); border-radius: 0 6px 6px 0;
   font-style: italic; font-size: 0.88rem; color: var(--heading);
 }
 .quote-attr { font-style: normal; font-size: 0.72rem; color: var(--text-muted); margin-top: 0.3rem; }
@@ -161,13 +161,20 @@ body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color
   .search-bar { padding: 0.6rem 1rem; }
 }
 </style>
+  <link rel="stylesheet" href="/styles/site-chrome.css">
+  <link rel="stylesheet" href="/styles/doc-normalize.css">
 </head>
 <body>
-<div style="background:#11141b;border-bottom:1px solid #2a2f3b;padding:0.6rem 1.5rem;display:flex;align-items:center;justify-content:space-between;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:0.85rem;position:sticky;top:0;z-index:10000;"><a href="/" style="color:#e6e9ef;text-decoration:none;font-weight:600;"><span style="color:#2bd5b3;">~/</span>philly-bitdevs<span style="color:#7d8597;font-weight:400;">.network</span></a><a href="/#transactions" style="color:#7d8597;text-decoration:none;">← all resources</a></div>
-<div style="background:#11141b;border-bottom:1px solid #2a2f3b;padding:0.6rem 1.5rem;display:flex;align-items:center;justify-content:space-between;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:0.85rem;position:sticky;top:0;z-index:10000;"><a href="/" style="color:#e6e9ef;text-decoration:none;font-weight:600;"><span style="color:#2bd5b3;">~/</span>philly-bitdevs<span style="color:#7d8597;font-weight:400;">.network</span></a><a href="/#transactions" style="color:#7d8597;text-decoration:none;">← all resources</a></div>
+<nav class="site-bar">
+  <div class="site-left">
+    <a class="site-logo-link" href="https://magicinternetmath.com" title="Magic Internet Math"><img class="site-logo" src="/mim-logo.png" alt="Magic Internet Math" width="28" height="28"></a>
+    <a class="site-brand" href="/"><span class="pre">~/</span>philly-bitdevs<span class="post">.network</span></a>
+  </div>
+  <a class="site-back" href="/#transactions">← all resources</a>
+</nav>
 
 <div class="header">
-  <a href="https://magicinternetmath.com"><img src="mim_logo_best4.png" alt="MIM"></a>
+  <a href="https://magicinternetmath.com"><img src="/mim-logo.png" alt="MIM"></a>
   <h1>Bitcoin Dev <span>Atlas</span></h1>
   <a href="https://magicinternetmath.com" class="back">Hub</a>
   <div class="stats">
@@ -2108,5 +2115,9 @@ function selectTopic(id) {
 // Initial render
 renderList();
 </script>
+<footer class="site-footer">
+  <a class="site-logo-link" href="https://magicinternetmath.com" title="Magic Internet Math"><img class="site-logo" src="/mim-logo.png" alt="Magic Internet Math" width="28" height="28"></a>
+  <span>philly-bitdevs.network · genesis 2026 · part of <a href="https://bitdevs.org/" target="_blank" rel="noopener">bitdevs.org</a> · hosted by <a href="https://magicinternetmath.com" target="_blank" rel="noopener">magicinternetmath.com</a></span>
+</footer>
 </body>
 </html>
