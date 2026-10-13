@@ -322,3 +322,9 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 /* Hamburger / mobile menu (kept for compatibility) */
 .hamburger { display: none; }
 .mobile-menu { display: none; }
+
+/* phones: let the nav wrap instead of pushing the page sideways */
+@media (max-width: 720px) {
+  nav .nav-content { flex-wrap: wrap; gap: 0.5rem 1rem; }
+  nav .nav-links { order: 3; width: 100%; overflow-x: auto; }
+}

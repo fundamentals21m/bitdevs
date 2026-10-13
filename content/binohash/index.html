@@ -18,31 +18,31 @@
 <meta name="twitter:image" content="https://bitdevs.magicinternetmath.com/og-image.png">
 <style>
   :root {
-    --bg: #0d1117;
-    --surface: #161b22;
-    --border: #30363d;
-    --text: #e6edf3;
-    --text-muted: #8b949e;
-    --accent: #58a6ff;
-    --accent2: #f78166;
-    --accent3: #7ee787;
-    --accent4: #d2a8ff;
-    --code-bg: #1c2128;
+    --bg: #11141b;
+    --surface: #181c25;
+    --border: #2a2f3b;
+    --text: #e6e9ef;
+    --text-muted: #7d8597;
+    --accent: #2bd5b3;
+    --accent2: #ffa53e;
+    --accent3: #6fd47e;
+    --accent4: #b48aff;
+    --code-bg: #20252f;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     background: var(--bg);
     color: var(--text);
     line-height: 1.7;
-    padding: 2rem 1rem;
   }
 
   .container {
-    max-width: 860px;
+    max-width: 760px;
     margin: 0 auto;
+    padding: 3rem 1.75rem 0;
   }
 
   header {
@@ -220,7 +220,7 @@
   }
 
   code {
-    font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+    font-family: 'IBM Plex Mono', monospace;
     background: var(--code-bg);
     padding: 0.15rem 0.4rem;
     border-radius: 4px;
@@ -303,9 +303,9 @@
     font-weight: 600;
   }
 
-  .tag-green { background: rgba(126,231,135,0.15); color: var(--accent3); }
-  .tag-orange { background: rgba(247,129,102,0.15); color: var(--accent2); }
-  .tag-blue { background: rgba(88,166,255,0.15); color: var(--accent); }
+  .tag-green { background: rgba(111,212,126,0.15); color: var(--accent3); }
+  .tag-orange { background: rgba(255,165,62,0.15); color: var(--accent2); }
+  .tag-blue { background: rgba(43,213,179,0.15); color: var(--accent); }
 
   .divider {
     border: none;
@@ -335,7 +335,7 @@
   a.txref {
     color: var(--accent);
     text-decoration: none;
-    border-bottom: 1px dashed rgba(88, 166, 255, 0.4);
+    border-bottom: 1px dashed rgba(43,213,179, 0.4);
     transition: border-color 0.15s, color 0.15s;
   }
   a.txref:hover {
@@ -370,7 +370,7 @@
     display: inline-block;
     min-width: 5.5em;
     color: var(--text-muted);
-    font-family: ui-monospace, Menlo, monospace;
+    font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
     font-size: 0.78rem;
     margin-right: 0.6rem;
   }
@@ -427,7 +427,7 @@
     background: var(--code-bg);
     border-radius: 4px;
     padding: 0.75rem;
-    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-family: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
     font-size: 0.82rem;
     min-height: 3.5em;
     white-space: pre-wrap;
@@ -442,6 +442,7 @@
     grid-template-columns: 1.3fr repeat(4, 1fr);
     gap: 4px;
     margin: 0.75rem 0;
+    overflow-x: auto;
     font-size: 0.8rem;
   }
   .sh-matrix > div {
@@ -461,7 +462,7 @@
   .sh-matrix .sh-no  { color: var(--text-muted); text-align: center; }
   .sh-matrix .sh-active {
     outline: 2px solid var(--accent2);
-    background: rgba(247, 129, 102, 0.18);
+    background: rgba(255,165,62, 0.18);
   }
   .sh-attack-row { display: flex; gap: 0.4rem; margin: 0.6rem 0; flex-wrap: wrap; align-items: center; }
   .sh-attack-row button {
@@ -495,7 +496,7 @@
     transition: background 0.15s;
   }
   .subset-dot.picked { background: var(--accent); }
-  .subset-dot.win    { background: var(--accent3); box-shadow: 0 0 6px rgba(126, 231, 135, 0.5); }
+  .subset-dot.win    { background: var(--accent3); box-shadow: 0 0 6px rgba(111,212,126, 0.5); }
 
   /* Widget 3: DER byte viz */
   .der-viz {
@@ -510,7 +511,7 @@
   .der-byte {
     padding: 0.25rem 0.4rem;
     border-radius: 3px;
-    font-family: ui-monospace, Menlo, monospace;
+    font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
     font-size: 0.72rem;
     color: var(--bg);
     font-weight: 600;
@@ -536,10 +537,18 @@
   .der-legend span { display: inline-flex; align-items: center; gap: 0.3rem; }
   .der-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
 </style>
+  <link rel="stylesheet" href="/styles/site-chrome.css">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/doc-normalize.css">
 </head>
 <body>
-<div style="background:#11141b;border-bottom:1px solid #2a2f3b;padding:0.6rem 1.5rem;display:flex;align-items:center;justify-content:space-between;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:0.85rem;position:sticky;top:0;z-index:10000;"><a href="/" style="color:#e6e9ef;text-decoration:none;font-weight:600;"><span style="color:#2bd5b3;">~/</span>philly-bitdevs<span style="color:#7d8597;font-weight:400;">.network</span></a><a href="/#transactions" style="color:#7d8597;text-decoration:none;">← all resources</a></div>
-<div style="background:#11141b;border-bottom:1px solid #2a2f3b;padding:0.6rem 1.5rem;display:flex;align-items:center;justify-content:space-between;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:0.85rem;position:sticky;top:0;z-index:10000;"><a href="/" style="color:#e6e9ef;text-decoration:none;font-weight:600;"><span style="color:#2bd5b3;">~/</span>philly-bitdevs<span style="color:#7d8597;font-weight:400;">.network</span></a><a href="/#transactions" style="color:#7d8597;text-decoration:none;">← all resources</a></div>
+<nav class="site-bar">
+  <div class="site-left">
+    <a class="site-logo-link" href="https://magicinternetmath.com" title="Magic Internet Math"><img class="site-logo" src="/mim-logo.png" alt="Magic Internet Math" width="28" height="28"></a>
+    <a class="site-brand" href="/"><span class="pre">~/</span>philly-bitdevs<span class="post">.network</span></a>
+  </div>
+  <a class="site-back" href="/#transactions">← all resources</a>
+</nav>
 <div class="container">
 
 <header>
@@ -1193,5 +1202,9 @@ const _SHA = (function () {
   render();
 })();
 </script>
+<footer class="site-footer">
+  <a class="site-logo-link" href="https://magicinternetmath.com" title="Magic Internet Math"><img class="site-logo" src="/mim-logo.png" alt="Magic Internet Math" width="28" height="28"></a>
+  <span>philly-bitdevs.network · genesis 2026 · part of <a href="https://bitdevs.org/" target="_blank" rel="noopener">bitdevs.org</a> · hosted by <a href="https://magicinternetmath.com" target="_blank" rel="noopener">magicinternetmath.com</a></span>
+</footer>
 </body>
 </html>

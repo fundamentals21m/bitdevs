@@ -17,31 +17,31 @@
 <meta name="twitter:image" content="https://covenants.magicinternetmath.com/mim_logo_best4.png">
 <link rel="canonical" href="https://covenants.magicinternetmath.com/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #08090d;
-    --bg2: #12141c;
-    --bg3: #1a1d2a;
-    --bg-glass: rgba(18,20,28,0.85);
-    --border: #252836;
-    --border-glow: rgba(232,167,80,0.2);
-    --text: #b8bcc8;
-    --text-dim: #6b7084;
-    --heading: #f0f0f5;
-    --accent: #e8a750;
-    --accent-dim: rgba(232,167,80,0.12);
-    --accent2: #6fa3e8;
-    --accent3: #6ee7a0;
-    --quote-border: #e8a750;
-    --link: #6fa3e8;
-    --table-row: #12141c;
-    --table-row-alt: #161a24;
-    --code-bg: #0e1018;
-    --tag-bg: rgba(232,167,80,0.1);
-    --tag-text: #e8a750;
-    --glow-orange: 0 0 40px rgba(232,167,80,0.08);
-    --glow-blue: 0 0 30px rgba(111,163,232,0.06);
+    --bg: #11141b;
+    --bg2: #181c25;
+    --bg3: #20252f;
+    --bg-glass: rgba(24,28,37,0.85);
+    --border: #2a2f3b;
+    --border-glow: rgba(43,213,179,0.2);
+    --text: #e6e9ef;
+    --text-dim: #7d8597;
+    --heading: #e6e9ef;
+    --accent: #2bd5b3;
+    --accent-dim: rgba(43,213,179,0.12);
+    --accent2: #ffa53e;
+    --accent3: #6fd47e;
+    --quote-border: #2bd5b3;
+    --link: #2bd5b3;
+    --table-row: #181c25;
+    --table-row-alt: #20252f;
+    --code-bg: #20252f;
+    --tag-bg: rgba(43,213,179,0.1);
+    --tag-text: #2bd5b3;
+    --glow-orange: 0 0 40px rgba(43,213,179,0.08);
+    --glow-blue: 0 0 30px rgba(255,165,62,0.06);
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -54,13 +54,13 @@
     line-height: 1.75;
     font-size: 16px;
     background-image:
-      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(232,167,80,0.04) 0%, transparent 60%),
-      radial-gradient(ellipse 60% 40% at 80% 100%, rgba(111,163,232,0.03) 0%, transparent 50%);
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(43,213,179,0.04) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 100%, rgba(255,165,62,0.03) 0%, transparent 50%);
     background-attachment: fixed;
   }
 
   .container {
-    max-width: 860px;
+    max-width: 760px;
     margin: 0 auto;
     padding: 0 28px 100px;
   }
@@ -80,7 +80,7 @@
     background: linear-gradient(90deg, transparent, var(--accent), transparent);
   }
   .hero h1 {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: 'IBM Plex Mono', Georgia, serif;
     font-size: 3.6em;
     font-weight: 900;
     color: var(--heading);
@@ -89,7 +89,7 @@
     margin-bottom: 20px;
   }
   .hero h1 span {
-    background: linear-gradient(135deg, #e8a750, #f0c878);
+    background: linear-gradient(135deg, #2bd5b3, #5fe3c7);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -134,7 +134,7 @@
     font-weight: 800;
     margin-right: 12px;
     font-size: 0.8em;
-    font-family: 'Playfair Display', serif;
+    font-family: 'IBM Plex Mono', serif;
   }
   .toc a {
     color: var(--text);
@@ -161,7 +161,7 @@
     border-radius: 2px;
   }
   .part-header h2 {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: 'IBM Plex Mono', Georgia, serif;
     font-size: 2em;
     font-weight: 900;
     color: var(--heading);
@@ -169,7 +169,7 @@
   }
   .part-header .part-num {
     display: inline-block;
-    background: linear-gradient(135deg, var(--accent), #d4903e);
+    background: linear-gradient(135deg, var(--accent), #22b297);
     color: var(--bg);
     font-family: 'Inter', sans-serif;
     font-size: 0.55em;
@@ -192,7 +192,7 @@
     position: relative;
   }
   .proposal:hover {
-    border-color: rgba(232,167,80,0.35);
+    border-color: rgba(43,213,179,0.35);
     box-shadow: var(--glow-orange);
     transform: translateY(-1px);
   }
@@ -205,7 +205,7 @@
     line-height: 1.4;
   }
   .proposal h3 .num {
-    font-family: 'Playfair Display', serif;
+    font-family: 'IBM Plex Mono', serif;
     color: var(--accent);
     margin-right: 8px;
     font-weight: 900;
@@ -246,22 +246,22 @@
     border-left: none;
     padding: 24px 28px 24px 48px;
     margin: 24px 0;
-    background: linear-gradient(135deg, rgba(232,167,80,0.06), rgba(232,167,80,0.02));
+    background: linear-gradient(135deg, rgba(43,213,179,0.06), rgba(43,213,179,0.02));
     border-radius: 8px;
-    font-family: 'Source Serif 4', Georgia, serif;
+    font-family: 'Inter', Georgia, serif;
     font-size: 1.05em;
     font-style: italic;
     color: var(--heading);
     line-height: 1.7;
     position: relative;
-    border: 1px solid rgba(232,167,80,0.12);
+    border: 1px solid rgba(43,213,179,0.12);
   }
   blockquote::before {
     content: '\201C';
     position: absolute;
     top: 8px;
     left: 14px;
-    font-family: 'Playfair Display', serif;
+    font-family: 'IBM Plex Mono', serif;
     font-size: 3em;
     color: var(--accent);
     opacity: 0.4;
@@ -305,7 +305,7 @@
     vertical-align: top;
   }
   tr:nth-child(even) td { background: var(--table-row-alt); }
-  tr:hover td { background: rgba(232,167,80,0.04); }
+  tr:hover td { background: rgba(43,213,179,0.04); }
 
   /* -- Code / spectrum -- */
   .spectrum {
@@ -314,7 +314,7 @@
     border-radius: 8px;
     padding: 24px 28px;
     margin: 24px 0;
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'IBM Plex Mono', monospace;
     font-size: 0.82em;
     overflow-x: auto;
     white-space: pre;
@@ -335,8 +335,8 @@
     margin-right: 5px;
     letter-spacing: 0.02em;
   }
-  .tag.green { background: rgba(110,231,160,0.1); color: var(--accent3); }
-  .tag.blue { background: rgba(111,163,232,0.1); color: var(--accent2); }
+  .tag.green { background: rgba(111,212,126,0.1); color: var(--accent3); }
+  .tag.blue { background: rgba(255,165,62,0.1); color: var(--accent2); }
 
   /* -- Divider -- */
   hr {
@@ -386,7 +386,7 @@
 
   /* -- Math -- */
   .math {
-    font-family: 'Source Serif 4', Georgia, serif;
+    font-family: 'Inter', Georgia, serif;
     font-style: italic;
     color: var(--accent3);
   }
@@ -396,7 +396,7 @@
     border-radius: 8px;
     padding: 20px 28px;
     margin: 20px 0;
-    font-family: 'Source Serif 4', Georgia, serif;
+    font-family: 'Inter', Georgia, serif;
     font-size: 1.05em;
     text-align: center;
     color: var(--accent3);
@@ -416,7 +416,7 @@
     font-weight: 500;
   }
   .def {
-    background: rgba(111,163,232,0.04);
+    background: rgba(255,165,62,0.04);
     border-left: 3px solid var(--accent2);
     padding: 18px 24px;
     margin: 20px 0;
@@ -432,14 +432,14 @@
   }
   .warning {
     background: rgba(255,85,85,0.05);
-    border-left: 3px solid #e05555;
+    border-left: 3px solid #ff6b6b;
     padding: 18px 24px;
     margin: 20px 0;
     border-radius: 0 8px 8px 0;
   }
   .warning .warn-title {
     font-weight: 700;
-    color: #e05555;
+    color: #ff6b6b;
     font-size: 0.78em;
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -448,8 +448,8 @@
 
   /* -- MIM course links -- */
   .mim-links {
-    background: linear-gradient(135deg, rgba(232,167,80,0.06), rgba(232,167,80,0.02));
-    border: 1px solid rgba(232,167,80,0.18);
+    background: linear-gradient(135deg, rgba(43,213,179,0.06), rgba(43,213,179,0.02));
+    border: 1px solid rgba(43,213,179,0.18);
     border-radius: 8px;
     padding: 16px 22px;
     margin: 20px 0;
@@ -477,7 +477,7 @@
 
   /* -- Selection -- */
   ::selection {
-    background: rgba(232,167,80,0.25);
+    background: rgba(43,213,179,0.25);
     color: var(--heading);
   }
 
@@ -494,7 +494,7 @@
   /* -- Sidebar layout -- */
   .page-layout {
     display: grid;
-    grid-template-columns: 220px 1fr;
+    grid-template-columns: 220px minmax(0, 1fr);
     gap: 48px;
     max-width: 1140px;
     margin: 0 auto;
@@ -546,11 +546,11 @@
     background: var(--accent-dim);
   }
   .main-content {
-    max-width: 860px;
+    max-width: 760px;
     padding-bottom: 100px;
   }
   @media (max-width: 900px) {
-    .page-layout { grid-template-columns: 1fr; gap: 0; }
+    .page-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
     .sidebar { display: none; }
   }
 
@@ -586,10 +586,10 @@
     border: 2px solid var(--bg);
     box-shadow: 0 0 0 3px var(--accent-dim);
   }
-  .tl-item:nth-child(even)::before { background: var(--accent2); box-shadow: 0 0 0 3px rgba(111,163,232,0.15); }
-  .tl-item:nth-child(3n)::before { background: var(--accent3); box-shadow: 0 0 0 3px rgba(110,231,160,0.12); }
+  .tl-item:nth-child(even)::before { background: var(--accent2); box-shadow: 0 0 0 3px rgba(255,165,62,0.15); }
+  .tl-item:nth-child(3n)::before { background: var(--accent3); box-shadow: 0 0 0 3px rgba(111,212,126,0.12); }
   .tl-year {
-    font-family: 'Playfair Display', serif;
+    font-family: 'IBM Plex Mono', serif;
     font-size: 1.3em;
     font-weight: 900;
     color: var(--heading);
@@ -644,7 +644,7 @@
     border-radius: 8px;
     padding: 24px 28px;
     margin: 24px 0;
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'IBM Plex Mono', monospace;
     font-size: 0.8em;
     overflow-x: auto;
     white-space: pre;
@@ -663,16 +663,23 @@
     color: var(--accent2);
   }
 </style>
+  <link rel="stylesheet" href="/styles/site-chrome.css">
+  <link rel="stylesheet" href="/styles/doc-normalize.css">
 </head>
 <body>
-<div style="background:#11141b;border-bottom:1px solid #2a2f3b;padding:0.6rem 1.5rem;display:flex;align-items:center;justify-content:space-between;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:0.85rem;position:sticky;top:0;z-index:10000;"><a href="/" style="color:#e6e9ef;text-decoration:none;font-weight:600;"><span style="color:#2bd5b3;">~/</span>philly-bitdevs<span style="color:#7d8597;font-weight:400;">.network</span></a><a href="/#transactions" style="color:#7d8597;text-decoration:none;">← all resources</a></div>
-<div style="background:#11141b;border-bottom:1px solid #2a2f3b;padding:0.6rem 1.5rem;display:flex;align-items:center;justify-content:space-between;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:0.85rem;position:sticky;top:0;z-index:10000;"><a href="/" style="color:#e6e9ef;text-decoration:none;font-weight:600;"><span style="color:#2bd5b3;">~/</span>philly-bitdevs<span style="color:#7d8597;font-weight:400;">.network</span></a><a href="/#transactions" style="color:#7d8597;text-decoration:none;">← all resources</a></div>
+<nav class="site-bar">
+  <div class="site-left">
+    <a class="site-logo-link" href="https://magicinternetmath.com" title="Magic Internet Math"><img class="site-logo" src="/mim-logo.png" alt="Magic Internet Math" width="28" height="28"></a>
+    <a class="site-brand" href="/"><span class="pre">~/</span>philly-bitdevs<span class="post">.network</span></a>
+  </div>
+  <a class="site-back" href="/#transactions">← all resources</a>
+</nav>
 
 <!-- ============ HERO ============ -->
 <div class="hero-wrap">
   <div class="hero-bg"></div>
-  <div class="hero" id="top" style="max-width:860px;margin:0 auto;padding:100px 28px 60px;">
-    <a href="https://magicinternetmath.com"><img src="mim_logo_best4.png" alt="Magic Internet Math" style="height:80px;margin-bottom:24px;"></a>
+  <div class="hero" id="top" style="max-width: 760px;margin:0 auto;padding:100px 28px 60px;">
+    <a href="https://magicinternetmath.com"><img src="/mim-logo.png" alt="Magic Internet Math" style="height:80px;margin-bottom:24px;"></a>
     <h1>Bitcoin <span>Covenants</span></h1>
     <p class="meta">
       <strong>Sources:</strong> <a href="https://gnusha.org/pi/bitcoindev/">bitcoindev mailing list</a> &middot; <a href="https://bitcoinops.org/en/topics/covenants/">Bitcoin Optech</a> &middot; <a href="https://bitcointalk.org/index.php?board=6.0">BitcoinTalk</a> &middot; <a href="https://github.com/bitcoin/bips">BIP documents</a><br>
@@ -1959,5 +1966,9 @@ function updateActive() {
 window.addEventListener('scroll', updateActive, { passive: true });
 updateActive();
 </script>
+<footer class="site-footer">
+  <a class="site-logo-link" href="https://magicinternetmath.com" title="Magic Internet Math"><img class="site-logo" src="/mim-logo.png" alt="Magic Internet Math" width="28" height="28"></a>
+  <span>philly-bitdevs.network · genesis 2026 · part of <a href="https://bitdevs.org/" target="_blank" rel="noopener">bitdevs.org</a> · hosted by <a href="https://magicinternetmath.com" target="_blank" rel="noopener">magicinternetmath.com</a></span>
+</footer>
 </body>
 </html>

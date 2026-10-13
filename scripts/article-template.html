@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   Markdown article wrapper used by every /content/<id>/ that has a source.md.
-  Copy this file verbatim as the item's index.html; it fetches ./source.md
+  Copy this file verbatim as the item's index.html; /scripts/article-loader.js fetches ./source.md
   and renders with marked.js client-side. Trusted content only — not sanitized.
   Mempool block-explorer aesthetic to match the rest of the site.
 -->
@@ -65,35 +65,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    nav.top {
-      background: var(--bg-2);
-      border-bottom: 1px solid var(--line);
-      padding: 0 1.5rem;
-      height: 52px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-    nav.top .home {
-      font-family: var(--font-mono);
-      font-weight: 700;
-      font-size: 0.95rem;
-      color: var(--text);
-      text-decoration: none;
-    }
-    nav.top .home .pre  { color: var(--teal); }
-    nav.top .home .post { color: var(--muted); font-weight: 400; }
-    nav.top a {
-      color: var(--muted);
-      text-decoration: none;
-      font-family: var(--font-mono);
-      font-size: 0.85rem;
-    }
-    nav.top a:hover { color: var(--teal); }
 
     main {
       max-width: 760px;
@@ -125,39 +96,17 @@
       padding-bottom: 1rem;
       border-bottom: 1px solid var(--line);
     }
-    main h1::before {
-      content: '#';
-      color: var(--teal);
-      margin-right: 0.5rem;
-      font-weight: 400;
-    }
     main h2 {
       font-size: 1.4rem;
       font-weight: 600;
       margin: 2.5rem 0 1rem;
       padding-top: 0.5rem;
     }
-    main h2::before {
-      content: '##';
-      color: var(--teal);
-      margin-right: 0.5rem;
-      font-weight: 400;
-      font-size: 0.85em;
-      vertical-align: 1px;
-    }
     main h3 {
       font-size: 1.15rem;
       font-weight: 600;
       margin: 2rem 0 0.75rem;
       color: var(--text);
-    }
-    main h3::before {
-      content: '###';
-      color: var(--orange);
-      margin-right: 0.5rem;
-      font-weight: 400;
-      font-size: 0.85em;
-      vertical-align: 1px;
     }
     main h4 {
       font-size: 1rem;
@@ -255,43 +204,40 @@
       padding: 4rem 1rem;
       text-align: center;
     }
+
+    /* keep wide tables and long reference URLs inside the column on phones */
+    #article table { display:block; max-width:100%; overflow-x:auto; }
+    #article a, #article p, #article li { overflow-wrap:anywhere; }
+
+    /* numbered citations + sources list */
+    #article sup.cite { font-family: var(--font-mono, monospace); font-size: 0.7em; color: var(--muted); margin-left: 1px; }
+    #article sup.cite a { color: var(--teal); text-decoration: none; }
+    #article sup.cite a:hover { text-decoration: underline; }
+    #article .sources-note { color: var(--muted); font-size: 0.9rem; }
+    #article ol.sources li { font-size: 0.9rem; margin-bottom: 0.5rem; scroll-margin-top: 5rem; }
+    #article ol.sources li:target { background: var(--bg-3); outline: 1px solid var(--teal); }
+    #article ol.sources li.src-missing { color: var(--muted); font-style: italic; }
   </style>
+  <link rel="stylesheet" href="/styles/site-chrome.css">
 </head>
 <body>
-  <nav class="top">
-    <a class="home" href="/">
-      <span class="pre">~/</span>philly-bitdevs<span class="post">.network</span>
-    </a>
-    <a href="/#transactions">← all resources</a>
-  </nav>
+<nav class="site-bar">
+  <div class="site-left">
+    <a class="site-logo-link" href="https://magicinternetmath.com" title="Magic Internet Math"><img class="site-logo" src="/mim-logo.png" alt="Magic Internet Math" width="28" height="28"></a>
+    <a class="site-brand" href="/"><span class="pre">~/</span>philly-bitdevs<span class="post">.network</span></a>
+  </div>
+  <a class="site-back" href="/#transactions">← all resources</a>
+</nav>
   <main>
     <div class="tx-header">// transaction detail · resource</div>
     <article id="article">
       <p class="article-status">Loading…</p>
     </article>
   </main>
-  <script type="module">
-    import { marked } from 'https://esm.sh/marked@12';
-
-    marked.setOptions({ gfm: true, breaks: false });
-
-    // Vercel's cleanUrls strips trailing slashes, so window.location.pathname
-    // can be `/content/<id>` instead of `/content/<id>/`. Compute the dir
-    // explicitly so the relative source.md fetch always hits the right path.
-    const here = window.location.pathname;
-    const dir = here.endsWith('/') ? here : here + '/';
-
-    const article = document.getElementById('article');
-    try {
-      const res = await fetch(dir + 'source.md', { cache: 'no-cache' });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const md = await res.text();
-      article.innerHTML = marked.parse(md);
-      const h1 = article.querySelector('h1');
-      if (h1) document.title = `${h1.textContent} · philly-bitdevs`;
-    } catch (err) {
-      article.innerHTML = `<p class="article-status">Failed to load article: ${err.message}</p>`;
-    }
-  </script>
+  <script type="module" src="/scripts/article-loader.js"></script>
+<footer class="site-footer">
+  <a class="site-logo-link" href="https://magicinternetmath.com" title="Magic Internet Math"><img class="site-logo" src="/mim-logo.png" alt="Magic Internet Math" width="28" height="28"></a>
+  <span>philly-bitdevs.network · genesis 2026 · part of <a href="https://bitdevs.org/" target="_blank" rel="noopener">bitdevs.org</a> · hosted by <a href="https://magicinternetmath.com" target="_blank" rel="noopener">magicinternetmath.com</a></span>
+</footer>
 </body>
 </html>

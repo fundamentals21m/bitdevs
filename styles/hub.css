@@ -313,3 +313,8 @@ main.container {
   .tx-table { font-size: 0.78rem; }
   .tx-table th, .tx-table td { padding: 0.65rem 0.75rem; }
 }
+
+/* phones: scroll the resources table inside its own box */
+@media (max-width: 720px) {
+  .tx-table { display: block; overflow-x: auto; }
+}
