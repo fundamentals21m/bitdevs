@@ -21,6 +21,18 @@
   ">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2311141b'/><text y='.85em' x='50%25' text-anchor='middle' font-size='80' fill='%232bd5b3'>⛓</text></svg>">
   <title>Loading…</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Philly BitDevs">
+  <meta property="og:url" content="https://bitdevs.magicinternetmath.com/content/relay-fees">
+  <meta property="og:title" content="Relay &amp; Fees · Philly BitDevs">
+  <meta property="og:description" content="RBF, TRUC/V3, package relay, P2A, cluster mempool, CPFP, pinning, dust, free relay, replacement cycling. The full-RBF saga.">
+  <meta property="og:image" content="https://bitdevs.magicinternetmath.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Relay &amp; Fees · Philly BitDevs">
+  <meta name="twitter:description" content="RBF, TRUC/V3, package relay, P2A, cluster mempool, CPFP, pinning, dust, free relay, replacement cycling. The full-RBF saga.">
+  <meta name="twitter:image" content="https://bitdevs.magicinternetmath.com/og-image.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -263,9 +275,15 @@
 
     marked.setOptions({ gfm: true, breaks: false });
 
+    // Vercel's cleanUrls strips trailing slashes, so window.location.pathname
+    // can be `/content/<id>` instead of `/content/<id>/`. Compute the dir
+    // explicitly so the relative source.md fetch always hits the right path.
+    const here = window.location.pathname;
+    const dir = here.endsWith('/') ? here : here + '/';
+
     const article = document.getElementById('article');
     try {
-      const res = await fetch('./source.md', { cache: 'no-cache' });
+      const res = await fetch(dir + 'source.md', { cache: 'no-cache' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const md = await res.text();
       article.innerHTML = marked.parse(md);
