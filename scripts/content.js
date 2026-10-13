@@ -35,6 +35,7 @@ export const CONTENT = [
   // ===== tools =====
   { id: 'btc-atlas',        title: 'BTC Atlas',                   description: 'Interactive topic explorer — 70 topics across 5 sources, searchable and filterable.',                                                                            category: 'tool',              url: url('btc-atlas'),        sourcePath: null,                                                                            enabled: true,  order: 100 },
   { id: 'bip110-chart',     title: 'BIP-110 Activation Watch',    description: 'Chart: miner signalling for BIP-110 vs. every past fork attempt — successful soft forks, failed big-block campaigns, and the live UASF trajectory toward the Sep 1 flag-day.', category: 'protocol-research', url: url('bip110-chart'),     sourcePath: '~/Claude/bitdevs/plot_forks4.py',                                               enabled: true,  order: 110 },
+  { id: 'secp256k1-open-problems', title: 'secp256k1: Security Status & Open Problems', description: 'Master reference on Bitcoin\'s curve: what is proven, ruled out, and assumed; the complete open-problems inventory (six offensive routes, the defenses nobody can prove); the October 2026 AI-math wave; and how to judge the next \'ECC is broken\' claim.', category: 'reference', url: url('secp256k1-open-problems'), sourcePath: '~/Downloads/secp256k1-master-status-and-open-problems.md', enabled: true,  order: 120 },
 ];
 
 export const CATEGORIES = [

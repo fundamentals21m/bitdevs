@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<!--
+  Pre-rendered from ./source.md with marked@12 (--gfm, single "~" escaped so GFM
+  does not read "approximately" tildes as strikethrough) on 2026-10-11 — static
+  HTML, no client-side script (the template's inline loader is blocked by its
+  own CSP). Re-render if source.md changes. Styling from scripts/article-template.html.
+  Mempool block-explorer aesthetic to match the rest of the site.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self' https://esm.sh;
+    style-src 'self' https://fonts.googleapis.com 'unsafe-inline';
+    font-src 'self' https://fonts.gstatic.com;
+    img-src 'self' data: https:;
+    connect-src 'self' https://esm.sh;
+    frame-ancestors 'none';
+    base-uri 'self';
+  ">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2311141b'/><text y='.85em' x='50%25' text-anchor='middle' font-size='80' fill='%232bd5b3'>⛓</text></svg>">
+  <title>secp256k1 Master Reference: Security Status, Open Problems, and the October 2026 AI-Math Wave · philly-bitdevs</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Philly BitDevs">
+  <meta property="og:url" content="https://bitdevs.magicinternetmath.com/content/secp256k1-open-problems">
+  <meta property="og:title" content="secp256k1: Security Status &amp; Open Problems · Philly BitDevs">
+  <meta property="og:description" content="Master reference on Bitcoin&#x27;s curve: what is proven, ruled out, and assumed; the complete open-problems inventory (six offensive routes, the defenses nobody can prove); the October 2026 AI-math wave; and how to judge the next &#x27;ECC is broken&#x27; claim.">
+  <meta property="og:image" content="https://bitdevs.magicinternetmath.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="secp256k1: Security Status &amp; Open Problems · Philly BitDevs">
+  <meta name="twitter:description" content="Master reference on Bitcoin&#x27;s curve: what is proven, ruled out, and assumed; the complete open-problems inventory (six offensive routes, the defenses nobody can prove); the October 2026 AI-math wave; and how to judge the next &#x27;ECC is broken&#x27; claim.">
+  <meta name="twitter:image" content="https://bitdevs.magicinternetmath.com/og-image.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:        #11141b;
+      --bg-2:      #181c25;
+      --bg-3:      #20252f;
+      --line:      #2a2f3b;
+      --text:      #e6e9ef;
+      --muted:     #7d8597;
+      --subtle:    #4f5667;
+      --teal:      #2bd5b3;
+      --orange:    #ffa53e;
+      --purple:    #b48aff;
+      --magenta:   #ff5fa2;
+
+      --font-sans: 'Inter', system-ui, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    nav.top {
+      background: var(--bg-2);
+      border-bottom: 1px solid var(--line);
+      padding: 0 1.5rem;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    nav.top .home {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+    nav.top .home .pre  { color: var(--teal); }
+    nav.top .home .post { color: var(--muted); font-weight: 400; }
+    nav.top a {
+      color: var(--muted);
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+    }
+    nav.top a:hover { color: var(--teal); }
+
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 3rem 1.75rem 6rem;
+    }
+
+    /* Tx header (the "transaction detail" header for this article) */
+    .tx-header {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    main h1, main h2, main h3, main h4, main h5 {
+      font-family: var(--font-mono);
+      letter-spacing: -0.01em;
+      color: var(--text);
+      line-height: 1.25;
+    }
+    main h1 {
+      font-size: clamp(2rem, 4.5vw, 2.6rem);
+      font-weight: 700;
+      margin: 0 0 1.5rem;
+      color: var(--text);
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+    }
+    main h1::before {
+      content: '#';
+      color: var(--teal);
+      margin-right: 0.5rem;
+      font-weight: 400;
+    }
+    main h2 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin: 2.5rem 0 1rem;
+      padding-top: 0.5rem;
+    }
+    main h2::before {
+      content: '##';
+      color: var(--teal);
+      margin-right: 0.5rem;
+      font-weight: 400;
+      font-size: 0.85em;
+      vertical-align: 1px;
+    }
+    main h3 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin: 2rem 0 0.75rem;
+      color: var(--text);
+    }
+    main h3::before {
+      content: '###';
+      color: var(--orange);
+      margin-right: 0.5rem;
+      font-weight: 400;
+      font-size: 0.85em;
+      vertical-align: 1px;
+    }
+    main h4 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--orange);
+      margin: 1.5rem 0 0.5rem;
+    }
+
+    main p { margin: 0 0 1rem; color: var(--text); }
+    main p:first-child { margin-top: 0; }
+
+    main a {
+      color: var(--teal);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(43, 213, 179, 0.3);
+      transition: border-color 0.15s, color 0.15s;
+    }
+    main a:hover { color: var(--text); border-bottom-color: var(--text); }
+
+    main ul, main ol { padding-left: 1.5rem; margin: 0.75rem 0 1.25rem; }
+    main li { margin: 0.4rem 0; color: var(--text); }
+    main li::marker { color: var(--teal); }
+
+    main blockquote {
+      border-left: 3px solid var(--teal);
+      padding: 0.5rem 1rem;
+      margin: 1.25rem 0;
+      color: var(--muted);
+      background: rgba(43, 213, 179, 0.04);
+      border-radius: 0 4px 4px 0;
+    }
+    main blockquote p:last-child { margin-bottom: 0; }
+
+    main code {
+      background: var(--bg-3);
+      border: 1px solid var(--line);
+      padding: 0.1rem 0.4rem;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      color: var(--teal);
+    }
+    main pre {
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 1rem 1.25rem;
+      overflow-x: auto;
+      margin: 1.25rem 0;
+    }
+    main pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    main hr {
+      border: none;
+      border-top: 1px solid var(--line);
+      margin: 2.5rem 0;
+    }
+
+    main table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.25rem 0;
+      font-size: 0.92rem;
+    }
+    main th, main td {
+      padding: 0.6rem 0.85rem;
+      text-align: left;
+      border-bottom: 1px solid var(--line-soft, var(--line));
+    }
+    main th {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: var(--bg-3);
+      border-bottom: 1px solid var(--line);
+    }
+    main td { color: var(--text); }
+    main tr:hover td { background: rgba(43, 213, 179, 0.025); }
+
+    main img { max-width: 100%; height: auto; border-radius: 4px; }
+
+    .article-status {
+      color: var(--muted);
+      font-family: var(--font-mono);
+      padding: 4rem 1rem;
+      text-align: center;
+    }
+  </style>
+  <style>
+    /* page-local: keep wide tables and long reference URLs inside the column on phones */
+    #article table { display:block; max-width:100%; overflow-x:auto; }
+    #article a, #article p, #article li { overflow-wrap:anywhere; }
+  </style>
+</head>
+<body>
+  <nav class="top">
+    <a class="home" href="/">
+      <span class="pre">~/</span>philly-bitdevs<span class="post">.network</span>
+    </a>
+    <a href="/#transactions">← all resources</a>
+  </nav>
+  <main>
+    <div class="tx-header">// transaction detail · resource</div>
+    <article id="article">
+<h1>secp256k1 Master Reference: Security Status, Open Problems, and the October 2026 AI-Math Wave</h1>
+<p><strong>Prepared:</strong> 2026-10-10<br><strong>Status:</strong> Consolidated master document — supersedes nothing, summarizes everything. Single-source reference for the current security picture, the complete open-problems inventory, and the news context.<br><strong>Audience:</strong> Casual math follower (study-guide level: <em>The Curve That Powers Bitcoin</em>, clock arithmetic → Schnorr signatures)<br><strong>Companion documents:</strong> Critical security review · Papers and hypothetical breaks · Ranked attack agenda · secp256k1 podcast notes · Matrix-multiplication podcast notes</p>
+<hr>
+<h2>0. Executive summary — ten sentences</h2>
+<ol>
+<li><strong>No one has broken secp256k1 by any means.</strong> No classical algorithm, no quantum computer, no AI result — the ~2^128 classical work estimate stands.</li>
+<li><strong>The known weak-curve diseases are excluded for this curve, much of it machine-checked in 2026</strong> (prime order, non-anomalous, huge embedding degree, prime field, twist-safe). A Lean/Mathlib development verified these plus primality, exact order, the GLV endomorphism, and Shoup&#39;s generic lower bound — while describing itself as &quot;an honest no-go map,&quot; not a proof of security.</li>
+<li><strong>The entire classical attack surface is one gap:</strong> Shoup (1997) proved blind, &quot;generic&quot; attackers can&#39;t beat ~√n; no theorem covers attackers who read the coordinates. Forty years of failed attempts, no impossibility proof.</li>
+<li><strong>The open problems are named and published</strong>, not folklore: Semaev&#39;s prime-field point-decomposition speed (open 21 years), the initial-minors Conjecture A (2021), CM/GLV asymptotic exploitation, lifting height bounds, isogeny weak-cousin existence, GRH.</li>
+<li><strong>Formal verification is &quot;defensive only&quot; so far — as an observed fact, not a law.</strong> Everything machine-checked to date (fiat-crypto, safegcd, scalar-mul, the Lean ECDLP project) removes ways to be wrong; none finds new ones. Proving security would imply one-way functions exist — stronger than P ≠ NP — while breaking needs only one constructive algorithm. Three &quot;doors&quot; exist for formal methods to go on offense.</li>
+<li><strong>The news week:</strong> OpenAI released ~719 maintained math manuscripts (Oct 6) — none cryptographic (Aaronson: &quot;conspicuous by its absence&quot;), but including a claimed landmark ω ≤ 9/4 in matrix multiplication. Justin Drake (Oct 7) urged the industry to &quot;calmly begin planning for &#39;bunker mode&#39;&quot; — a prior, not a claim; he explicitly states no known attack. Reactions split (Lindell: &quot;really bad take&quot;; Qureshi: &quot;very sober call&quot;; Buterin: don&#39;t scramble).</li>
+<li><strong>The matrix-multiplication parallel is the evidence in the Drake debate:</strong> a machine claimed to leap past a proven 50-year-old barrier in algebra, Lean-formalized but unrefereed, with an AI-written follow-up paper five days later. Methodology, not the exponent, is the signal for crypto.</li>
+<li><strong>Quantum remains the only proven-in-principle break:</strong> 2026 resource estimates fell to ~835–1,450 logical qubits (IonQ full-stack: 19,397 physical, ~26 days); today&#39;s machines have ~100 logical. Migration target ~2029; the bottleneck is governance, not algorithms.</li>
+<li><strong>Practical damage to date has been implementation failures, not math:</strong> 302 Bitcoin keys recovered from defective nonces (2019 study); PS3, Android, Blockchain.info nonce disasters. Modern deterministic nonces (RFC 6979, BIP340) remove that class.</li>
+<li><strong>The honest one-liner:</strong> the open problems have names, they sit in published papers, and for the first time the things reading them include machines that never get tired. That is the whole story of this month.</li>
+</ol>
+<hr>
+<h2>1. The news week, in exact detail</h2>
+<h3>Timeline</h3>
+<ul>
+<li><strong>Oct 6, 2026 — OpenAI math release.</strong> ~722 manuscripts from an internal frontier model (maintained count ~719 after withdrawing 3 for a sign error). Tested on ~4,000 research problems, ~3 hours of ChatGPT-Pro-level compute per result, 17 subfields. Claims touching the Riemann hypothesis, BSD, Hodge, Unique Games, Barnette, five-coloring — and <strong>matrix multiplication (claimed ω ≤ 9/4)</strong>. <strong>Zero cryptographic results.</strong> Many Lean formalizations; none independently refereed. Aaronson: cryptography &quot;conspicuous by its absence&quot; — fueling quiet speculation that crypto results are being withheld.</li>
+<li><strong>Oct 7, 2026 — Drake&#39;s &quot;bunker mode.&quot;</strong> Justin Drake (Ethereum Foundation): <em>&quot;Today I call upon the blockchain industry to calmly start planning for &#39;bunker mode.&#39;&quot;</em> Reasoning: &quot;mathematical superintelligence is upon us&quot;; elliptic curves have more exploitable structure than hash functions. <strong>His worst case:</strong> a classical shortcut recovering a private key from a public key in ~1 week on existing GPU hardware, arriving &quot;in months, not years.&quot; <strong>His caveats, stated by him:</strong> no known attack; no evidence AI has broken ECDSA; preparation, not panic. Mechanism: move funds to never-signed addresses (public key hidden behind its hash — the attacker lacks the starting point); after first spend, sweep onward. He named exchange cold storage, Project Eleven&#39;s &quot;Risq List&quot; (14M+ exposed-key addresses), and &quot;Satoshi&#39;s shield&quot; (~20,000 Nakamoto-linked 50-BTC addresses any attacker would hit first).</li>
+<li><strong>Oct 7–8, 2026 — the split.</strong><ul>
+<li><strong>Yehuda Lindell</strong> (head of cryptography, Coinbase): &quot;a really bad take… no evidence whatsoever pointing to a break of decades-old hardness assumptions.&quot;</li>
+<li><strong>Charles Guillemet</strong> (CTO, Ledger): months-to-break as the working scenario &quot;still looks like FUD&quot;; botched migrations lose more than the scenario mitigates.</li>
+<li><strong>Haseeb Qureshi</strong> (Dragonfly): &quot;a very sober call&quot; — hardness assumptions are unproven and conventional math can overturn them.</li>
+<li><strong>Vitalik Buterin:</strong> don&#39;t scramble today; risks real; ECDSA &quot;might fall even faster than expected&quot;; never-signed addresses good if easy — &quot;I personally have lost more money in botched migrations than I have lost in all hacks combined.&quot; Extended the worry to post-quantum lattice schemes (ML-DSA); favors hash-based signatures long-term. Drake&#39;s term for the destination: &quot;post-AI cryptography.&quot;</li>
+</ul>
+</li>
+<li><strong>Context:</strong> Ethereum&#39;s post-quantum roadmap targets ~2029. Drake&#39;s point: a classical break could beat the quantum timeline by years.</li>
+</ul>
+<h3>Why everyone can be right</h3>
+<p>No attack exists — the argument is over <em>priors</em>: how much to update when machines start producing landmark-class proofs in algebra. Evidence cited by each side: 40 years of failed attacks (the skeptics&#39; data) vs. the OpenAI release&#39;s shape (the worriers&#39; data). Both are reading the same facts.</p>
+<hr>
+<h2>2. The mathematics in plain language (study-guide level)</h2>
+<p><strong>The two clocks.</strong> All arithmetic happens modulo a 78-digit prime, p = 2^256 − 2^32 − 977 (guide Ch 1–3: clock arithmetic; close to a power of 2 for fast reduction). Secret keys and signature scalars live modulo a <em>different</em> 256-bit prime, n — the curve&#39;s group order. Coordinates mod p; scalars mod n. (ECDSA&#39;s conversion between them is where its security proofs get headaches.)</p>
+<p><strong>The curve.</strong> y² = x³ + 7 over the prime clock: ~2^256 points forming a group under the chord-and-tangent rule (guide Ch 6–7). Group order is itself prime, cofactor 1 — no small subgroups, so Pohlig–Hellman is excluded by construction.</p>
+<p><strong>The one-way street (guide §5.6).</strong> Private key d → public key Q = dG by double-and-add: milliseconds. Backward — the <strong>elliptic-curve discrete logarithm problem (ECDLP)</strong> — believed to need ~2^128 group operations: the guide&#39;s &quot;&gt;10^19 years.&quot; Everything in Bitcoin sits on that asymmetry (guide §5.5, Jonas Nick box: if anyone finds an efficient ECDLP algorithm, ECDSA, Schnorr, and MuSig2 break <em>simultaneously</em>).</p>
+<p><strong>The curve&#39;s quirk.</strong> j-invariant 0 — an extra order-3 endomorphism (GLV). Honest computation uses it (faster point multiplication); attackers get a constant-factor discount only. SafeCurves flags small CM discriminant as a &quot;keep an eye,&quot; not a wound. Satoshi&#39;s parameter choice over NIST P-256 (guide §8.3): no unexplained seed — &quot;nothing up my sleeve,&quot; with the nuance that SafeCurves grades it &quot;somewhat rigid,&quot; not fully explained.</p>
+<p><strong>Why ECC keys are small.</strong> 128-bit security: RSA needs 3072 bits, ECC 256 (guide §5.5 table). That 12× advantage exists <em>because</em> index calculus never landed on prime-field curves — the whole story of Section 5.</p>
+<hr>
+<h2>3. What is proven, ruled out, and assumed</h2>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Items</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Ruled out for this curve</strong></td>
+<td>Pohlig–Hellman (n prime) · anomalous/Smart (order ≠ p) · MOV/Frey–Rück pairing transfer (embedding degree (n−1)/6) · Weil descent/GHS (prime field, no subfield) · small-subgroup (cofactor 1) · twist attacks (<code>lift_x</code> rejects non-residues)</td>
+<td>Established; the attack-exclusion layer machine-checked in Lean (2026)</td>
+</tr>
+<tr>
+<td><strong>Proven — defensive</strong></td>
+<td>Shoup&#39;s generic Ω(√n) bound (1997; Lean-checked core 2026) · Schnorr SUF-CMA in ROM under ECDLP (Pointcheval–Stern; Kiltz–Masny–Pan; provably non-tight — Seurin) · key-prefixing security · x-only keys lose nothing · ECDSA in GGM+ROM (Brown) and via bijective-RO conversion idealization (Fersch–Kiltz–Poettering); one-per-message (FKP17); proof barriers (Hartmann–Kiltz 2023)</td>
+<td>Conditional theorems — every security proof assumes ECDLP hardness or idealizes a component</td>
+</tr>
+<tr>
+<td><strong>Assumed — never proven</strong></td>
+<td>ECDLP hardness itself (proving it would imply one-way functions exist, stronger than P ≠ NP) · SHA-256&#39;s collision/preimage/pseudorandomness properties</td>
+<td>The foundation is an assumption; 40 years of attack is the evidence</td>
+</tr>
+<tr>
+<td><strong>Formally verified implementations</strong></td>
+<td>fiat-crypto field arithmetic (PR open) · Blockstream safegcd Coq proof (2024) · scalar-mul Rocq/VST proof (2026) · KeyAI Lean ECDLP project (primality certs, exact order, GLV, S₃/S₄, exclusions, generic bound)</td>
+<td>Defensive: each removes a way to be wrong; none finds new ones</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>4. The complexity lens: why &quot;128 bits&quot;</h2>
+<p><strong>Big O in one line:</strong> how work grows as the problem grows, constants ignored. Linear algebra is the gold standard of fast: solving n equations ~n³ ops — milliseconds at n = 1000. Exponential: each added key bit doubles work. At b = 256 bits, birthday-style search is 2^128 ≈ 3.4×10^38 operations ≈ the guide&#39;s &gt;10^19 years at a trillion ops/second. Every 8 key bits ≈ 16× work.</p>
+<p><strong>The subtlety that matters:</strong> &quot;polynomial in what?&quot; √N is polynomially bounded in the group order N but <em>exponential in the bit length</em> b. Cryptographic &quot;polynomial time&quot; means polynomial in b. And <strong>subexponential</strong> (index calculus, the number-field sieve: work like exp((log N)^{1/3}…)) is the middle world — why RSA-3072 only matches ECC-256. The whole attack story is dragging the ECDLP out of the exponential column and into subexponential or polynomial:</p>
+<table>
+<thead>
+<tr>
+<th align="right">Complete classical cost</th>
+<th align="right">Work level</th>
+<th align="right">Reduction from ~128 bits</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">2^128</td>
+<td align="right">128 bits</td>
+<td align="right">none</td>
+</tr>
+<tr>
+<td align="right">2^112</td>
+<td align="right">112 bits</td>
+<td align="right">16 bits</td>
+</tr>
+<tr>
+<td align="right">2^96</td>
+<td align="right">96 bits</td>
+<td align="right">32 bits</td>
+</tr>
+<tr>
+<td align="right">2^80</td>
+<td align="right">80 bits</td>
+<td align="right">48 bits</td>
+</tr>
+<tr>
+<td align="right">2^64</td>
+<td align="right">64 bits</td>
+<td align="right">64 bits</td>
+</tr>
+</tbody></table>
+<p><em>(Continued in §5.)</em></p>
+<hr>
+<h2>5. The complete open-problems inventory</h2>
+<h3>Tier 1 — Offensive: a proof here weakens Bitcoin</h3>
+<p><strong>Route 1 family — point-factoring (Semaev 2004):</strong></p>
+<ul>
+<li><strong>Fast prime-field point decomposition</strong> <em>(the main road)</em> — Can Semaev&#39;s summation-polynomial equation systems be solved quickly over a plain prime field? Open 21 years; every variant (Petit 2016, Amadori–Pintore–Sala 2018, McGuire–Mueller 2018) still slower than random walking. <em>If solved: subexponential ECDLP; security → ~2^80–2^112; all prime-field curves fall together.</em></li>
+<li><strong>Solving-degree / last-fall-degree bounds for the actual PDP systems</strong> — Do the specific systems arising from curve points have small solving degree? Caminata–Gorla 2022 supplies the ruler (solving degree = max(last fall degree, largest Gröbner element)); the measurement is missing. <em>Feeds the item above directly.</em></li>
+<li><strong>The first-fall-degree assumption</strong> — the old estimating shortcut — unreliable in general (Huang–Kosters–Yeo 2015), doubted for ECDLP; open whether any salvageable version holds for the right systems.</li>
+<li><strong>Rigorous no-go for the naive method</strong> — Yokoyama–Yasuda–Takahashi–Kogure 2020 proved naive Semaev cannot beat rho, but under statistical assumptions. <em>Removing them = the 128-bit estimate hardened into checked math.</em></li>
+</ul>
+<p><strong>Route 2 — the initial-minors line:</strong></p>
+<ul>
+<li><strong>Conjecture A (subexponential version)</strong> — Abdullah–Mahalanobis–Mallick 2021: for the ECDLP-derived matrices, does a subexponential-size witness set of minors exist? Open in both directions; toy cases to 2^50.</li>
+<li><strong>Conjecture A (polynomial version)</strong> — the dream case. <em>If solved effectively: full classical break; keys recoverable from public keys alone.</em></li>
+<li><strong>The effectiveness/defect question</strong> — Is the witness set cheap to <em>construct</em>, not just existent? The 2026 guess-and-determine paper: polynomial for fixed defect, but the defect must grow → author&#39;s own words, &quot;currently no security risk… no better than exhaustive search.&quot; The growth rate of the defect is the live-or-die parameter.</li>
+</ul>
+<p><strong>Route 3 — the curve&#39;s symmetry (CM/GLV):</strong></p>
+<ul>
+<li><strong>Asymptotic exploitation of j = 0</strong> — any attack beyond the known constant-factor discount from the order-3 endomorphism? Open; 2026 Lean work found only trivial surviving covariances (a bounded negative). <em>If solved: a break specific to secp256k1 and its j = 0 relatives.</em></li>
+</ul>
+<p><strong>Route 4 — lifting:</strong></p>
+<ul>
+<li><strong>Beat the height penalty</strong> — Can the exponential blow-up in Silverman-style lifting attacks (finite field → curve over ℚ) be avoided for structured lifts or high-rank twists? Classical bounds say no but are not tight everywhere; 2025 quantum work shows this curve&#39;s lifts are arithmetically rich. <em>If solved: potentially a full break via lifted instances.</em></li>
+</ul>
+<p><strong>Route 5 — isogeny detours:</strong></p>
+<ul>
+<li><strong>GRH (defensive prize)</strong> — Jao–Miller–Venkatesan 2004: under GRH, discrete-log difficulty is uniform across the isogeny class (expander graph; no weak cousin; short corridors). <em>If GRH proven: the guarantee becomes unconditional — strengthens Bitcoin.</em></li>
+<li><strong>Weak cousin outside the theorem&#39;s scope</strong> — a weak target at a different endomorphism-ring level, reachable by an efficient isogeny? No example known; nothing rules one out; secp256k1&#39;s rigid class is enumerable on a laptop. <em>If found: curve-specific break.</em></li>
+</ul>
+<p><strong>The umbrella gap:</strong></p>
+<ul>
+<li><strong>The generic/non-generic gap</strong> — Shoup proved blind attackers cannot beat √n; no theorem covers attackers who read coordinates. 40 years of failure, no impossibility proof. <em>This gap IS the classical attack surface; every route above lives inside it.</em></li>
+</ul>
+<h3>Tier 2 — Defensive: a proof here strengthens Bitcoin</h3>
+<ul>
+<li><strong>One-way functions exist</strong> — stronger than P ≠ NP; beyond current technique. The first real foundation under all cryptography.</li>
+<li><strong>P vs NP</strong> — open since 1971; $1M; three proven proof-barriers (relativization, natural proofs, algebrization). If P = NP, crypto mostly dies; if P ≠ NP, Bitcoin still not proven safe.</li>
+<li><strong>Proving ECDLP hard</strong> (unconditionally, for this curve or family) — the ultimate defensive prize.</li>
+<li><strong>ECDSA&#39;s proof gap</strong> — can ECDSA be proven secure without idealizing its conversion function? (Hartmann–Kiltz 2023 show algebraic reductions must program it.) Defensive: a better proof raises assurance; a discovered flaw would be scheme-level, not curve-level.</li>
+<li><strong>SHA-256&#39;s needed properties</strong> — collision resistance, preimage, pseudorandomness under real use. No practical attacks on the full construction.</li>
+</ul>
+<h3>Tier 3 — Formalization tasks (the Lean workstream)</h3>
+<ul>
+<li><strong>Formalize the conditional theorems</strong> — &quot;efficient PDP ⇒ beats rho&quot; (Semaev); &quot;zero minor ⇒ solves the log&quot; (Theorem 3.1). Not yet machine-checked; elementary enough to be. Makes every future candidate attack checkable.</li>
+<li><strong>Formalize Conjecture A precisely, with the efficiency quantifier explicit</strong> — makes it testable and refutable.</li>
+<li><strong>Fill Mathlib&#39;s missing foundations</strong> — Weil pairing; lattice reduction/LLL cost theory; an oracle/cost model for exact Θ statements; Schoof point counting; general Sₘ (the KeyAI no-go map of known gaps).</li>
+<li><strong>Extend the machine-checked exclusions</strong> — anomalous, MOV, Pohlig–Hellman, twist are done; Weil-descent inapplicability over prime fields and CM covariance negatives remain open extensions.</li>
+</ul>
+<h3>Tier 4 — Verification status (live items in the news)</h3>
+<ul>
+<li><strong>OpenAI&#39;s ω ≤ 9/4 matrix-multiplication claim</strong> — Lean-formalized, unrefereed. Settling it is the proof-of-concept for &quot;AI lands landmark algebra&quot; — the exact Drake fear.</li>
+<li><strong>The other ~718 OpenAI results</strong> — claimed progress on RH, BSD, Hodge, Unique Games, Barnette, five-coloring. None cryptographic; none independently refereed; 3 already retracted (sign error). The referee clock is the story.</li>
+<li><strong>Regev-style elliptic-curve quantum assumptions</strong> — high-rank lifts/twists, lattice Gaussian heuristics (Barbulescu–Barcau–Pasol 2024/2025). Open; conditional resource analyses. If proven: cheaper quantum attacks; if refuted: recalibration.</li>
+</ul>
+<hr>
+<h2>6. The five routes in plain words</h2>
+<p><strong>Route 1 — &quot;Invent point-factoring.&quot;</strong> Index calculus broke the integers world by collecting coincidence-receipts among small primes and letting linear algebra finish. The guide&#39;s sentence — <em>there is no notion of factoring a point</em> — is the wall. Semaev (2004) built the receipt-detector: polynomials Sₘ that vanish exactly when m points sum to zero, turning &quot;does this point split into factor-base points?&quot; into a solvable equation. Over extension fields the fast version is proven (Gaudry, Diem); over Bitcoin&#39;s plain prime clock, solving is brutally expensive — the open problem. Stakes: 2^80–2^112.</p>
+<p><strong>Route 2 — &quot;The zero-minor lottery ticket.&quot;</strong> Reduce the discrete log to finding a zero determinant (&quot;zero minor&quot;) in a matrix built from curve points — proven equivalence. A k×k matrix has ~2^k minors (hopeless to enumerate), so Conjecture A proposes a small witness set. An <em>effective</em> polynomial version = polynomial-time discrete log = full break. The 2026 follow-up is the reality check: polynomial for fixed defect, but the defect must grow — currently no better than exhaustive search. Cleanest stated open conjecture in the field; best formalization target.</p>
+<p><strong>Route 3 — &quot;Break the coupon.&quot;</strong> The j = 0 symmetry gives honest computation speed and attackers a constant-factor discount (lane-merging in the random walk). Open: is there an <em>asymptotic</em> trick hiding in the order-3 endomorphism? If found: a break specific to this curve family — which, for Bitcoin holders, is the same as a break.</p>
+<p><strong>Route 4 — &quot;Go back up the chapters.&quot;</strong> The guide teaches the curve over ℝ (Ch 6) then mod p (Ch 7); this attack reverses the order — lift the scatter-plot problem to the smooth curve over ℚ, solve with two thousand years of tools, reduce back. Drowns in exponential &quot;height&quot; growth (Silverman et al.), but the bounds have soft edges and this curve&#39;s lifts are rich (2025 quantum evidence). Low probability, high payoff.</p>
+<p><strong>Route 5 — &quot;Rob the branch office.&quot;</strong> Curves come in families joined by isogenies — translation dictionaries that carry the secret scalar across intact, so solving the log on any cousin solves it everywhere. But isogenous curves over the same field share the same point count, so every classic weakness is family-wide impossible; and (under GRH) the family is a fast-mixing expander — all doors equally strong, corridors short. Open prizes point both ways: prove GRH (defensive) or find an uncovered weak cousin (offensive). Contrast: SIDH fell in 2022 because its <em>protocol published extra structure</em>; secp256k1 publishes nothing but two points.</p>
+<hr>
+<h2>7. &quot;Defensive only,&quot; spelled out — and the three doors</h2>
+<p><strong>What a proof assistant is:</strong> a kernel checker — spell-checker for mathematics. You state a theorem exactly; the machine checks every step of the argument. It guarantees the argument is valid; it does not tell you what to write, whether the statement matters, or whether the assumptions hold. A green build means exactly what the statement says — nothing more.</p>
+<p><strong>Why everything formalized so far defends secp256k1:</strong> the artifacts (verified field arithmetic, safegcd, scalar multiplication, the Lean ECDLP no-go map) all verify things already believed. Each removes a way to be wrong; none finds new ways. Defensive-only — an observed fact, not a law of nature.</p>
+<p><strong>The deep asymmetry:</strong> proving security needs unconditional hardness — implying one-way functions exist, stronger than P ≠ NP, beyond current technique. Breaking needs one constructive algorithm plus a proof it runs fast. Insecurity is constructive; security is asymptomatic. You cannot prove no burglar will open your vault; you can prove this crowbar opens it.</p>
+<p><strong>The three doors to offense:</strong></p>
+<ol>
+<li><strong>The crowbar</strong> — AI + Lean discovers and proves an efficient algorithm for point-factoring or the initial-minors set. &quot;Defensive only&quot; flips overnight. This is Drake&#39;s fear in engineering terms: not a model predicting keys, but a model proving a theorem that <em>is</em> an algorithm.</li>
+<li><strong>Break the proofs, not the math</strong> — find an error in a deployed scheme&#39;s security proof. 2026 precedent: an LLM cryptanalysis benchmark (CryptanalysisBench) found a genuine flaw in KINDI&#39;s published CCA proof and mounted a key-recovery attack on the SpoC cipher — weak NIST-candidate primitives, not secp256k1, but the mechanism is the point. Related: Hartmann–Kiltz show ECDSA&#39;s proof story has known soft spots.</li>
+<li><strong>Sharpen the conjecture</strong> — formalizing folk conjectures precisely is often what makes them attackable or refutable. The initial-minors line is the live example: formalized with the efficiency quantifier explicit, experiments then hit the real object instead of the prose.</li>
+</ol>
+<p><strong>The subtle middle ground:</strong> AI provers compressed an 8-month human verification of curve25519-dalek to 11 hours for ~$467 (kernel-checked — soundness does not depend on the AI having guessed right). Every proof is checked; only the statements remain human judgment. The tools are neutral; the statements choose sides.</p>
+<hr>
+<h2>8. The parallel: matrix multiplication&#39;s 2026 breakthroughs</h2>
+<p><strong>The race:</strong> cost of multiplying two n×n matrices = O(n^ω). Naive ω = 3; floor ω ≥ 2 (must write n² outputs); conjectured ω = 2.</p>
+<table>
+<thead>
+<tr>
+<th>Year</th>
+<th>Bound</th>
+<th>Who</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1969</td>
+<td>2.8074</td>
+<td>Strassen (7 multiplications instead of 8)</td>
+</tr>
+<tr>
+<td>1990</td>
+<td>2.3755</td>
+<td>Coppersmith–Winograd — record for 20 years</td>
+</tr>
+<tr>
+<td>2010–2025</td>
+<td>2.3737 → 2.371339</td>
+<td>Stothers, V. Williams, Le Gall, Alman, Duan–Wu–Zhou — fourth-decimal era</td>
+</tr>
+<tr>
+<td>Aug 2026</td>
+<td>2.371177</td>
+<td>Dupont et al. + <strong>AlphaEvolve</strong> — first record moved by an AI agent</td>
+</tr>
+<tr>
+<td>Oct 6, 2026</td>
+<td>2.37115924</td>
+<td>Zadeh — with an exact, independently checkable certificate</td>
+</tr>
+<tr>
+<td>Oct 2026</td>
+<td>2.371055 (every field)</td>
+<td>OpenAI math release</td>
+</tr>
+<tr>
+<td><strong>Oct 2, 2026</strong></td>
+<td><strong>≤ 9/4 = 2.25 (over ℂ)</strong></td>
+<td><strong>OpenAI math release — new technique, unrefereed</strong></td>
+</tr>
+</tbody></table>
+<p><strong>Why it is impressive:</strong> every improvement since 1990 used the laser method on Coppersmith–Winograd tensors — and a 2015 barrier theorem (Ambainis–Filmus–Le Gall) <em>proved</em> that road cannot reach ~2.307. The 9/4 claim uses a different mechanism entirely (shared-leg entropy inequality on polynomial-multiplication tensors, feeding Strassen&#39;s asymptotic spectrum) — past the wall, by not using the road. In fraction-of-remaining-gap terms: 1990–2025 closed ~1.1% of the distance to ω = 2; the claim closes ~33% — a bigger single leap than Strassen&#39;s own discovery.</p>
+<p><strong>The caveats:</strong> complex numbers only; Lean-formalized but unrefereed (the release already retracted 3 manuscripts elsewhere); galactic constants — no computer will ever run it.</p>
+<p><strong>The pile-on:</strong> Zadeh&#39;s certified witness (Oct 6); Uznański&#39;s rectangular extension (Oct 7) with real consequences (shortest paths O(n^2.4999)) — a paper whose <em>entire writeup was produced by GPT-6.1</em>, human-vouched. Five days from claim to follow-up. Practical lane separately: AlphaEvolve&#39;s 4×4 in 48 multiplications (first char-0 improvement in 56 years), rationalized and optimized into shippable form (Sept 2026); Laderman&#39;s 1976 3×3 proven optimal by Lean-checked computer search.</p>
+<p><strong>Relevance to the Drake debate:</strong> ω appears by name in the ECDLP attack papers as the &quot;linear algebra constant.&quot; A 2.25 threatens nothing directly (polynomial-speedup story; the 2^128 wall is exponential). But the <em>methodology</em> — AI + Lean producing landmark-class unrefereed proofs in algebra within days — is precisely the mechanism Drake fears pointed at discrete logs. Matrix multiplication was present in the OpenAI release; cryptography was absent. The crypto world watched a machine land in the neighboring field and asked the obvious question.</p>
+<hr>
+<h2>9. P vs NP and the complexity ladder</h2>
+<p><strong>Plainly:</strong> P = problems where <em>finding</em> the answer is easy; NP = problems where <em>checking</em> a proposed answer is easy. P vs NP asks whether every easy-to-check problem is also easy-to-solve. Checking a finished Sudoku takes minutes; solving a blank one takes hours — is that gap a law of nature or our ignorance? Open since 1971 (Cook, Levin); a Clay Millennium problem; three proven proof-barriers have each ruled out whole styles of attack.</p>
+<p><strong>The crypto nuances (both directions matter):</strong></p>
+<ol>
+<li><strong>A break of Bitcoin would not settle P vs NP.</strong> Discrete log lives in NP ∩ co-NP — the &quot;quiet middle class&quot; where both yes- and no-answers are efficiently verifiable — not among the maximally-hard NP-complete problems. (If discrete log were NP-complete, it would imply NP = co-NP — a famous &quot;too good to be true&quot; signal.)</li>
+<li><strong>Proving P ≠ NP would not secure Bitcoin.</strong> It only says <em>some</em> checkable problems are hard; it does not say <em>this one</em> is.</li>
+<li><strong>The ladder runs strictly upward:</strong> P ≠ NP &lt; one-way functions exist &lt; &quot;this specific curve is safe.&quot; Proving secp256k1 secure would climb past the first two rungs; nobody can currently climb the first.</li>
+<li><strong>The precedent that keeps cryptographers humble:</strong> primality testing lived in that same quiet middle class for decades — until 2002 (Agrawal–Kayal–Saxena), when it was shown to be in P after all. The middle class has form.</li>
+</ol>
+<hr>
+<h2>10. Practicality scoreboard, as of 2026-10-10</h2>
+<p><strong>Classical compute:</strong> No demonstrated break. Generic record ~117 bits (2016, months of FPGAs); secp256k1-specific record is a 129-bit <em>interval</em> (2025, GPU kangaroo) — only works on keys already restricted to a narrow range. Every 8 bits ≈ 16× work: the gap from 117-bit record to 2^128 is a factor of ~10^21 in work.</p>
+<p><strong>Implementation (the actual historical damage):</strong> The guide calls the ECDSA nonce &quot;the most dangerous variable in all of cryptography&quot; (Ch 10.5). PS3 (2010, one fixed nonce for every signature); Android wallets (2013, SecureRandom bug); Blockchain.info (2014). The 2019 &quot;Biased Nonce Sense&quot; study (Breitner–Heninger) scanned ~975M Bitcoin signatures and recovered <strong>302 private keys</strong> from defective nonces, at ~38 CPU-years — real stolen keys, zero damage to the math. Modern wallets use deterministic nonces (RFC 6979: k = HMAC-SHA256(d, z); BIP340&#39;s tagged-hash variant), removing the RNG-failure class entirely.</p>
+<p><strong>AI + proofs:</strong> OpenAI&#39;s ~719 results — zero cryptographic. CryptanalysisBench (2026): frontier LLMs produce novel attacks on weak/scaled-down primitives (SpoC key recovery; KINDI proof flaw) — not on secp256k1-strength objects. CryptoProver: 8-month human verification of curve25519-dalek compressed to 11.4 hours for ~$467. CipherBank (ACL 2025): classical ciphers only; the &quot;0% on modern crypto&quot; claim in circulation misstates its scope.</p>
+<p><strong>Quantum (the proven-in-principle threat):</strong> 2026 was a resource-estimate arms race. The number that matters is <em>logical</em> (error-corrected) qubits:</p>
+<ul>
+<li>Google (Mar 2026): ≤1,175–1,450 logical, &lt;500k physical (superconducting), minutes per attack, disclosed via a zero-knowledge proof (v2 patched a soundness bug in its own ZK evidence).</li>
+<li>Luo et al. (Jul 2026, China): 835 logical — narrowest ever — but ~20× more gates.</li>
+<li>Ethereum Foundation / Theta Labs / StarkWare collab (Sep 10, 2026): 1,151 logical for the point-addition core — halved Google&#39;s combined resource score.</li>
+<li>IonQ (Sep 2026): first full-stack trapped-ion blueprint — 19,397 physical qubits, ~26 days per attempt, ~63% modeled success, rigorous lower bound 40.7%.</li>
+<li>Reality check: today&#39;s best machines ~100 <em>logical</em> qubits vs. 1,200–2,300 needed. The &quot;Brace for impact&quot; challenge ladder (2025) sketches a 2027–2033 window <em>under explicit assumptions</em>; Google&#39;s public migration target is 2029. The bottleneck for defense is governance — changing a live chain&#39;s cryptography is slower than improving circuits.</li>
+</ul>
+<p><strong>Threat ranking, honestly stated:</strong> implementation bugs (live now), quantum-in-years, AI-math as the wildcard that could reorder the list.</p>
+<hr>
+<h2>11. How to judge the next claim</h2>
+<p>The five-question checklist:</p>
+<ol>
+<li><strong>Exact target?</strong> Full-strength secp256k1 key, a toy curve, or a key known to live in a small range? (The 129-bit kangaroo record is not a break of real keys.)</li>
+<li><strong>What&#39;s broken?</strong> The curve math, a scheme&#39;s security proof, an implementation, or a nonce? Different blast radii.</li>
+<li><strong>Full cost, including success probability?</strong> &quot;Polynomial&quot; can still mean 2^128 at 256 bits; the 2026 initial-minors paper is the cautionary tale (polynomial for fixed defect; the defect must grow).</li>
+<li><strong>Checked against what?</strong> Lean-kernel-checked? Refereed? Independently reproduced? (OpenAI&#39;s drop: Lean-checked statements, unrefereed, 3 retracted.)</li>
+<li><strong>Who says so, and who gains?</strong> Matters more, not less, when results are withheld.</li>
+</ol>
+<p>Applied to this week: Drake&#39;s warning passes #1 (correct target: exposed public keys), fails #3 as a <em>claim</em> (no algorithm, no cost — explicitly a prior, which he says himself). That is why it reads as either sober or FUD depending on your priors — it is a bet on Doors 1–3 of §7, not a report of a break.</p>
+<p><strong>Interpretation scale:</strong></p>
+<table>
+<thead>
+<tr>
+<th>New result</th>
+<th>Appropriate reading</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Machine-checked primality, order, group-law fact</td>
+<td>Better assurance of foundational facts; not an attack</td>
+</tr>
+<tr>
+<td>Correctness proof for a library routine</td>
+<td>Better assurance for that routine</td>
+</tr>
+<tr>
+<td>Improved generic-algorithm arithmetic (e.g., the 2026 EDS/BSGS work)</td>
+<td>Concrete progress; constant-factor, not asymptotic collapse</td>
+</tr>
+<tr>
+<td>Polynomial identity or small-instance experiment</td>
+<td>Research seed; cryptographic scaling unestablished</td>
+</tr>
+<tr>
+<td>A valid weakness in a signature-security assumption</td>
+<td>Reassess the affected scheme; check whether an efficient attack follows</td>
+</tr>
+<tr>
+<td>Independently validated practical method for full-strength public-key recovery</td>
+<td>A serious break of the curve-based foundation</td>
+</tr>
+<tr>
+<td>Credible large quantum-resource reduction</td>
+<td>Changed planning assumptions; not a hardware demonstration</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>12. What holders should actually do</h2>
+<ul>
+<li><strong>Small holdings:</strong> nothing panic-shaped. Use never-signed addresses where convenient — the public key stays hidden behind its hash (guide Ch 9.6), denying any attacker (classical, quantum, or AI) the starting point. Drake and Buterin endorse the practice while opposing the scramble.</li>
+<li><strong>Large holders / exchanges:</strong> the real bunker-mode audience — cold storage with exposed public keys; 14M+ addresses on the Risq List; ~20,000 Satoshi-linked addresses that any attacker would hit first.</li>
+<li><strong>Industry level:</strong> migration (hash-based / post-quantum signatures) — a governance marathon, not a math sprint. Buterin&#39;s warning stands: botched migrations have lost more money than hacks.</li>
+</ul>
+<hr>
+<h2>13. Study-guide cross-reference</h2>
+<table>
+<thead>
+<tr>
+<th>Master-document section</th>
+<th>Guide material</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>§2 (the math)</td>
+<td>Prologue; Ch 1–3 (clock → prime field); Ch 4 (groups); Ch 6–7 (curves, Hasse, scatter plot); Ch 8 (six parameters, nothing-up-my-sleeve); Ch 9 (key generation, double-and-add, ECDLP, address derivation)</td>
+</tr>
+<tr>
+<td>§3–4 (proven/complexity)</td>
+<td>Ch 5 entire — §5.3 rho, <strong>§5.5 &quot;Why the ECDLP Is Harder&quot; (the factoring-a-point table)</strong>, §5.6 one-way diagram (&gt;10^19 years)</td>
+</tr>
+<tr>
+<td>§5 Route 1</td>
+<td>Extension of §5.5: Semaev&#39;s program is the attempt to invent point-factoring</td>
+</tr>
+<tr>
+<td>§5 Route 4</td>
+<td>Ch 6 → Ch 7 taught in reverse (lifting)</td>
+</tr>
+<tr>
+<td>§7 (defensive only)</td>
+<td>Epilogue: &quot;formal verification is being applied to the libsecp256k1 codebase itself&quot;; §8.3 Steiner transparency box</td>
+</tr>
+<tr>
+<td>§10 (scoreboard)</td>
+<td>Ch 10.5 nonce catastrophe table; §10.6 RFC 6979 (k = HMAC-SHA256(d, z))</td>
+</tr>
+<tr>
+<td>Throughout</td>
+<td>Guide&#39;s anchor sentence (§5.5): <em>&quot;Elliptic curve points have no such structure — there is no notion of &#39;factoring&#39; a point.&quot;</em></td>
+</tr>
+</tbody></table>
+<hr>
+<h2>14. References</h2>
+<p><strong>News week:</strong> CoinDesk (Oct 8) <a href="https://www.coindesk.com/tech/2026/10/08/bitcoin-and-ether-holders-urged-to-prepare-bunker-mode-against-possible-ai-attacks">https://www.coindesk.com/tech/2026/10/08/bitcoin-and-ether-holders-urged-to-prepare-bunker-mode-against-possible-ai-attacks</a> · The Block (Oct 7) <a href="https://www.theblock.co/news/ecosystems/2026-10-07-ethereum-researcher-justin-drake-bunker-mode-planning-private-key-recovery-risk-417954">https://www.theblock.co/news/ecosystems/2026-10-07-ethereum-researcher-justin-drake-bunker-mode-planning-private-key-recovery-risk-417954</a> · Unchained/Yahoo (Oct 8, reactions) <a href="https://tech.yahoo.com/ai/articles/ethereum-researcher-bunker-mode-call-104509255.html">https://tech.yahoo.com/ai/articles/ethereum-researcher-bunker-mode-call-104509255.html</a> · Galaxy (Oct 9) <a href="https://www.galaxy.com/insights/research/openai-math-ai-ecdsa-crypto-security">https://www.galaxy.com/insights/research/openai-math-ai-ecdsa-crypto-security</a> · DiggingBeagle (Oct 8) <a href="https://diggingbeagle.com/articles/ai-math-wallet-private-keys-risk-vs-evidence/">https://diggingbeagle.com/articles/ai-math-wallet-private-keys-risk-vs-evidence/</a></p>
+<p><strong>Classical cryptanalysis:</strong> Semaev 2004 <a href="https://eprint.iacr.org/2004/031">https://eprint.iacr.org/2004/031</a> · Galbraith–Gaudry survey <a href="https://eprint.iacr.org/2015/1022">https://eprint.iacr.org/2015/1022</a> · Amadori–Pintore–Sala <a href="https://eprint.iacr.org/2017/609">https://eprint.iacr.org/2017/609</a> · McGuire–Mueller <a href="https://eprint.iacr.org/2017/1262">https://eprint.iacr.org/2017/1262</a> · Huang–Kosters–Yeo <a href="https://eprint.iacr.org/2015/573">https://eprint.iacr.org/2015/573</a> · Yokoyama et al. (J. Math. Cryptol. 2020) <a href="https://www.degruyterbrill.com/document/doi/10.1515/jmc-2019-0029/html">https://www.degruyterbrill.com/document/doi/10.1515/jmc-2019-0029/html</a> · Caminata–Gorla <a href="https://eprint.iacr.org/2021/1611">https://eprint.iacr.org/2021/1611</a></p>
+<p><strong>Initial minors:</strong> jGCC 2021 <a href="https://arxiv.org/abs/2005.05039">https://arxiv.org/abs/2005.05039</a> · 2023 <a href="https://arxiv.org/abs/2310.04132">https://arxiv.org/abs/2310.04132</a> · Exp. Math. 2025 <a href="https://doi.org/10.1080/10586458.2025.2525844">https://doi.org/10.1080/10586458.2025.2525844</a> · 2026 <a href="https://arxiv.org/abs/2607.09814">https://arxiv.org/abs/2607.09814</a></p>
+<p><strong>Security proofs &amp; barriers:</strong> Shoup 1997 <a href="https://link.springer.com/chapter/10.1007/3-540-69053-0_18">https://link.springer.com/chapter/10.1007/3-540-69053-0_18</a> · Kiltz–Masny–Pan <a href="https://eprint.iacr.org/2016/191">https://eprint.iacr.org/2016/191</a> · Seurin <a href="https://eprint.iacr.org/2012/029">https://eprint.iacr.org/2012/029</a> · Fersch–Kiltz–Poettering <a href="https://dl.acm.org/doi/10.1145/2976749.2978413">https://dl.acm.org/doi/10.1145/2976749.2978413</a> and <a href="https://eprint.iacr.org/2017/890">https://eprint.iacr.org/2017/890</a> · Hartmann–Kiltz <a href="https://eprint.iacr.org/2023/914">https://eprint.iacr.org/2023/914</a></p>
+<p><strong>Formal verification:</strong> KeyAI Lean ECDLP <a href="https://github.com/KeyAIGit/ecdlp-lean-verification">https://github.com/KeyAIGit/ecdlp-lean-verification</a> · Blockstream safegcd <a href="https://blog.blockstream.com/formal-verification-of-the-safegcd-implementation/">https://blog.blockstream.com/formal-verification-of-the-safegcd-implementation/</a> · scalar-mul <a href="https://remix7531.com/post/formal_verification_secp256k1_scalar_mul/">https://remix7531.com/post/formal_verification_secp256k1_scalar_mul/</a> · CryptoProver <a href="https://arxiv.org/abs/2608.00965">https://arxiv.org/abs/2608.00965</a> · CryptanalysisBench <a href="https://arxiv.org/abs/2607.18538">https://arxiv.org/abs/2607.18538</a> · SafeCurves <a href="https://safecurves.cr.yp.to/">https://safecurves.cr.yp.to/</a></p>
+<p><strong>Isogenies &amp; lifting:</strong> Jao–Miller–Venkatesan <a href="https://eprint.iacr.org/2004/312">https://eprint.iacr.org/2004/312</a> · Castryck–Decru (SIDH break) <a href="https://eprint.iacr.org/2022/975">https://eprint.iacr.org/2022/975</a> · Barbulescu–Barcau–Pasol <a href="https://eprint.iacr.org/2024/1758">https://eprint.iacr.org/2024/1758</a> and LATINCRYPT 2025 <a href="https://link.springer.com/chapter/10.1007/978-3-032-06754-8_9">https://link.springer.com/chapter/10.1007/978-3-032-06754-8_9</a></p>
+<p><strong>Quantum:</strong> Google whitepaper <a href="https://eprint.iacr.org/2026/625">https://eprint.iacr.org/2026/625</a> · Chevignard–Fouque–Schrottenloher <a href="https://eprint.iacr.org/2026/280">https://eprint.iacr.org/2026/280</a> · IonQ <a href="https://eprint.iacr.org/2026/1916">https://eprint.iacr.org/2026/1916</a> and <a href="https://www.ionq.com/blog/the-first-full-stack-blueprint-for-breaking-256-bit-elliptic-curve-signatures">https://www.ionq.com/blog/the-first-full-stack-blueprint-for-breaking-256-bit-elliptic-curve-signatures</a> · 835-logical analysis <a href="https://postquantum.com/security-pqc/ecc-secp256k1-835-logical-qubits/">https://postquantum.com/security-pqc/ecc-secp256k1-835-logical-qubits/</a> · Brace for impact <a href="https://arxiv.org/abs/2508.14011">https://arxiv.org/abs/2508.14011</a></p>
+<p><strong>Matrix multiplication:</strong> AlphaEvolve/ω <a href="https://arxiv.org/abs/2608.16884">https://arxiv.org/abs/2608.16884</a> · OpenAI 9/4 family <a href="https://github.com/openai/math">https://github.com/openai/math</a> · Zadeh <a href="https://arxiv.org/html/2610.10593">https://arxiv.org/html/2610.10593</a> · Uznański <a href="https://arxiv.org/html/2610.10494">https://arxiv.org/html/2610.10494</a> · race table <a href="https://en.wikipedia.org/wiki/Computational_complexity_of_matrix_multiplication">https://en.wikipedia.org/wiki/Computational_complexity_of_matrix_multiplication</a> · Dumas et al. <a href="https://arxiv.org/pdf/2609.12027">https://arxiv.org/pdf/2609.12027</a></p>
+<p><strong>Specifications:</strong> BIP340 <a href="https://bips.dev/340/">https://bips.dev/340/</a> · BIP143 <a href="https://bips.dev/143/">https://bips.dev/143/</a> · RFC 6979 <a href="https://www.rfc-editor.org/rfc/rfc6979.html">https://www.rfc-editor.org/rfc/rfc6979.html</a></p>
+    </article>
+  </main>
+</body>
+</html>
