@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<!-- Luma event cover (square). Render at 800x800 CSS, 2x scale -> 1600x1600 PNG:
+     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+       --window-size=800,800 --force-device-scale-factor=2 --virtual-time-budget=5000 \
+       --screenshot="$PWD/preview/luma-cover.png" "file://$PWD/preview/luma-cover.html" -->
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Inter:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#11141b;--panel:#161a23;--line:#2a2f3b;--text:#e6e9ef;--muted:#7d8597;--subtle:#4f5667;
+        --teal:#2bd5b3;--orange:#ffa53e;--purple:#b48aff;--magenta:#ff5fa2}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:800px;height:800px;background:var(--bg);overflow:hidden}
+  body{font-family:'Inter',sans-serif;color:var(--text);position:relative;padding:56px 60px;
+       background:
+         radial-gradient(circle at 78% 46%, rgba(43,213,179,.10), transparent 42%),
+         linear-gradient(var(--line) 1px, transparent 1px) 0 0/40px 40px,
+         linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0/40px 40px,
+         var(--bg);
+       background-blend-mode:normal}
+  body::before{content:"";position:absolute;inset:0;background:var(--bg);opacity:.86;z-index:0}
+  body>*{position:relative;z-index:1}
+  .mono{font-family:'IBM Plex Mono',monospace}
+  .label{font-size:15px;color:var(--teal);letter-spacing:.08em}
+  h1{font-size:76px;font-weight:700;letter-spacing:-.025em;line-height:1;margin-top:18px}
+  h1 span{color:var(--teal)}
+  .sub{font-size:21px;color:var(--muted);margin-top:16px;line-height:1.35}
+  .sub b{color:var(--text);font-weight:500}
+
+  .math{position:absolute;left:60px;right:60px;top:268px;height:300px;border:1px solid var(--line);
+        border-radius:8px;background:rgba(22,26,35,.85);overflow:hidden}
+  .math svg{position:absolute;right:0;top:0}
+  .eq{position:absolute;left:26px;top:24px;font-size:15px;color:var(--muted);line-height:1.9}
+  .eq .big sup{font-size:.55em}
+  .eq .big{font-size:30px;color:var(--text);font-weight:500;line-height:1.3}
+  .eq .k{color:var(--purple)}
+  .eq .o{color:var(--orange)}
+  .pillars{position:absolute;left:26px;bottom:22px;display:flex;gap:10px}
+  .chip{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .chip.m{border-color:var(--teal);color:var(--teal)}
+
+  .chain{position:absolute;left:60px;right:60px;top:600px;display:flex;gap:18px;align-items:stretch}
+  .blk{border-radius:6px;padding:14px 16px;font-family:'IBM Plex Mono',monospace;display:flex;flex-direction:column;justify-content:space-between}
+  .genesis{width:150px;background:linear-gradient(160deg,#2a2f3b,#1d212b);color:var(--subtle)}
+  .genesis b{font-size:18px}
+  .genesis small{font-size:12px}
+  .next{flex:1;border:2px dashed var(--orange);background:rgba(255,165,62,.07);color:var(--orange);
+        box-shadow:0 0 40px rgba(255,165,62,.15)}
+  .next .row{display:flex;justify-content:space-between;align-items:baseline}
+  .next .h{font-size:18px;font-weight:700}
+  .next .tag{font-size:11px;background:var(--orange);color:var(--bg);padding:3px 8px;border-radius:3px;font-weight:700;letter-spacing:.08em}
+  .next .date{font-size:34px;font-weight:700;color:var(--text);margin-top:10px;letter-spacing:-.01em}
+  .next .t{font-size:14px;color:var(--orange);margin-top:4px}
+  .arrow{align-self:center;color:var(--subtle);font-family:'IBM Plex Mono',monospace;font-size:20px}
+
+  .foot{position:absolute;left:60px;right:60px;bottom:40px;display:flex;justify-content:space-between;align-items:center;
+        font-size:14px;color:var(--subtle)}
+  .foot .place{color:var(--muted)}
+  .foot img{height:26px;vertical-align:middle;margin-right:10px}
+</style></head><body>
+  <div class="label mono">// philly-bitdevs.network</div>
+  <h1>Philly <span>BitDevs</span></h1>
+  <p class="sub">A socratic seminar on Bitcoin with a <b>math track</b>.<br>The protocol, and the mathematics that secures it.</p>
+
+  <div class="math">
+    <div class="eq mono">
+      <div class="big">y<sup>2</sup> = x<sup>3</sup> + 7</div>
+      <div>over 𝔽<sub>p</sub>,&nbsp; p = 2<sup>256</sup> − 2<sup>32</sup> − 977</div>
+      <div><span class="k">P</span> = <span class="k">d</span>·<span class="k">G</span>&nbsp;&nbsp;<span style="color:var(--subtle)">// your public key</span></div>
+      <div><span class="o">s</span> = k + e·d&nbsp;&nbsp;<span style="color:var(--subtle)">// schnorr</span></div>
+    </div>
+    <svg id="curve" width="340" height="300" viewBox="0 0 340 300"></svg>
+    <div class="pillars mono">
+      <span class="chip">protocol</span><span class="chip m">math</span><span class="chip">cryptography</span>
+    </div>
+  </div>
+
+  <div class="chain">
+    <div class="blk genesis"><b>#000000</b><small>genesis</small></div>
+    <div class="arrow">→</div>
+    <div class="blk next">
+      <div class="row"><span class="h">#000001 · Inaugural Session</span><span class="tag">MEMPOOL</span></div>
+      <div class="date">Mon · Nov 30, 2026</div>
+    </div>
+  </div>
+
+  <div class="foot mono">
+    <span class="place"><img src="../mim-logo.png" alt="">Philadelphia, PA</span>
+    <span>bitdevs.magicinternetmath.com</span>
+  </div>
+
+<script>
+// Real secp256k1 curve shape over the reals, with P + Q chord construction.
+const svg = document.getElementById('curve'), NS = 'http://www.w3.org/2000/svg';
+const W = 340, H = 300, xmin = -2.6, xmax = 3.4, ymin = -4.2, ymax = 4.2;
+const sx = x => (x - xmin) / (xmax - xmin) * W, sy = y => H - (y - ymin) / (ymax - ymin) * H;
+const el = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; };
+el('line', {x1: 0, x2: W, y1: sy(0), y2: sy(0), stroke: '#2a2f3b'});
+el('line', {x1: sx(0), x2: sx(0), y1: 0, y2: H, stroke: '#2a2f3b'});
+const x0 = -Math.cbrt(7); let upper = [], lower = [];
+for (let i = 0; i <= 400; i++) {
+  const x = x0 + (xmax - x0) * Math.pow(i / 400, 1.6), y = Math.sqrt(Math.max(0, x ** 3 + 7));
+  upper.push([sx(x), sy(y)]); lower.push([sx(x), sy(-y)]);
+}
+const pts = lower.reverse().concat(upper).map(p => p.join(',')).join(' ');
+el('polyline', {points: pts, fill: 'none', stroke: '#2bd5b3', 'stroke-width': 2.5});
+const f = x => Math.sqrt(x ** 3 + 7);
+const P = [-1.7, f(-1.7)], Q = [2, f(2)], m = (Q[1] - P[1]) / (Q[0] - P[0]);
+const x3 = m * m - P[0] - Q[0], y3 = P[1] + m * (x3 - P[0]);
+const L = x => P[1] + m * (x - P[0]);
+el('line', {x1: sx(-2.4), y1: sy(L(-2.4)), x2: sx(3.2), y2: sy(L(3.2)), stroke: '#7d8597', 'stroke-dasharray': '4 4'});
+el('line', {x1: sx(x3), y1: sy(y3), x2: sx(x3), y2: sy(-y3), stroke: '#ffa53e', 'stroke-dasharray': '3 4'});
+const dot = (p, c, label, dx, dy) => {
+  el('circle', {cx: sx(p[0]), cy: sy(p[1]), r: 5.5, fill: c});
+  const t = el('text', {x: sx(p[0]) + dx, y: sy(p[1]) + dy, fill: c, 'font-family': 'IBM Plex Mono', 'font-size': 14, 'font-weight': 700});
+  t.textContent = label;
+};
+dot(P, '#b48aff', 'P', -6, -12);
+dot(Q, '#b48aff', 'Q', -22, 4);
+dot([x3, y3], '#7d8597', '', 0, 0);
+dot([x3, -y3], '#ffa53e', 'P+Q', -48, 26);
+</script>
+</body></html>
