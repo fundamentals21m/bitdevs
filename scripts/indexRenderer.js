@@ -18,12 +18,15 @@ const RESOURCE_COUNT = document.getElementById('resource-count');
 const ABOUT_HOST = document.getElementById('about-content');
 
 const STATIC_ABOUT =
-  'Philly BitDevs is a monthly socratic seminar on Bitcoin protocol research. ' +
-  'We read the bitcoindev mailing list, dissect BIPs, and argue about mempool policy. ' +
-  'Hybrid (in-person + online) once a venue is set.\n\n' +
-  'If you run a node, follow Bitcoin Optech, or maintain your own setup — you\'ll find your people here. ' +
-  'No slides. No sponsors. No-frills socratic seminar in the spirit of the original ' +
-  '[BitDevs NYC](https://bitdevs.org/).';
+  'Philly BitDevs is a socratic seminar on Bitcoin with a math track. ' +
+  'Every BitDevs takes on the strengths of its hosts. Ours is mathematics and cryptography.\n\n' +
+  'Conviction in Bitcoin rests on two pillars. The **protocol pillar** covers the bitcoindev mailing list, ' +
+  'BIPs, Script, mempool policy and soft-fork debates. The **math pillar** covers modular arithmetic, ' +
+  'finite fields, elliptic curves and secp256k1, hash functions, ECDSA, Schnorr and MuSig2. ' +
+  'We work through both so you can check Bitcoin\'s security claims yourself instead of taking them on faith.\n\n' +
+  '"Don\'t trust, verify" means being able to follow the proof. No PhD required. ' +
+  'Math isn\'t hard; it just takes time, and it goes faster in a room full of people working the same problems.\n\n' +
+  'In the spirit of the original [BitDevs NYC](https://bitdevs.org/).';
 
 function escapeHtml(s) {
   return String(s ?? '')
