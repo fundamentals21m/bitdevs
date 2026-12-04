@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<!--
+  SHRINCS: a complete resource. Standalone page in the /content/ terminal theme.
+  Sources (read in full, Dec 3 2026): delvingbitcoin.org/t/2158 (SHRINCS) and /t/2355 (SHRIMPS);
+  github.com/SHRINCS/shrincs-bip @ ab78e53 (SHRINCS.md, leaf-version-0xC2.mediawiki, docs/state.md);
+  github.com/SHRINCS/Security-Analysis README. Numbers on this page trace to those files.
+  Calculator script: /content/shrincs/shrincs.js (CSP forbids inline scripts).
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self';
+    style-src 'self' https://fonts.googleapis.com 'unsafe-inline';
+    font-src 'self' https://fonts.gstatic.com;
+    img-src 'self' data:;
+    frame-ancestors 'none';
+    base-uri 'self';
+  ">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2311141b'/><text y='.85em' x='50%25' text-anchor='middle' font-size='80' fill='%232bd5b3'>⛓</text></svg>">
+  <title>SHRINCS: Hash-Based Post-Quantum Signatures for Bitcoin · philly-bitdevs</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Philly BitDevs">
+  <meta property="og:url" content="https://bitdevs.magicinternetmath.com/content/shrincs">
+  <meta property="og:title" content="SHRINCS: Hash-Based Post-Quantum Signatures for Bitcoin · Philly BitDevs">
+  <meta property="og:description" content="A complete guide to SHRINCS: the math from hash chains to SPHINCS+, how the stateful and stateless paths combine under one key, signature sizes and costs, state management, security, the tapscript soft-fork draft, and the open debates.">
+  <meta property="og:image" content="https://bitdevs.magicinternetmath.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SHRINCS: Hash-Based Post-Quantum Signatures for Bitcoin · Philly BitDevs">
+  <meta name="twitter:description" content="A complete guide to SHRINCS: the math from hash chains to SPHINCS+, how the stateful and stateless paths combine under one key, signature sizes and costs, state management, security, the tapscript soft-fork draft, and the open debates.">
+  <meta name="twitter:image" content="https://bitdevs.magicinternetmath.com/og-image.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #11141b; --bg-2: #181c25; --bg-3: #20252f; --line: #2a2f3b;
+      --text: #e6e9ef; --muted: #7d8597; --teal: #2bd5b3; --orange: #ffa53e;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 16px; line-height: 1.7; }
+    main { max-width: 960px; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
+    .tx-header { font-size: 0.7rem; color: var(--muted); margin-bottom: 1rem; }
+    main h1 { font-size: clamp(1.7rem, 4.5vw, 2.5rem); line-height: 1.25; margin: 0 0 1rem; padding-bottom: 1rem; }
+    main h2 { font-size: 1.35rem; margin: 3.2rem 0 1rem; scroll-margin-top: 80px; }
+    main h3 { font-size: 1.05rem; margin: 2rem 0 0.6rem; }
+    .updated { font-size: 0.8rem; color: var(--orange); margin: 0 0 1.5rem; }
+    .lead { font-size: 1.02rem !important; color: #ffffff; }
+
+    .toc { background: #0d1419; border: 1px solid #1b3934; border-radius: 6px; padding: 1rem 1.4rem; margin: 1.5rem 0 2rem; }
+    .toc ol { margin: 0.3rem 0 0; padding-left: 1.4rem; columns: 2; column-gap: 2rem; }
+    .toc li { margin: 0.15rem 0; break-inside: avoid; }
+    .toc .label { font-size: 0.72rem; letter-spacing: 0.1em; color: var(--muted); }
+
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; margin: 1.5rem 0; }
+    .stat { background: #0d1419; border: 1px solid #1b3934; border-top: 3px solid var(--teal); border-radius: 6px; padding: 0.9rem 1rem; }
+    .stat.hot { border-top-color: var(--orange); }
+    .stat .v { font-size: 1.45rem; font-weight: 700; color: var(--teal); line-height: 1.2; }
+    .stat.hot .v { color: var(--orange); }
+    .stat .k { font-size: 0.74rem; color: var(--muted); line-height: 1.45; margin-top: 0.3rem; }
+
+    .callout { border-left: 3px solid var(--orange); background: rgba(255, 165, 62, 0.07); padding: 0.8rem 1.1rem; margin: 1.3rem 0; border-radius: 0 6px 6px 0; }
+    .callout.teal { border-left-color: var(--teal); background: rgba(43, 213, 179, 0.06); }
+    .callout p { margin: 0.3rem 0; }
+    .callout .tag { font-size: 0.7rem; letter-spacing: 0.12em; color: var(--orange); }
+    .callout.teal .tag { color: var(--teal); }
+
+    .formula { font-size: 0.98rem; background: #05080b; border: 1px solid #2a5f55; border-left: 4px solid var(--orange); border-radius: 6px; padding: 0.8rem 1.1rem; margin: 1rem 0; color: #7dffe0; white-space: normal; line-height: 1.6; }
+
+    figure.diagram { margin: 1.5rem 0; background: #0a0f13; border: 1px solid #1b3934; border-radius: 6px; padding: 1rem; }
+    figure.diagram svg { display: block; width: 100%; height: auto; }
+    figure.diagram figcaption { font-size: 0.75rem; color: var(--muted); padding-top: 0.6rem; }
+
+    .calc { background: #0d1419; border: 1px solid #2a5f55; border-radius: 8px; padding: 1.2rem 1.3rem; margin: 1.5rem 0; }
+    .calc label { display: block; font-size: 0.85rem; margin-bottom: 0.4rem; }
+    .calc input[type=range] { width: 100%; accent-color: #2bd5b3; }
+    .calc .row { display: grid; grid-template-columns: 13rem 1fr 6.5rem; gap: 0.7rem; align-items: center; margin: 0.45rem 0; font-size: 0.8rem; }
+    .calc .bar { height: 14px; background: #1b3934; border-radius: 3px; overflow: hidden; }
+    .calc .bar span { display: block; height: 100%; background: var(--teal); }
+    .calc .bar span.o { background: var(--orange); }
+    .calc .bar span.m { background: #6f8f89; }
+    .calc .num { text-align: right; color: #ffffff; }
+    .calc .note { font-size: 0.74rem; color: var(--muted); margin-top: 0.7rem; }
+    .calc noscript { font-size: 0.8rem; color: var(--orange); }
+
+    .qs li { margin: 0.5rem 0; }
+    .src li { margin: 0.35rem 0; font-size: 0.85rem; }
+    dl.gloss { margin: 0; }
+    dl.gloss dt { color: var(--teal); font-weight: 600; margin-top: 0.8rem; }
+    dl.gloss dd { margin: 0.1rem 0 0 1.2rem; font-size: 0.9rem; color: #c9dcd7; }
+
+    @media (max-width: 760px) {
+      .stats { grid-template-columns: 1fr 1fr; }
+      .toc ol { columns: 1; }
+      .calc .row { grid-template-columns: 1fr 5.5rem; }
+      .calc .row .bar { grid-column: 1 / -1; grid-row: 2; }
+    }
+  </style>
+  <link rel="stylesheet" href="/styles/site-chrome.css">
+  <link rel="stylesheet" href="/styles/terminal.css">
+</head>
+<body>
+<nav class="site-bar">
+  <div class="site-left">
+    <a class="site-logo-link" href="https://magicinternetmath.com" title="Magic Internet Math"><img class="site-logo" src="/mim-logo.png" alt="Magic Internet Math" width="28" height="28"></a>
+    <a class="site-brand" href="/"><span class="pre">~/</span>philly-bitdevs<span class="post">.network</span></a>
+  </div>
+  <a class="site-back" href="/#transactions">← all resources</a>
+</nav>
+<main>
+  <div class="tx-header">// reference · shrincs</div>
+  <h1>SHRINCS: Hash-Based Post-Quantum Signatures for Bitcoin</h1>
+  <p class="updated">current as of Dec 3, 2026 · spec draft <a href="https://github.com/SHRINCS/shrincs-bip/tree/ab78e53e09736576adc53a76a0e6aa0efbc8b6b7">shrincs-bip@ab78e53</a> · everything here is a draft and may change</p>
+
+  <p class="lead">SHRINCS (“Shrunken SPHINCS”) is a proposed post-quantum signature scheme for Bitcoin that relies only on SHA-256. One public key carries two ways to sign: a small <b>stateful</b> signature for the device that created the key, and a large <b>stateless</b> signature that works from a seed backup. You get small signatures in normal use without the risk that losing your state locks or burns your coins.</p>
+
+  <div class="stats">
+    <div class="stat"><div class="v">48 B</div><div class="k">public key<br>(Schnorr: 32 B)</div></div>
+    <div class="stat"><div class="v">548 B</div><div class="k">smallest stateful signature<br>in the current draft</div></div>
+    <div class="stat hot"><div class="v">5,777 B</div><div class="k">stateless signature<br>(backup path, constant)</div></div>
+    <div class="stat"><div class="v">SHA-256</div><div class="k">the only cryptographic<br>assumption</div></div>
+  </div>
+
+  <div class="callout">
+    <p class="tag">READ THIS FIRST · “324 BYTES” VS 548 BYTES</p>
+    <p>SHRINCS was introduced in December 2025 as “324-byte stateful post-quantum signatures.” The current draft specification uses different parameters, and its smallest stateful signature is <b>548 bytes</b>. Both numbers are correct for their parameter sets; <a href="#sizes">section 6</a> explains the difference. If you see “324 bytes” quoted, it refers to the original proposal.</p>
+  </div>
+
+  <nav class="toc" aria-label="Contents">
+    <div class="label">CONTENTS</div>
+    <ol>
+      <li><a href="#why">Why Bitcoin needs this</a></li>
+      <li><a href="#chains">Hash chains and one-time signatures</a></li>
+      <li><a href="#trees">Merkle trees, XMSS and the state problem</a></li>
+      <li><a href="#sphincs">SPHINCS+ / SLH-DSA: stateless signing</a></li>
+      <li><a href="#shrincs">SHRINCS: both under one key</a></li>
+      <li><a href="#sizes">Signature sizes (with calculator)</a></li>
+      <li><a href="#cost">Signing and verification cost</a></li>
+      <li><a href="#state">Managing state safely</a></li>
+      <li><a href="#security">How secure is it?</a></li>
+      <li><a href="#bitcoin">Putting it into Bitcoin</a></li>
+      <li><a href="#related">Related work: SHRIMPS, Liquid, hardware</a></li>
+      <li><a href="#debates">Open questions and debates</a></li>
+      <li><a href="#timeline">Timeline</a></li>
+      <li><a href="#glossary">Glossary</a></li>
+      <li><a href="#discuss">Discussion questions</a></li>
+      <li><a href="#sources">Sources</a></li>
+    </ol>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <h2 id="why">1. Why Bitcoin needs this</h2>
+  <p>Every Bitcoin signature today, ECDSA or Schnorr, rests on the elliptic-curve discrete log problem on secp256k1. A large enough quantum computer running <b>Shor’s algorithm</b> solves that problem in polynomial time, which would let an attacker compute a private key from a public key. Nobody knows when, or whether, such a machine will exist. The draft BIP’s position is that “migration under duress is far riskier than proactive preparation.”</p>
+  <p>Post-quantum signature families each rest on some problem a quantum computer is not known to solve:</p>
+  <table>
+    <tr><th>Family</th><th>Example</th><th>Security rests on</th><th>Signature size</th></tr>
+    <tr><td>Lattice</td><td>ML-DSA-44 (Dilithium)</td><td>hash functions + module-lattice problems</td><td>2,420 B (+1,312 B key)</td></tr>
+    <tr><td>Hash-based, stateless</td><td>SLH-DSA-SHA2-128s (SPHINCS+)</td><td>hash functions only</td><td>7,856 B</td></tr>
+    <tr><td>Hash-based, stateful + stateless</td><td><b>SHRINCS</b> (draft)</td><td>SHA-256 only</td><td>548–4,619 B stateful, 5,777 B stateless</td></tr>
+  </table>
+  <p>Hash-based schemes are the most conservative choice: if SHA-256 breaks, Bitcoin’s proof of work and Merkle trees are already in trouble, so SHRINCS adds no new assumption. The cost is size, and that is the problem SHRINCS is built to shrink. In the draft’s words, Bitcoin outputs “may remain unspent for long periods, making conservative cryptographic assumptions particularly valuable.”</p>
+
+  <!-- ===================================================================== -->
+  <h2 id="chains">2. Hash chains and one-time signatures</h2>
+  <p>Everything in SHRINCS is built from one idea: a hash function is easy to compute forward and infeasible to run backward.</p>
+
+  <h3>Lamport: one bit per secret</h3>
+  <p>Pick two random secrets for every bit of the message digest, and publish their hashes as the public key. To sign, reveal one secret per bit (the “0” secret or the “1” secret). Anyone can hash the revealed secrets and compare. The scheme is secure, but signing a 256-bit digest reveals 256 secrets, which makes signatures many kilobytes.</p>
+
+  <h3>Winternitz: one chain per digit</h3>
+  <p>Winternitz (WOTS) signs several bits at once. Split the digest into digits of <i>b</i> bits. For each digit, keep a secret <code>sk</code> and publish the end of a hash chain of length 2<sup>b</sup>−1:</p>
+  <figure class="diagram">
+    <svg viewBox="0 0 860 170" role="img" aria-label="A Winternitz hash chain with 16 positions. The secret key is at position 0 and the public key at position 15. To sign the digit 6, the signer reveals position 6; the verifier hashes 9 more times and must reach the public key.">
+      <g font-family="IBM Plex Mono, monospace" font-size="13">
+        <rect x="10" y="50" width="86" height="40" rx="5" fill="#0d1419" stroke="#ffa53e"/>
+        <text x="53" y="75" fill="#ffa53e" text-anchor="middle">sk = x₀</text>
+        <rect x="380" y="50" width="96" height="40" rx="5" fill="#0d1419" stroke="#2bd5b3" stroke-width="2"/>
+        <text x="428" y="75" fill="#2bd5b3" text-anchor="middle">x₆ (sig)</text>
+        <rect x="750" y="50" width="100" height="40" rx="5" fill="#0d1419" stroke="#e6e9ef"/>
+        <text x="800" y="75" fill="#e6e9ef" text-anchor="middle">pk = x₁₅</text>
+        <line x1="96" y1="70" x2="380" y2="70" stroke="#6f8f89" stroke-width="2"/>
+        <polygon points="380,70 370,65 370,75" fill="#6f8f89"/>
+        <line x1="476" y1="70" x2="750" y2="70" stroke="#2bd5b3" stroke-width="2" stroke-dasharray="6 4"/>
+        <polygon points="750,70 740,65 740,75" fill="#2bd5b3"/>
+        <text x="238" y="40" fill="#6f8f89" text-anchor="middle">signer hashes 6 times</text>
+        <text x="613" y="40" fill="#2bd5b3" text-anchor="middle">verifier hashes 15 − 6 = 9 times</text>
+        <text x="430" y="130" fill="#c9dcd7" text-anchor="middle">to sign the 4-bit digit 6: reveal x₆ = H⁶(sk); valid if H⁹(x₆) = pk</text>
+        <text x="430" y="155" fill="#6f8f89" text-anchor="middle">anyone can move a value forward along the chain, so a checksum must stop them</text>
+      </g>
+    </svg>
+    <figcaption>One Winternitz chain with 4-bit digits (16 positions). SHRINCS uses 4-bit chains in both components.</figcaption>
+  </figure>
+  <p>The catch is visible in the diagram: anyone who sees <code>x₆</code> can hash it once and get <code>x₇</code>, a valid signature for the digit 7. Classic WOTS stops this with a <b>checksum</b>: it also signs the sum of (2<sup>b</sup>−1 − digit) over all digits. Raising any message digit lowers that sum, and lowering a checksum digit would mean running a hash backward. SLH-DSA, and the stateless path of SHRINCS, sign a 128-bit digest with 32 message chains plus 3 checksum chains (35 × 16 B = 560 B).</p>
+
+  <h3>WOTS+C: grind instead of checksum</h3>
+  <p>The stateful path of SHRINCS uses <b>WOTS+C</b>, a variant that drops the checksum chains. The signer tries a counter value until the message digits add up to a fixed target, which is 240 for 32 chains of 4 bits (32 × 15 / 2). The verifier rejects any digest that doesn’t hit the target, so a forger can’t raise digits without lowering others. The result is 32 chains × 16 B = 512 B plus a 2-byte counter, and about 8% smaller signatures than plain WOTS on this path (draft rationale).</p>
+  <div class="callout teal">
+    <p class="tag">WHY “ONE-TIME”</p>
+    <p>A WOTS key reveals a different point on each chain for each message. Sign two different messages and the attacker learns positions further back on some chains, and can mix them into a signature on a third message. <b>A WOTS key must sign only once.</b> Every hard problem in this page, from state to backups, follows from that rule.</p>
+  </div>
+
+  <!-- ===================================================================== -->
+  <h2 id="trees">3. Merkle trees, XMSS and the state problem</h2>
+  <p>A one-time key isn’t much use for a wallet. <b>XMSS</b> fixes that by making many WOTS keys and committing to all of them with a Merkle tree. The public key is the root. A signature is one WOTS signature plus the <b>authentication path</b> (the sibling hashes from that leaf up to the root).</p>
+  <p>The signer must never use a leaf twice, so it has to remember a counter: the number of leaves already used. That counter is the <b>state</b>. XMSS is called <b>stateful</b>, and it is dangerous for the same reason: restore an old backup, or run the same key on two devices, and the counter can repeat.</p>
+
+  <h3>Unbalanced XMSS: small first signatures</h3>
+  <p>In a balanced tree of depth <i>d</i>, every signature carries <i>d</i> sibling hashes. SHRINCS observes that a Bitcoin key usually signs once or twice, so it puts leaves on a lopsided tree: the first leaf one step from the root, the second two steps, and so on.</p>
+  <figure class="diagram">
+    <svg viewBox="0 0 860 300" role="img" aria-label="An unbalanced Merkle tree leaning left. Leaf 1 hangs one level below the root, leaf 2 two levels down, leaf 3 three levels down. Signature number q carries q sibling hashes, so each signature is 16 bytes larger than the one before.">
+      <g font-family="IBM Plex Mono, monospace" font-size="13">
+        <line x1="430" y1="40" x2="320" y2="100" stroke="#2a5f55" stroke-width="2"/>
+        <line x1="430" y1="40" x2="560" y2="100" stroke="#2a5f55" stroke-width="2"/>
+        <line x1="320" y1="100" x2="220" y2="160" stroke="#2a5f55" stroke-width="2"/>
+        <line x1="320" y1="100" x2="440" y2="160" stroke="#2a5f55" stroke-width="2"/>
+        <line x1="220" y1="160" x2="130" y2="220" stroke="#2a5f55" stroke-width="2"/>
+        <line x1="220" y1="160" x2="320" y2="220" stroke="#2a5f55" stroke-width="2"/>
+        <circle cx="430" cy="40" r="20" fill="#0d1419" stroke="#2bd5b3" stroke-width="2"/>
+        <text x="430" y="45" fill="#2bd5b3" text-anchor="middle">root</text>
+        <circle cx="320" cy="100" r="12" fill="#0d1419" stroke="#6f8f89"/>
+        <circle cx="220" cy="160" r="12" fill="#0d1419" stroke="#6f8f89"/>
+        <rect x="510" y="85" width="100" height="30" rx="4" fill="#0d1419" stroke="#ffa53e" stroke-width="2"/>
+        <text x="560" y="105" fill="#ffa53e" text-anchor="middle">leaf · sig 1</text>
+        <rect x="390" y="145" width="100" height="30" rx="4" fill="#0d1419" stroke="#ffa53e"/>
+        <text x="440" y="165" fill="#ffa53e" text-anchor="middle">leaf · sig 2</text>
+        <rect x="270" y="205" width="100" height="30" rx="4" fill="#0d1419" stroke="#ffa53e"/>
+        <text x="320" y="225" fill="#ffa53e" text-anchor="middle">leaf · sig 3</text>
+        <text x="130" y="225" fill="#6f8f89" text-anchor="middle">…deeper</text>
+        <text x="640" y="105" fill="#c9dcd7">1 sibling hash in the path</text>
+        <text x="520" y="165" fill="#c9dcd7">2 sibling hashes</text>
+        <text x="400" y="225" fill="#c9dcd7">3 sibling hashes</text>
+        <text x="430" y="280" fill="#6f8f89" text-anchor="middle">signature q carries q × 16-byte hashes: cheap first spends, growing cost for reuse</text>
+      </g>
+    </svg>
+    <figcaption>Unbalanced XMSS (UXMSS). In the draft, each further signature adds 16 or 17 bytes.</figcaption>
+  </figure>
+  <p>The current draft generalizes this into <b>FXMSS</b> (“flexible XMSS”). The verifier doesn’t care about the tree’s shape: it only recomputes the root from one leaf and its path. Signers choose a shape when they create the key:</p>
+  <table>
+    <tr><th>Shape</th><th>Budget</th><th>Signature size</th><th>Intended for</th></tr>
+    <tr><td>UXMSS (unbalanced), depth up to 255</td><td>up to 256 signatures</td><td>small, grows with use</td><td>personal wallets, single-use keys, cooperative signing</td></tr>
+    <tr><td>BXMSS (balanced), depth up to 64</td><td>2<sup>depth</sup> (e.g. 2<sup>20</sup> ≈ 1M)</td><td>larger, constant</td><td>address reuse, Layer 2 protocols, persistent identity</td></tr>
+  </table>
+
+  <!-- ===================================================================== -->
+  <h2 id="sphincs">4. SPHINCS+ / SLH-DSA: stateless signing</h2>
+  <p>SPHINCS+, standardized by NIST as <b>SLH-DSA</b> (FIPS 205), removes the state by making the tree astronomically large and picking a leaf from the message hash. Two pieces make that work:</p>
+  <ul>
+    <li><b>FORS</b> (“forest of random subsets”), a few-time signature: the message digest picks one leaf in each of <i>k</i> small trees. Reusing a FORS key a few times is safe, unlike WOTS.</li>
+    <li>A <b>hypertree</b>: <i>d</i> layers of XMSS trees, each signing the root of the layer below, down to the FORS key at the bottom. The keys deep in the hypertree are derived on demand, so nothing has to be remembered.</li>
+  </ul>
+  <p>Because leaves are picked pseudo-randomly, a collision only becomes likely after a huge number of signatures. That number is the <b>signature budget</b>. Standard SLH-DSA allows 2<sup>64</sup> signatures per key. SHRINCS uses a non-standard parameter set with a budget of 2<sup>40</sup> (about 1.1 trillion), which cuts the signature from 7,856 to 5,776 bytes, 26% smaller. Its parameters: hypertree of <i>d</i> = 5 layers of height <i>h′</i> = 9 (<i>h</i> = 45), <i>k</i> = 10 FORS trees of height <i>a</i> = 13, 4-bit Winternitz chains.</p>
+  <div class="formula">5,776 B = 16 (randomizer) + 2,240 (FORS: 10 × 14 × 16) + 3,520 (hypertree: 5 × (560 + 9 × 16))</div>
+  <p>Is 2<sup>40</sup> enough? The draft’s answer: 200 years of completely full 4 MB blocks, every byte spent on stateless SHRINCS signatures under one key, would use about 0.66% of the budget. At 1,000 signatures per second it would take about 35 years to exhaust.</p>
+
+  <!-- ===================================================================== -->
+  <h2 id="shrincs">5. SHRINCS: both under one key</h2>
+  <p>SHRINCS binds an FXMSS tree (stateful, small) and an SLH-DSA instance (stateless, large) into one public key. A signature from <b>either</b> one is valid.</p>
+  <figure class="diagram">
+    <svg viewBox="0 0 860 330" role="img" aria-label="SHRINCS key structure. A 48-byte random seed splits into sk_seed, sk_prf and pk_seed. These build two trees: a stateful FXMSS tree of WOTS+C one-time keys with root sf_root, and a stateless SLH-DSA hypertree with FORS whose root is sl_root. The 48-byte public key is pk_seed, sl_root and sf_root concatenated.">
+      <g font-family="IBM Plex Mono, monospace" font-size="13">
+        <rect x="300" y="10" width="260" height="36" rx="5" fill="#0d1419" stroke="#ffa53e"/>
+        <text x="430" y="33" fill="#ffa53e" text-anchor="middle">48-byte random seed</text>
+        <rect x="150" y="76" width="160" height="32" rx="4" fill="#0d1419" stroke="#6f8f89"/>
+        <text x="230" y="97" fill="#c9dcd7" text-anchor="middle">sk_seed (secret)</text>
+        <rect x="350" y="76" width="160" height="32" rx="4" fill="#0d1419" stroke="#6f8f89"/>
+        <text x="430" y="97" fill="#c9dcd7" text-anchor="middle">sk_prf (secret)</text>
+        <rect x="550" y="76" width="160" height="32" rx="4" fill="#0d1419" stroke="#6f8f89"/>
+        <text x="630" y="97" fill="#c9dcd7" text-anchor="middle">pk_seed (public)</text>
+        <line x1="430" y1="46" x2="230" y2="76" stroke="#2a5f55"/>
+        <line x1="430" y1="46" x2="430" y2="76" stroke="#2a5f55"/>
+        <line x1="430" y1="46" x2="630" y2="76" stroke="#2a5f55"/>
+        <rect x="40" y="140" width="360" height="92" rx="6" fill="#0d1419" stroke="#2bd5b3" stroke-width="2"/>
+        <text x="220" y="164" fill="#2bd5b3" text-anchor="middle">STATEFUL · FXMSS</text>
+        <text x="220" y="186" fill="#c9dcd7" text-anchor="middle">Merkle tree of WOTS+C one-time keys</text>
+        <text x="220" y="206" fill="#c9dcd7" text-anchor="middle">needs a counter · 548 B and up</text>
+        <text x="220" y="224" fill="#2bd5b3" text-anchor="middle">→ sf_root (16 B)</text>
+        <rect x="460" y="140" width="360" height="92" rx="6" fill="#0d1419" stroke="#ffa53e" stroke-width="2"/>
+        <text x="640" y="164" fill="#ffa53e" text-anchor="middle">STATELESS · SLH-DSA (2⁴⁰)</text>
+        <text x="640" y="186" fill="#c9dcd7" text-anchor="middle">hypertree of XMSS + FORS</text>
+        <text x="640" y="206" fill="#c9dcd7" text-anchor="middle">no counter · 5,777 B</text>
+        <text x="640" y="224" fill="#ffa53e" text-anchor="middle">→ sl_root (16 B)</text>
+        <line x1="230" y1="108" x2="220" y2="140" stroke="#2a5f55"/>
+        <line x1="230" y1="108" x2="640" y2="140" stroke="#2a5f55"/>
+        <rect x="150" y="268" width="560" height="44" rx="6" fill="#0d1419" stroke="#e6e9ef" stroke-width="2"/>
+        <text x="430" y="295" fill="#ffffff" text-anchor="middle">public key = pk_seed ‖ sl_root ‖ sf_root   (48 B)</text>
+        <line x1="220" y1="232" x2="330" y2="268" stroke="#2bd5b3"/>
+        <line x1="640" y1="232" x2="530" y2="268" stroke="#ffa53e"/>
+      </g>
+    </svg>
+    <figcaption>Key structure in the current draft. Drop the last 16 bytes (sf_root) and what remains is exactly an SLH-DSA public key.</figcaption>
+  </figure>
+
+  <h3>The three algorithms</h3>
+  <ul>
+    <li><b>Key generation</b> on a device that can keep state: draw the seed, build both trees, publish the 48-byte key, start the counter at 0.</li>
+    <li><b>Signing.</b> If the device has trustworthy state, take the next FXMSS leaf, <i>save the incremented counter first</i>, then sign with WOTS+C. If the state is lost, corrupted, uncertain, or the key was restored from a backup, sign with SLH-DSA instead. The draft says an implementation “MUST refuse” the stateful path whenever state is in doubt.</li>
+    <li><b>Verification.</b> The first byte of the signature (the <i>indicator byte</i>) says which path was used: 255 means stateless, any lower value is the height of the FXMSS leaf. The verifier recomputes <code>sl_root</code> or <code>sf_root</code> and compares it with the key.</li>
+  </ul>
+  <p>Each path signs the <i>other</i> path’s root along with the message: the stateless path signs <code>sf_root ‖ message</code> and the stateful path binds <code>sl_root</code> into its digest. That ties both halves to the same key, so an attacker can’t pair someone’s stateless tree with a stateful tree of their own.</p>
+  <div class="callout teal">
+    <p class="tag">THE KEY IDEA</p>
+    <p>Static seed backups are what make Bitcoin wallets usable, and they are exactly what stateful schemes can’t survive. SHRINCS keeps the backup: a restored seed can always sign, just at about 10.5× the size. The stateful path is an <i>optimization</i>, not a requirement.</p>
+  </div>
+
+  <!-- ===================================================================== -->
+  <h2 id="sizes">6. Signature sizes</h2>
+  <h3>Current draft</h3>
+  <p>A stateful signature is an indicator byte, a 16-byte randomizer, a leaf index (1–8 bytes), the 2-byte WOTS+C counter, 512 bytes of chain values and one 16-byte hash per tree level:</p>
+  <div class="formula">stateful size = 1 + 16 + ⌈min(depth, 64) / 8⌉ + 2 + 512 + 16 × depth   →   548 B at depth 1 · 4,619 B at depth 255</div>
+  <div class="formula">stateless size = 1 + 5,776 = 5,777 B (always)</div>
+
+  <h3>The original proposal (December 2025)</h3>
+  <p>Jonas Nick’s first post used 8-bit Winternitz digits (<i>w</i> = 256), which give a 292-byte one-time signature:</p>
+  <div class="formula">size = min(292 + 16q, s<sub>stateless</sub>) + 16   →   324 B for the first signature (NIST level 1) · 660 B at level 3</div>
+  <p>The draft moved to 4-bit digits. Its rationale: bigger digits would shrink signatures further, but raise key-generation and signing cost and push the worst-case verification work per byte above the stateless path’s. With 4-bit digits, both paths cost at most about 0.47–0.48 SHA-256 compressions per byte to verify, which keeps open the option of a witness discount (the draft doesn’t define one).</p>
+
+  <div class="calc" id="calc">
+    <label for="q">Signature number on this key (UXMSS): <b id="qv">1</b></label>
+    <input type="range" id="q" min="1" max="256" value="1" aria-describedby="calc-note">
+    <div id="calc-rows">
+      <div class="row"><span>SHRINCS stateful (draft)</span><div class="bar"><span id="b-sf" style="width:6.98%"></span></div><span class="num" id="n-sf">548 B</span></div>
+      <div class="row"><span>Dec 2025 formula (w=256)</span><div class="bar"><span class="m" id="b-orig" style="width:4.12%"></span></div><span class="num" id="n-orig">324 B</span></div>
+      <div class="row"><span>SHRINCS stateless (draft)</span><div class="bar"><span class="o" style="width:73.5%"></span></div><span class="num">5,777 B</span></div>
+      <div class="row"><span>SLH-DSA-SHA2-128s</span><div class="bar"><span class="m" style="width:100%"></span></div><span class="num">7,856 B</span></div>
+      <div class="row"><span>ML-DSA-44 (lattice)</span><div class="bar"><span class="m" style="width:30.8%"></span></div><span class="num">2,420 B</span></div>
+      <div class="row"><span>Schnorr (BIP-340, today)</span><div class="bar"><span class="m" style="width:0.8%"></span></div><span class="num">64 B</span></div>
+    </div>
+    <noscript>Turn on JavaScript to move the slider; the values shown are for the first signature.</noscript>
+    <p class="note" id="calc-note">Signature bytes only (public keys: SHRINCS 48 B, ML-DSA-44 1,312 B, Schnorr 32 B). The Dec 2025 line applies its formula without the stateless cap. Draft sizes follow the spec’s constants; the 256th UXMSS signature is the same size as the 255th.</p>
+  </div>
+  <p>Two things the slider shows. First, a fresh key’s first spend is the case that matters: a wallet that never reuses addresses always pays about 548 bytes. Second, the stateful path is never larger than the stateless one: even the deepest UXMSS leaf (4,619 B) beats 5,777 B. That ordering is deliberate, and it lets the verifier tell the two apart by length too.</p>
+  <p>Counting key and signature together, the draft says SHRINCS is about <b>13.2× smaller than SLH-DSA-SHA2-128s</b> and <b>6.3× smaller than ML-DSA-44</b> (which targets NIST category 2, one level above SHRINCS). Against Schnorr it is still large: 548 + 48 bytes versus 64 + 32.</p>
+
+  <!-- ===================================================================== -->
+  <h2 id="cost">7. Signing and verification cost</h2>
+  <p>All the work is SHA-256 compressions, so the draft counts those (actual speed depends on hardware SHA-256 support and parallel hashing):</p>
+  <table>
+    <tr><th>Operation</th><th>SHA-256 compressions</th></tr>
+    <tr><td>Verify, stateful</td><td>255 – 509</td></tr>
+    <tr><td>Verify, stateless</td><td>467 – 2,792 (signer-controlled spread, same size)</td></tr>
+    <tr><td>Verify, Schnorr (for comparison)</td><td>≈ 127 equivalent (one libsecp256k1 benchmark)</td></tr>
+    <tr><td>Sign, stateful, UXMSS depth 255 (average)</td><td>133,326</td></tr>
+    <tr><td>Sign, stateless (average)</td><td>1,707,229</td></tr>
+    <tr><td>Key generation, UXMSS depth 255 (both trees)</td><td>425,982</td></tr>
+    <tr><td>Key generation, BXMSS depth 20 (~1M signatures)</td><td>547,649,022</td></tr>
+  </table>
+  <p>Per byte of signature, both SHRINCS paths are cheaper to verify than Schnorr (≤ 0.48 versus 1.98 compression-equivalents per byte). Per signature, they cost more because they are much bigger.</p>
+  <p><b>Hardware wallets.</b> Stateful signing is light, and most of its work can be cached at key generation. Stateless signing is the heavy case. A November 2026 benchmark (AI-generated code and report, timing parameters that match the draft’s stateless path but not checked against its test vectors) measured stateless signing at <b>1.9 s</b> on a Raspberry Pi Zero 2 W up to <b>7.7 s</b> on an RP2350 microcontroller, 21–22% faster than SLH-DSA-SHA2-128s. Devices can also trade budget for speed with <i>hypertree pruning</i>.</p>
+
+  <!-- ===================================================================== -->
+  <h2 id="state">8. Managing state safely</h2>
+  <p>Reuse a state counter and anyone who sees both signatures may be able to forge. The draft lists what implementations must do:</p>
+  <ul>
+    <li>Never back up, restore, export or import state counters.</li>
+    <li>Never keep them in unprotected storage, and never allow concurrent signing.</li>
+    <li><b>Store, then sign:</b> commit the incremented counter to persistent storage <i>before</i> producing the signature.</li>
+    <li>If the counter is lost, corrupted or uncertain, use the stateless path.</li>
+  </ul>
+  <p>The intended home for the stateful path is a <b>dedicated signing device</b> the user can’t tamper with, by accident or on purpose. The thread and the state-management guide work through how far that can stretch:</p>
+  <table>
+    <tr><th>Technique</th><th>Idea</th></tr>
+    <tr><td>Fresh addresses</td><td>One key per address. Then a reused counter can only matter when re-signing the same spend (for example an RBF), with little economic consequence.</td></tr>
+    <tr><td>Offloading</td><td>The hardware wallet stores only a Merkle commitment to all counters. The host keeps the counters and supplies a proof; the device checks it, updates the root, then signs.</td></tr>
+    <tr><td>Packing + sparse trees</td><td>Put 32 counters per leaf; with 2<sup>32</sup> keys a proof is 27 hashes. Unused (zero) subtrees are referenced by index instead of sent.</td></tr>
+    <tr><td>Redundancy</td><td>Keep authenticated copies in several places and use the highest counter; at least one copy should be rollback-resistant (e.g. a TPM).</td></tr>
+    <tr><td>Compression</td><td>Most UXMSS counters sit at 0–2; even gzip shrinks a block of them about 3×.</td></tr>
+    <tr><td>TPM slot (desktop)</td><td>Jonas Nick sketched storing a hash of the state in a TPM slot. Discussion found a race: two parallel signing requests can read the same state, so a lock is needed.</td></tr>
+  </table>
+  <p>Things that are <i>not</i> safe as the only copy of state: ordinary files, databases, RAM, USB drives, cloud servers, IPFS, Nostr, or the blockchain. conduition also raised fault injection: a host that power-cycles a hardware wallet at the wrong moment might reset its counter.</p>
+
+  <h3>One master seed, many devices (June 2026)</h3>
+  <p>In the original design, losing your device left you on the expensive stateless path until you moved coins to a new key with a new seed backup. Jonas Nick’s revision: back up one <b>master seed</b> once. Each new device draws a random ~20-byte public <b>id</b> and derives its key as <code>seed = PRF(master_seed, id)</code>. Only the device that drew the id uses the stateful path. The id isn’t secret, so it can be backed up anywhere, much like a descriptor. The master seed can come from anywhere, including dice.</p>
+
+  <!-- ===================================================================== -->
+  <h2 id="security">9. How secure is it?</h2>
+  <p>SHRINCS targets <b>NIST security category 1</b>: 128 bits against classical computers, matching secp256k1’s ~128-bit security today, and 64 bits by the simple Grover estimate. It uses 16-byte hash outputs, as the FIPS 205 SHA2 category-1 sets do. A 16-byte hash has only 64-bit collision resistance, but SHRINCS doesn’t depend on collisions being hard to resist forgery.</p>
+  <p><b>Is 64 bits against Grover too small?</b> moonsettler raised this in the thread. Jonas Nick’s answer: each Grover step has to evaluate SHA-256 as a quantum circuit (the best known has depth about 2<sup>14</sup>), and Grover parallelizes badly (<i>k</i> machines give only a √<i>k</i> speedup). If a quantum computer could do 2<sup>64</sup> gate steps in a decade, it would take about 268 million of them running for a decade. A category-3 variant would cost 660 bytes in the original parameters.</p>
+  <p><b>The proof.</b> Mikhail Kudinov posted the first security analysis on Nov 24, 2026 (<a href="https://github.com/SHRINCS/Security-Analysis">SHRINCS/Security-Analysis</a>). For the proposed parameters it gives 121.4 to 122.7 bits of classical security; quantumly, the bound reaches 1 at 2<sup>58.0</sup> to 2<sup>59.2</sup> hash queries. Along the way it found that an earlier SPHINCS+ proof didn’t count the work its own reduction does (more than 2<sup>72</sup> hashes at FIPS 205’s largest parameters). Counting it would by itself weaken the bound to about 2<sup>−52</sup>, so the analysis fixes the accounting.</p>
+  <div class="callout">
+    <p class="tag">CAVEATS</p>
+    <p>The analysis is a draft, not yet peer-reviewed, and its numbers rest on three conjectures (a bound for SM-DSPR, a lemma proved only for ideal hash functions, and that WOTS+C grinding always finishes within 2<sup>16</sup> tries). A Lean 4 formalization is in progress and also unreviewed. The spec itself still lists its security proof as TODO, and none of this covers implementation bugs, side channels or state misuse.</p>
+  </div>
+
+  <!-- ===================================================================== -->
+  <h2 id="bitcoin">10. Putting it into Bitcoin</h2>
+  <p>A companion draft BIP (conduition, Ethan Heilman, Mikhail Kudinov; created April 2026) proposes a soft fork through a new <b>tapscript leaf version, 0xC2</b>, for P2TR and P2MR (BIP-360) outputs:</p>
+  <ul>
+    <li><code>OP_CHECKSIG</code>, <code>OP_CHECKSIGVERIFY</code> and <code>OP_CHECKSIGADD</code> read a <b>1-byte algorithm flag</b> in front of each public key: <code>0x01</code> = SHRINCS, <code>0x02</code> = BIP-340 Schnorr.</li>
+    <li>Unknown flags succeed automatically, so later soft forks can add new algorithms.</li>
+    <li>The 520-byte stack element limit rises to <b>6,000 bytes</b> in this leaf version, so a 5,777-byte signature fits in one element instead of being chunked.</li>
+    <li>Multisig keeps working through <code>OP_CHECKSIGADD</code>, and the keys in one script can use different algorithms.</li>
+  </ul>
+  <p>Raising the stack limit opens denial-of-service questions: a script could duplicate a 6 KB element (up to ~6 MB of memory) or hash it repeatedly with slow <code>OP_RIPEMD160</code>. The draft’s answer is implementation-level: hash caching and pointer-based stack elements, rather than banning those opcodes on big elements. It warns that re-enabling <code>OP_CAT</code> or similar would change that analysis.</p>
+  <p><b>Hybrid with Schnorr.</b> A script leaf can require both a Schnorr and a SHRINCS signature (plain concatenation), or offer them in separate leaves, keeping today’s small signatures while a hash-based key waits in reserve. The spec considered a tighter “Bird-of-Prey-2” combiner (32 bytes smaller) and rejected it as too complex for the benefit.</p>
+
+  <!-- ===================================================================== -->
+  <h2 id="related">11. Related work</h2>
+  <table>
+    <tr><th>Item</th><th>What it adds</th></tr>
+    <tr><td><b>SHRIMPS</b> (Apr 2026)</td><td>A second SPHINCS+ instance with a tiny budget (one signature per device, up to 2<sup>10</sup> devices) gives ~2,564-byte signatures from <i>any</i> device loaded with the seed. Combined with SHRINCS: ~324 B (original parameters) from the main device, under 3 KB from backups. If more devices are initialized than budgeted, security degrades gradually (128 → 115 bits at 16× over).</td></tr>
+    <tr><td><b>SHRINCS-L on Liquid</b> (Mar 2026)</td><td>A version tuned for Simplicity verification, live on Liquid mainnet: 1,092 B stateful (q = 1), 4,396 B stateless. Verifier cost ~37,800 kWU stateful versus ~770,000 kWU for SLH-DSA.</td></tr>
+    <tr><td>Shared recovery key (gmaxwell)</td><td>Many SHRINCS keys could share one stateless recovery key, with consensus accepting one recovery signature for several inputs, making the rare recovery sweep much cheaper.</td></tr>
+    <tr><td>Hardware benchmarks</td><td>Ledger and Trezor work is cited in the spec; the SeedSigner-class benchmark is in <a href="#cost">section 7</a>.</td></tr>
+    <tr><td>Paper</td><td>Kudinov &amp; Nick, “Hash-based Signature Schemes for Bitcoin” (<a href="https://eprint.iacr.org/2025/2203">eprint 2025/2203</a>), whose appendix first sketched SHRINCS.</td></tr>
+  </table>
+
+  <!-- ===================================================================== -->
+  <h2 id="debates">12. Open questions and debates</h2>
+  <ul class="qs">
+    <li><b>One opcode or two?</b> conduition argued for separate SPHINCS and XMSS/WOTS primitives combined through taproot trees, which is more modular. The drafts chose one unified scheme, for simpler wallets, saner multisig and less fingerprinting.</li>
+    <li><b>Directionless trees for privacy.</b> In UXMSS, the path length reveals how many times a key has signed. conduition proposed sorting tree nodes like taproot does, to hide it. The spec rejects that: it gives attackers a multi-target advantage on the hashes.</li>
+    <li><b>Can wallets really keep state?</b> OS clones, copied wallet files and restored backups all risk reusing a counter, much like stale Lightning channel states. Hardware-wallet developers’ input is explicitly requested.</li>
+    <li><b>Growing state.</b> Every derived key needs its own counter (Kudinov). The guide’s answers are commitments, packing and compression.</li>
+    <li><b>HD wallets.</b> Hash-based keys can’t be re-randomized, so there is no hash-based xpub-style derivation. Fresh keys per address need hardened derivation, which watch-only wallets can’t do (conduition, in the SHRIMPS thread).</li>
+    <li><b>Witness discount.</b> The low verification cost per byte would justify one, but no proposal defines it yet.</li>
+    <li><b>Covenants and OP_CAT.</b> Ethan Heilman asked whether SHRINCS can be built with CAT, or whether state could be carried forward in a covenant. Still unanswered in the thread.</li>
+  </ul>
+
+  <!-- ===================================================================== -->
+  <h2 id="timeline">13. Timeline</h2>
+  <table>
+    <tr><th>Date</th><th>Event</th></tr>
+    <tr><td>Dec 11, 2025</td><td>Jonas Nick introduces SHRINCS on Delving Bitcoin (324-byte signatures).</td></tr>
+    <tr><td>Jan–Feb 2026</td><td>NYC, Austin and SF BitDevs put it on their reading lists; state-management and privacy debate in the thread.</td></tr>
+    <tr><td>Mar 16, 2026</td><td>SHRINCS-L benchmarked and used on Liquid mainnet.</td></tr>
+    <tr><td>Apr 3, 2026</td><td>SHRIMPS proposed for backup devices.</td></tr>
+    <tr><td>Apr 7, 2026</td><td>Tapscript leaf version 0xC2 draft BIP created.</td></tr>
+    <tr><td>Jun 29, 2026</td><td>Static master seed + per-device id revision.</td></tr>
+    <tr><td>Nov 24, 2026</td><td>First security analysis posted (draft).</td></tr>
+    <tr><td>Nov 25, 2026</td><td>Stateless signing benchmarks on SeedSigner-class boards.</td></tr>
+    <tr><td>Dec 2, 2026</td><td>Latest update to the shrincs-bip draft (the version used on this page).</td></tr>
+  </table>
+
+  <!-- ===================================================================== -->
+  <h2 id="glossary">14. Glossary</h2>
+  <dl class="gloss">
+    <dt>Authentication path</dt><dd>The sibling hashes from a leaf up to a Merkle root; enough to recompute the root.</dd>
+    <dt>BXMSS / UXMSS / FXMSS</dt><dd>Balanced, unbalanced and flexible (any shape) XMSS trees. SHRINCS verifies any shape.</dd>
+    <dt>FORS</dt><dd>Forest of random subsets: the few-time signature at the bottom of SPHINCS+.</dd>
+    <dt>Hypertree</dt><dd>Layers of XMSS trees, each signing the roots of the layer below.</dd>
+    <dt>Indicator byte</dt><dd>First byte of a SHRINCS signature: 255 = stateless, otherwise the height of the stateful leaf.</dd>
+    <dt>NIST category 1</dt><dd>At least as hard to break as AES-128: about 128-bit classical security.</dd>
+    <dt>Signature budget</dt><dd>How many signatures one key can make while keeping its security level (2<sup>40</sup> for SHRINCS’ stateless path).</dd>
+    <dt>SLH-DSA</dt><dd>The NIST-standardized version of SPHINCS+ (FIPS 205).</dd>
+    <dt>State counter</dt><dd>The number of stateful signatures a key has made. Must never repeat or go backward.</dd>
+    <dt>WOTS / WOTS+C</dt><dd>Winternitz one-time signatures; +C replaces checksum chains with grinding to a constant digit sum.</dd>
+    <dt>XMSS</dt><dd>A Merkle tree of one-time keys: the classic stateful hash-based scheme (RFC 8391).</dd>
+  </dl>
+
+  <!-- ===================================================================== -->
+  <h2 id="discuss">15. Discussion questions</h2>
+  <ol class="qs">
+    <li>Would you trust a hardware wallet to keep state correctly? What would convince you?</li>
+    <li>Should Bitcoin standardize one combined scheme, or separate primitives that wallets combine in script?</li>
+    <li>SHRINCS makes address reuse more expensive. Is that a feature or a bug?</li>
+    <li>Is NIST category 1 enough for coins meant to sit untouched for decades?</li>
+    <li>Raising the stack element limit to 6,000 bytes: acceptable, given the caching mitigations?</li>
+    <li>Should hash-based keys sit in a taproot leaf now, years before any quantum threat, or only when one appears?</li>
+  </ol>
+
+  <!-- ===================================================================== -->
+  <h2 id="sources">16. Sources</h2>
+  <ul class="src">
+    <li>Jonas Nick et al., <a href="https://delvingbitcoin.org/t/shrincs-324-byte-stateful-post-quantum-signatures-with-static-backups/2158">SHRINCS: 324-byte stateful post-quantum signatures with static backups</a>, Delving Bitcoin, Dec 2025 – Nov 2026 (24 posts).</li>
+    <li>Jonas Nick et al., <a href="https://delvingbitcoin.org/t/shrimps-2-5-kb-post-quantum-signatures-across-multiple-stateful-devices/2355">SHRIMPS: 2.5 KB post-quantum signatures across multiple stateful devices</a>, Delving Bitcoin, Apr 2026.</li>
+    <li>conduition, Heilman, Kudinov, Kurbatov, Nick, remix7531, <a href="https://github.com/SHRINCS/shrincs-bip/blob/ab78e53e09736576adc53a76a0e6aa0efbc8b6b7/SHRINCS.md">SHRINCS: A Compact Hash-Based Signature Scheme</a> (draft BIP, commit ab78e53).</li>
+    <li>conduition, Heilman, Kudinov, <a href="https://github.com/SHRINCS/shrincs-bip/blob/ab78e53e09736576adc53a76a0e6aa0efbc8b6b7/leaf-version-0xC2.mediawiki">Tapscript Leaf Version 0xC2: Post-Quantum Signature Algorithms</a> (draft BIP).</li>
+    <li><a href="https://github.com/SHRINCS/shrincs-bip/blob/ab78e53e09736576adc53a76a0e6aa0efbc8b6b7/docs/state.md">SHRINCS State Management Guide</a>.</li>
+    <li>Mikhail Kudinov, <a href="https://github.com/SHRINCS/Security-Analysis">SHRINCS Security Analysis</a> (draft papers).</li>
+    <li>Kudinov &amp; Nick, <a href="https://eprint.iacr.org/2025/2203">Hash-based Signature Schemes for Bitcoin</a>, IACR eprint 2025/2203.</li>
+    <li>Oleksandr Kurbatov, <a href="https://github.com/BlockstreamResearch/shrincs-simplicity-verifier">SHRINCS Simplicity verifier</a> (SHRINCS-L on Liquid).</li>
+    <li>NIST, <a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf">FIPS 205: SLH-DSA</a>; <a href="https://www.rfc-editor.org/rfc/rfc8391.html">RFC 8391: XMSS</a>.</li>
+    <li>See also on this site: <a href="/content/post-quantum">Post-Quantum Bitcoin</a> and <a href="/content/signatures-crypto">Signatures &amp; Crypto</a>.</li>
+  </ul>
+</main>
+<footer class="site-footer">
+  <a class="site-logo-link" href="https://magicinternetmath.com" title="Magic Internet Math"><img class="site-logo" src="/mim-logo.png" alt="Magic Internet Math" width="28" height="28"></a>
+  <span>philly-bitdevs.network · genesis 2026 · part of <a href="https://bitdevs.org/" target="_blank" rel="noopener">bitdevs.org</a> · hosted by <a href="https://magicinternetmath.com" target="_blank" rel="noopener">magicinternetmath.com</a></span>
+</footer>
+<script src="/content/shrincs/shrincs.js"></script>
+</body>
+</html>

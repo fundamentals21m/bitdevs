@@ -1,0 +1,14 @@
+<section id="dice-bug" class="statement">
+<div class="head">
+<p class="eyebrow">DICE · WHY THIS CAME UP</p>
+<h2>Coldcard seeds had about 40 bits of entropy</h2>
+</div>
+<div class="stats">
+<div class="stat" style="--i:0"><p class="big">2⁴⁰</p><p class="cap">≈ 1.1 trillion possible seeds, instead of 2²⁵⁶</p></div>
+<div class="stat" style="--i:1"><p class="big">13 d</p><p class="cap">to try them all at a million keys per second</p></div>
+<div class="stat" style="--i:2"><p class="big">5 yr</p><p class="cap">the bug sat in public firmware, failing silently</p></div>
+</div>
+<p>Drained from July 30, 2026: roughly $100–130M+, at least 15 attackers. Updating firmware doesn’t fix a weak seed.</p>
+<p class="foot">PHILLY BITDEVS · BLOCK #000001 · Current events</p>
+<aside>From the MIM “AI Summer” research (ai-attacks-btc_youtube/research-timeline.md): per Halborn, a March 2021 firmware change made key generation on Mk2/Mk3 fall back silently from the hardware TRNG to MicroPython’s software PRNG, seeded from the device UID plus a power-on timer: about 40 bits. Loss estimates vary ($100M–$130M+); Galaxy counted at least 15 attackers, Halborn about 7,300 addresses. Fix: a new seed, and move the coins. 2^40 / 10^6 per second ≈ 1.1 × 10^6 s ≈ 12.7 days.</aside>
+</section>

@@ -1,0 +1,13 @@
+<section id="fermat">
+<div class="head">
+<p class="eyebrow">MATH · STEP 5</p>
+<h2>Fermat’s little theorem</h2>
+</div>
+<div class="mathbox">aᵖ⁻¹ ≡ 1 (mod p) for a ≢ 0<br>so &#160;a⁻¹ ≡ aᵖ⁻² (mod p)</div>
+<div class="cards two">
+<div class="card" style="--i:0"><p class="tag">WORKED EXAMPLE</p><p class="body mono">3⁻¹ ≡ 3⁵ = 243 = 34·7 + 5<br>≡ 5 (mod 7)</p></div>
+<div class="card hot" style="--i:1"><p class="tag">AT BITCOIN SCALE</p><p class="body">p − 2 is a 256-bit exponent, yet square-and-multiply needs only a few hundred multiplications.</p></div>
+</div>
+<p class="foot">PHILLY BITDEVS · BLOCK #000001 · Math</p>
+<aside>Why it works: multiplying 1, 2, …, p−1 by a just permutes them, so a^(p−1)·(p−1)! ≡ (p−1)! and you can cancel (p−1)!. Then a · a^(p−2) = a^(p−1) ≡ 1. Square-and-multiply: 3^5 = 3^4 · 3 = (3^2)^2 · 3 = 9^2 · 3 ≡ 2^2 · 3 = 12 ≡ 5. Production code may use other methods; libsecp256k1 uses the faster “safegcd” inversion, but Fermat is the cleanest to teach.</aside>
+</section>

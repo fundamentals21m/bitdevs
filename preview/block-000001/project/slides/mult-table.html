@@ -1,0 +1,27 @@
+<section id="mult-table">
+<div class="head">
+<p class="eyebrow">MATH · STEP 3</p>
+<h2>Multiplication in ℤ₇</h2>
+</div>
+<div class="table-row">
+<div class="table-col">
+<table class="mult">
+<tr><th style="width:12.5%">×</th><th style="width:12.5%">0</th><th style="width:12.5%">1</th><th style="width:12.5%">2</th><th style="width:12.5%">3</th><th style="width:12.5%">4</th><th style="width:12.5%">5</th><th style="width:12.5%">6</th></tr>
+<tr><td style="color:#2BD4BD">0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td style="color:#2BD4BD">1</td><td>0</td><td style="color:#F7931A">1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr>
+<tr><td style="color:#2BD4BD">2</td><td>0</td><td>2</td><td>4</td><td>6</td><td style="color:#F7931A">1</td><td>3</td><td>5</td></tr>
+<tr><td style="color:#2BD4BD">3</td><td>0</td><td>3</td><td>6</td><td>2</td><td>5</td><td style="color:#F7931A">1</td><td>4</td></tr>
+<tr><td style="color:#2BD4BD">4</td><td>0</td><td>4</td><td style="color:#F7931A">1</td><td>5</td><td>2</td><td>6</td><td>3</td></tr>
+<tr><td style="color:#2BD4BD">5</td><td>0</td><td>5</td><td>3</td><td style="color:#F7931A">1</td><td>6</td><td>4</td><td>2</td></tr>
+<tr><td style="color:#2BD4BD">6</td><td>0</td><td>6</td><td>5</td><td>4</td><td>3</td><td>2</td><td style="color:#F7931A">1</td></tr>
+</table>
+</div>
+<div class="table-side">
+<div class="card hot" style="--i:0"><p class="tag">LOOK AT THE ROWS</p><p class="body">Every nonzero row contains every nonzero element exactly once.</p></div>
+<div class="card" style="--i:1"><p class="tag">FIND THE 1s</p><p class="body">Exactly one 1 per nonzero row, shown in orange: that column is the row’s inverse.</p></div>
+<p>This holds because 7 is prime, and it’s why Bitcoin uses a prime modulus.</p>
+</div>
+</div>
+<p class="foot">PHILLY BITDEVS · BLOCK #000001 · Math</p>
+<aside>Table and remark from Brian’s elliptic-curves narrative guide (study-guides/elliptic-curves/elliptic-curves-narrative-guide.tex, “Multiplication in Z_7”). Walk the room through row 3: 0, 3, 6, 9≡2, 12≡5, 15≡1, 18≡4. Ask: what would row 3 of the mod 12 table look like? (0, 3, 6, 9, 0, 3, … repeats, never hits 1, so 3 has no inverse mod 12.) The orange 1s give the inverse pairs on the next slide: 1↔1, 2↔4, 3↔5, 6↔6.</aside>
+</section>

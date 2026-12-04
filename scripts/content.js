@@ -19,6 +19,9 @@
 const url = id => `/content/${id}/`;
 
 export const CONTENT = [
+  // ===== meeting slides =====
+  { id: 'block-000001',     title: 'Block #000001 Slides',        description: 'Slides from the first Philly BitDevs (Nov 30, 2026): is P vs NP a threat to cryptography, dice and seed entropy after Coldcard, what AI actually hit in Bitcoin’s summer of attacks, and a lesson on finite fields and modular arithmetic.', category: 'guide', url: url('block-000001'), sourcePath: '~/Claude/bitdevs/preview/block-000001/', enabled: true,  order: 5 },
+
   // ===== bitcoindev archive =====
   { id: 'covenants',        title: 'Covenants',                   description: '14 proposals (CTV, CSFS, OP_CAT, MATT, APO, OP_VAULT, …), 7 use cases, the OP_RETURN war, and Consensus Cleanup. Mailing-list debates and BitcoinTalk threads.', category: 'protocol-research', url: url('covenants'),        sourcePath: '~/.openclaw/workspace/memory/bitcoindev-archive/06-covenants-complete.html', enabled: true,  order: 10 },
   { id: 'post-quantum',     title: 'Post-Quantum Bitcoin',        description: 'BIP-360/P2QRH, QRAMP, algorithm agility, SPHINCS+/Falcon, hash-based sigs, the legacy-coin debate.',                                                            category: 'protocol-research', url: url('post-quantum'),     sourcePath: '~/.openclaw/workspace/memory/bitcoindev-archive/07-post-quantum-complete.html', enabled: true,  order: 20 },
@@ -36,6 +39,7 @@ export const CONTENT = [
   { id: 'btc-atlas',        title: 'BTC Atlas',                   description: 'Interactive topic explorer — 70 topics across 5 sources, searchable and filterable.',                                                                            category: 'tool',              url: url('btc-atlas'),        sourcePath: null,                                                                            enabled: true,  order: 100 },
   { id: 'bip110-chart',     title: 'BIP-110 Activation Watch',    description: 'Chart: miner signalling for BIP-110 vs. every past fork attempt — successful soft forks, failed big-block campaigns, and the live UASF trajectory toward the Sep 1 flag-day.', category: 'protocol-research', url: url('bip110-chart'),     sourcePath: '~/Claude/bitdevs/plot_forks4.py',                                               enabled: true,  order: 110 },
   { id: 'secp256k1-open-problems', title: 'secp256k1: Security Status & Open Problems', description: 'Master reference on Bitcoin\'s curve: what is proven, ruled out, and assumed; the complete open-problems inventory (six offensive routes, the defenses nobody can prove); the October 2026 AI-math wave; and how to judge the next \'ECC is broken\' claim.', category: 'reference', url: url('secp256k1-open-problems'), sourcePath: '~/Downloads/secp256k1-master-status-and-open-problems.md', enabled: true,  order: 120 },
+  { id: 'shrincs', title: 'SHRINCS: Hash-Based Post-Quantum Signatures', description: 'A complete guide to SHRINCS, the hash-based post-quantum signature proposal: hash chains to SPHINCS+, how the stateful and stateless paths share one key, signature sizes (with a calculator), costs, state management, security, the tapscript 0xC2 soft-fork draft, and the open debates.', category: 'reference', url: url('shrincs'), sourcePath: '~/Claude/bitdevs/content/shrincs/index.html', enabled: true,  order: 130 },
 ];
 
 export const CATEGORIES = [

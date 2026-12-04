@@ -1,0 +1,16 @@
+<section id="dice-math">
+<div class="head">
+<p class="eyebrow">DICE · THE MATH</p>
+<h2>How many rolls is enough?</h2>
+</div>
+<div class="mathbox">bits per fair d6 roll = log₂ 6 ≈ 2.585</div>
+<table>
+<tr><th style="width:25%">Rolls</th><th style="width:25%">Bits</th><th style="width:50%">Compare</th></tr>
+<tr><td class="mono">16</td><td class="mono">41</td><td>About the broken Coldcard seeds</td></tr>
+<tr><td class="mono">50</td><td class="mono">129</td><td>Past secp256k1’s ~128-bit security</td></tr>
+<tr><td class="mono">99</td><td class="mono">256</td><td>A full 256-bit seed</td></tr>
+</table>
+<p>Coinkite: 50+ private rolls were not at risk; it recommends 99+.</p>
+<p class="foot">PHILLY BITDEVS · BLOCK #000001 · Current events</p>
+<aside>Arithmetic: 16 × 2.585 = 41.4; 50 × 2.585 = 129.2; 99 × 2.585 = 255.9. secp256k1 keys give about 128 bits of security (Pollard rho takes about √n steps, n ≈ 2^256), which is why 128 bits of real entropy is the practical bar and 256 is margin. Coinkite guidance as reported by Cointelegraph / KuCoin coverage (Aug 2026). Ask the room: why does entropy add per roll? (Independent events: probabilities multiply, logs add.)</aside>
+</section>

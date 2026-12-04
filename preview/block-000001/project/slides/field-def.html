@@ -1,0 +1,13 @@
+<section id="field-def">
+<div class="head">
+<p class="eyebrow">MATH · STEP 2</p>
+<h2>A field: you can always divide</h2>
+</div>
+<p>A field is a number system where +, −, × and ÷ (by anything but 0) all work.</p>
+<div class="cards two">
+<div class="card" style="--i:0"><p class="tag">MOD 12 · NOT A FIELD</p><p class="mathbox">3 · 4 = 12 ≡ 0</p><p class="body">Two nonzero numbers multiply to 0, so 3 has no inverse. You can’t divide by 3.</p></div>
+<div class="card hot" style="--i:1"><p class="tag">MOD p, p PRIME · A FIELD</p><p class="mathbox">𝔽ₚ = {0, 1, …, p − 1}</p><p class="body">Every nonzero a has an inverse a⁻¹ with a · a⁻¹ ≡ 1.</p></div>
+</div>
+<p class="foot">PHILLY BITDEVS · BLOCK #000001 · Math</p>
+<aside>Why primes work: if p is prime and p doesn’t divide a, then gcd(a, p) = 1, so by Bézout there are x, y with ax + py = 1, which means ax ≡ 1 (mod p). If n is composite, n = rs, then r · s ≡ 0 with neither zero: a zero divisor, and zero divisors never have inverses.</aside>
+</section>
