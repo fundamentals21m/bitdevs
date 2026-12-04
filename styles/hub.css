@@ -130,6 +130,9 @@
   letter-spacing: 0.05em;
 }
 .block.faded { opacity: 0.4; }
+.block.confirmed { border-color: var(--teal); background: rgba(43, 213, 179, 0.08); }
+.block.confirmed .height,
+.block.confirmed .meta { color: var(--teal); }
 
 /* Stats panel */
 .stats {

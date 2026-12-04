@@ -1,0 +1,14 @@
+<section id="secp" class="alt">
+<div class="head">
+<p class="eyebrow">MATH · STEP 6</p>
+<h2>Bitcoin lives in 𝔽ₚ</h2>
+</div>
+<div class="mathbox">p = 2²⁵⁶ − 2³² − 977<br>secp256k1: &#160;y² = x³ + 7 &#160;over 𝔽ₚ</div>
+<div class="cards">
+<div class="card" style="--i:0"><p class="tag">COORDINATES</p><p class="body">Every public key is a point (x, y) with x and y in 𝔽ₚ.</p></div>
+<div class="card" style="--i:1"><p class="tag">KEYS</p><p class="body">Private key k; public key K = k·G. Undoing it is the discrete log problem.</p></div>
+<div class="card hot" style="--i:2"><p class="tag">BACK TO THE DICE</p><p class="body">A 256-bit seed is about one random pick from a set this size.</p></div>
+</div>
+<p class="foot">PHILLY BITDEVS · BLOCK #000001 · Math</p>
+<aside>p ≈ 1.158 × 10^77. The special shape 2^256 − 2^32 − 977 makes reduction mod p fast. Private keys live mod n, the group order (a different, slightly smaller prime), and ECDSA signing needs an inverse mod n: s = k⁻¹(z + r·d) mod n. This ties the whole night together: P vs NP (is discrete log hard?), dice (is k actually random?), AI (is the code that does this correct?).</aside>
+</section>

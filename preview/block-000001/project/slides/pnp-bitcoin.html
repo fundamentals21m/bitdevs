@@ -1,0 +1,17 @@
+<section id="pnp-bitcoin">
+<div class="head">
+<p class="eyebrow">P VS NP · WHAT IT MEANS FOR BITCOIN</p>
+<h2>Two problems hold Bitcoin up</h2>
+</div>
+<table class="tbl-sm">
+<tr><th style="width:36%">If…</th><th style="width:64%">Then for Bitcoin</th></tr>
+<tr><td>P = NP with a practical algorithm</td><td>Discrete log on secp256k1 and SHA-256 preimages fall in principle</td></tr>
+<tr><td>P = NP, but the algorithm is n¹⁰⁰</td><td>“Theoretically breakable, not broken in practice”</td></tr>
+<tr><td>P ≠ NP is proved</td><td>Nothing changes: it does not prove discrete log is hard</td></tr>
+<tr><td>A fast discrete-log algorithm</td><td>Signatures break, with P vs NP still open</td></tr>
+<tr><td>A large quantum computer</td><td>Shor breaks discrete log; independent of P vs NP</td></tr>
+</table>
+<div class="prompt"><span class="o">Discuss:</span> Which of these should Bitcoiners actually worry about?</div>
+<p class="foot">PHILLY BITDEVS · BLOCK #000001 · Current events</p>
+<aside>Bitcoin’s security assumptions: (1) the elliptic-curve discrete log problem on secp256k1 is hard (signatures), (2) SHA-256 behaves like a good hash (proof of work, addresses, Merkle trees). The quote “almost all cryptography would become theoretically breakable, though not necessarily broken in practice” is attributed to cryptographer Nicky Mouha in secondary coverage. The realistic threats are targeted: a classical discrete-log break or Shor’s algorithm, not P vs NP.</aside>
+</section>
