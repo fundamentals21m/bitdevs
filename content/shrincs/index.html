@@ -4,6 +4,8 @@
   Sources (read in full, Dec 3 2026): delvingbitcoin.org/t/2158 (SHRINCS) and /t/2355 (SHRIMPS);
   github.com/SHRINCS/shrincs-bip @ ab78e53 (SHRINCS.md, leaf-version-0xC2.mediawiki, docs/state.md);
   github.com/SHRINCS/Security-Analysis README. Numbers on this page trace to those files.
+  §9 "Checking the proof in Lean" (added Dec 5 2026): Security-Analysis PR #1 @ 70b8733
+  (PR body + comments, lean/README.md, lean/DEVIATIONS.md §1, §2, §7).
   Calculator script: /content/shrincs/shrincs.js (CSP forbids inline scripts).
 -->
 <html lang="en">
@@ -26,13 +28,13 @@
   <meta property="og:url" content="https://bitdevs.magicinternetmath.com/content/shrincs">
   <meta property="og:title" content="SHRINCS: Hash-Based Post-Quantum Signatures for Bitcoin · Philly BitDevs">
   <meta property="og:description" content="A complete guide to SHRINCS: the math from hash chains to SPHINCS+, how the stateful and stateless paths combine under one key, signature sizes and costs, state management, security, the tapscript soft-fork draft, and the open debates.">
-  <meta property="og:image" content="https://bitdevs.magicinternetmath.com/og-image.png">
+  <meta property="og:image" content="https://bitdevs.magicinternetmath.com/content/shrincs/og-image.png?v=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="SHRINCS: Hash-Based Post-Quantum Signatures for Bitcoin · Philly BitDevs">
   <meta name="twitter:description" content="A complete guide to SHRINCS: the math from hash chains to SPHINCS+, how the stateful and stateless paths combine under one key, signature sizes and costs, state management, security, the tapscript soft-fork draft, and the open debates.">
-  <meta name="twitter:image" content="https://bitdevs.magicinternetmath.com/og-image.png">
+  <meta name="twitter:image" content="https://bitdevs.magicinternetmath.com/content/shrincs/og-image.png?v=2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -381,10 +383,26 @@
   <h2 id="security">9. How secure is it?</h2>
   <p>SHRINCS targets <b>NIST security category 1</b>: 128 bits against classical computers, matching secp256k1’s ~128-bit security today, and 64 bits by the simple Grover estimate. It uses 16-byte hash outputs, as the FIPS 205 SHA2 category-1 sets do. A 16-byte hash has only 64-bit collision resistance, but SHRINCS doesn’t depend on collisions being hard to resist forgery.</p>
   <p><b>Is 64 bits against Grover too small?</b> moonsettler raised this in the thread. Jonas Nick’s answer: each Grover step has to evaluate SHA-256 as a quantum circuit (the best known has depth about 2<sup>14</sup>), and Grover parallelizes badly (<i>k</i> machines give only a √<i>k</i> speedup). If a quantum computer could do 2<sup>64</sup> gate steps in a decade, it would take about 268 million of them running for a decade. A category-3 variant would cost 660 bytes in the original parameters.</p>
-  <p><b>The proof.</b> Mikhail Kudinov posted the first security analysis on Nov 24, 2026 (<a href="https://github.com/SHRINCS/Security-Analysis">SHRINCS/Security-Analysis</a>). For the proposed parameters it gives 121.4 to 122.7 bits of classical security; quantumly, the bound reaches 1 at 2<sup>58.0</sup> to 2<sup>59.2</sup> hash queries. Along the way it found that an earlier SPHINCS+ proof didn’t count the work its own reduction does (more than 2<sup>72</sup> hashes at FIPS 205’s largest parameters). Counting it would by itself weaken the bound to about 2<sup>−52</sup>, so the analysis fixes the accounting.</p>
+  <p><b>The proof.</b> Mikhail Kudinov added the first security analysis to GitHub on Nov 18, 2026 (<a href="https://github.com/SHRINCS/Security-Analysis">SHRINCS/Security-Analysis</a>) and announced it on Delving Bitcoin on Nov 24. For the proposed parameters it gives 121.4 to 122.7 bits of classical security; quantumly, the bound reaches 1 at 2<sup>58.0</sup> to 2<sup>59.2</sup> hash queries. Along the way it found that an earlier SPHINCS+ proof didn’t count the work its own reduction does (more than 2<sup>72</sup> hashes at FIPS 205’s largest parameters). Counting it would by itself weaken the bound to about 2<sup>−52</sup>, so the analysis fixes the accounting.</p>
   <div class="callout">
     <p class="tag">CAVEATS</p>
-    <p>The analysis is a draft, not yet peer-reviewed, and its numbers rest on three conjectures (a bound for SM-DSPR, a lemma proved only for ideal hash functions, and that WOTS+C grinding always finishes within 2<sup>16</sup> tries). A Lean 4 formalization is in progress and also unreviewed. The spec itself still lists its security proof as TODO, and none of this covers implementation bugs, side channels or state misuse.</p>
+    <p>The analysis is a draft, not yet peer-reviewed, and its numbers rest on three conjectures (a bound for SM-DSPR, a lemma proved only for ideal hash functions, and that WOTS+C grinding always finishes within 2<sup>16</sup> tries). A Lean 4 formalization (below) is a draft that no person has reviewed yet. The spec itself still lists its security proof as TODO, and none of this covers implementation bugs, side channels or state misuse.</p>
+  </div>
+
+  <h3 id="lean">Checking the proof in Lean</h3>
+  <p>On Nov 23, 2026, GitHub user kevaundray opened <a href="https://github.com/SHRINCS/Security-Analysis/pull/1">pull request #1</a> on the analysis repository: a machine-checked version of all three papers in Lean 4, built on VCVio (the framework behind the leanEthereum signature proofs). It is large (239 files, about 97,000 lines), still a draft, and was generated with Claude. The author calls it “another way to scrutinise the human security proofs (not necessarily something to merge)”.</p>
+  <p><b>What it claims.</b> Every result the papers prove themselves is formalized, with no skipped steps (<code>sorry</code>) and no axioms beyond Lean’s standard three. Results the papers only quote from other work, such as the SLH-DSA bound from [HK22] and two quantum lemmas, were later proved as well. The conjectures stay as stated assumptions rather than axioms: that grinding always finishes (Conjecture 3.1) and the SM-DSPR bound. The paper’s classical security figures are reproduced exactly.</p>
+  <p><b>What it found.</b> Nothing that breaks security. It lists 15 suggested corrections to the papers:</p>
+  <table>
+    <tr><th>Kind</th><th>Count</th><th>Example</th></tr>
+    <tr><td>Gaps (undefined, or a step fails as written)</td><td>4</td><td>Definition 4.8 asks for the smallest counter <i>i</i> that meets a condition, but none may exist. Suggested fix: search <i>i</i> &lt; 2<sup><i>c</i></sup> and fail if none does.</td></tr>
+    <tr><td>Hypotheses used but not cited</td><td>3</td><td>The address encoding must never collide, which holds only for tree heights up to 255 and indices below 2<sup>64</sup>.</td></tr>
+    <tr><td>Imprecisions (the result is still correct)</td><td>8</td><td>Table 6’s SM-TCR row is looser than the paper’s own Theorem E.1 gives.</td></tr>
+  </table>
+  <p>Using the tighter Table 6 rows <b>raises</b> the classical figures: stateful 122.75 → 123.19 bits, stateless 122.23 → 122.82 bits, full scheme 121.47 → 121.99 bits. The paper’s author called the PR “a great contribution” and asked for it to be extended.</p>
+  <div class="callout">
+    <p class="tag">CAVEATS</p>
+    <p>The PR’s author has said they have not yet carefully reviewed the AI-generated code. No CI results or independent build are reported on the PR, so the “no skipped steps” claim and the corrections above are the PR’s own claims until someone else builds and reviews it. Status as of Dec 4, 2026 (commit <a href="https://github.com/SHRINCS/Security-Analysis/pull/1/commits/70b8733c0252f4f1df34dd5baac0a09eeeb37034">70b8733</a>).</p>
   </div>
 
   <!-- ===================================================================== -->
@@ -432,7 +450,9 @@
     <tr><td>Apr 3, 2026</td><td>SHRIMPS proposed for backup devices.</td></tr>
     <tr><td>Apr 7, 2026</td><td>Tapscript leaf version 0xC2 draft BIP created.</td></tr>
     <tr><td>Jun 29, 2026</td><td>Static master seed + per-device id revision.</td></tr>
-    <tr><td>Nov 24, 2026</td><td>First security analysis posted (draft).</td></tr>
+    <tr><td>Nov 18, 2026</td><td>First security analysis added to GitHub (draft papers).</td></tr>
+    <tr><td>Nov 23, 2026</td><td>Lean 4 formalization of the analysis opened as a draft pull request.</td></tr>
+    <tr><td>Nov 24, 2026</td><td>Security analysis announced on Delving Bitcoin.</td></tr>
     <tr><td>Nov 25, 2026</td><td>Stateless signing benchmarks on SeedSigner-class boards.</td></tr>
     <tr><td>Dec 2, 2026</td><td>Latest update to the shrincs-bip draft (the version used on this page).</td></tr>
   </table>
@@ -473,6 +493,7 @@
     <li>conduition, Heilman, Kudinov, <a href="https://github.com/SHRINCS/shrincs-bip/blob/ab78e53e09736576adc53a76a0e6aa0efbc8b6b7/leaf-version-0xC2.mediawiki">Tapscript Leaf Version 0xC2: Post-Quantum Signature Algorithms</a> (draft BIP).</li>
     <li><a href="https://github.com/SHRINCS/shrincs-bip/blob/ab78e53e09736576adc53a76a0e6aa0efbc8b6b7/docs/state.md">SHRINCS State Management Guide</a>.</li>
     <li>Mikhail Kudinov, <a href="https://github.com/SHRINCS/Security-Analysis">SHRINCS Security Analysis</a> (draft papers).</li>
+    <li>kevaundray, <a href="https://github.com/SHRINCS/Security-Analysis/pull/1">Lean 4 formalisation of the security proofs</a>, Security-Analysis PR #1 (draft, commit 70b8733); <code>lean/README.md</code> and <code>lean/DEVIATIONS.md</code>.</li>
     <li>Kudinov &amp; Nick, <a href="https://eprint.iacr.org/2025/2203">Hash-based Signature Schemes for Bitcoin</a>, IACR eprint 2025/2203.</li>
     <li>Oleksandr Kurbatov, <a href="https://github.com/BlockstreamResearch/shrincs-simplicity-verifier">SHRINCS Simplicity verifier</a> (SHRINCS-L on Liquid).</li>
     <li>NIST, <a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf">FIPS 205: SLH-DSA</a>; <a href="https://www.rfc-editor.org/rfc/rfc8391.html">RFC 8391: XMSS</a>.</li>
