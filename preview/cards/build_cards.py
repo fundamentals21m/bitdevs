@@ -116,6 +116,22 @@ SPECS = {
      <div class="pt" style="text-align:center">classical work to solve one key</div>''' + rows([
      ("Tier 1","offensive: weakens Bitcoin"),("Tier 2","defensive: strengthens it")]),
    stats=[("835–1,450","logical qubits<br>to break (2026)"),("~100","logical<br>qubits today"),("302","keys lost to<br>bad nonces"),("Lean","machine-<br>checked")]),
+"p521": dict(
+   label="// nist's largest prime curve", title="P-521", size=120,
+   sub="Verified from first principles: parameters, the 1997 seed, the CVEs, and the Dec 2026 NSA advisory.",
+   panel=f'''<div class="ph">field prime</div>
+     <div class="eq">2<sup>521</sup> − 1</div>
+     <div class="pt" style="text-align:center">y² = x³ − 3x + b</div>''' + rows([
+     ("seed","lrand48 · 1997-08-08"),("vs C512","y² = x³ + 7 trails it")]),
+   stats=[("~2<sup>260</sup>","classical<br>rho cost"),("~4,700","logical qubits<br>to break"),("60","sigs broke<br>PuTTY keys"),("P-384/521","not flagged by<br>NSA (Dec 2026)")]),
+"p521-explorer": dict(
+   label="// hover the curve", title="P-521<br>Curve Explorer", size=76,
+   sub="Over the reals, mod small primes, and full size: exact coordinates of NIST's G through 200·G.",
+   panel=f'''<div class="ph">reduced mod 503</div>
+     <div class="eq">521 points</div>
+     <div class="pt" style="text-align:center">y² = x³ − 3x + (b mod p)</div>''' + rows([
+     ("full size","1·G … 200·G, 521-bit hex"),("compare","C512: y² = x³ + 7")]),
+   stats=[("2<sup>521</sup> − 1","field<br>prime"),("200","multiples<br>of NIST's G"),("6","toy primes<br>to explore"),("132","hex digits<br>per coordinate")]),
 }
 
 CSS = f"""
