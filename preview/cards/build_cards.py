@@ -132,6 +132,22 @@ SPECS = {
      <div class="pt" style="text-align:center">y² = x³ − 3x + (b mod p)</div>''' + rows([
      ("full size","1·G … 200·G, 521-bit hex"),("compare","C512: y² = x³ + 7")]),
    stats=[("2<sup>521</sup> − 1","field<br>prime"),("200","multiples<br>of NIST's G"),("6","toy primes<br>to explore"),("132","hex digits<br>per coordinate")]),
+"curve-search": dict(
+   label="// glv vs. the discriminant", title="Curve Search", size=96,
+   sub="Fast GLV or a large discriminant: on a prime field, not both.",
+   panel=f'''<div class="ph">glv vs. safecurves</div>
+     <div class="eq">|D| ≤ 4d</div>
+     <div class="pt" style="text-align:center">d = degree of the cheap map</div>''' + rows([
+     ("j = 1728","y² = x³ + ax keeps GLV"),("GLS","large D over F<sub>p²</sub>"),("bk511","rbitcoin BIP, verified")]),
+   stats=[("11","curves built<br>and vetted"),("2<sup>258</sup>","largest |D|<br>(prime field)"),("2<sup>253.7</sup>","secp512j<br>twist rho"),("2<sup>108.7</sup>","secp256k1<br>twist rho")]),
+"pollard-rho": dict(
+   label="// ecdlp · the generic attack", title="Pollard's ρ", size=104,
+   sub="Recover k from Q = k·G with one repeated point. On secp256k1 it still costs 2<sup>127</sup>.",
+   panel=f'''<div class="ph">one repeated point solves it</div>
+     <div class="eq" style="font-size:34px">k = (a<sub>j</sub> − a<sub>m</sub>) / (b<sub>m</sub> − b<sub>j</sub>)</div>
+     <div class="pt" style="text-align:center">mod n, with X<sub>i</sub> = a<sub>i</sub>G + b<sub>i</sub>Q</div>''' + rows([
+     ("toy curve","y² = x³ + 7 / F<sub>211</sub>"),("example","k = 40 in 26 steps"),("secp256k1","2<sup>127.03</sup> point ops")]),
+   stats=[("√(πn/2)","expected<br>steps"),("199","points on the<br>toy curve"),("6","equivalent points<br>per class (GLV)"),("2<sup>127.03</sup>","secp256k1<br>best rho cost")]),
 }
 
 CSS = f"""
