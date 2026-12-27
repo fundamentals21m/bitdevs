@@ -3,7 +3,7 @@
 Exact-string, count-asserted. Default is a dry run; pass --write to change files."""
 import re, sys, pathlib
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-IDS = "binohash op-if-bitcoin covenants post-quantum btc-atlas bip110-chart governance lightning-l2 relay-fees signatures-crypto secp256k1-open-problems".split()
+IDS = "binohash op-if-bitcoin covenants post-quantum btc-atlas bip110-chart governance lightning-l2 relay-fees signatures-crypto secp256k1-open-problems p521 p521-explorer".split()
 write = "--write" in sys.argv
 for pid in IDS:
     f = ROOT / "content" / pid / "index.html"; s = f.read_text()

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<!--
+  P-521 Curve Explorer. Standalone page in the /content/ terminal theme.
+  Data: p521_points.json (NIST SP 800-186 P-521, kG for k=1..200) and c512_points.json (y^2=x^3+7 over 2^512-521577),
+  generated + verified by ~/Claude/research/p521/p521_points.py and c512_points.py. Script: explorer.js (CSP forbids inline scripts).
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self';
+    style-src 'self' https://fonts.googleapis.com 'unsafe-inline';
+    font-src 'self' https://fonts.gstatic.com;
+    img-src 'self' data:;
+    connect-src 'self';
+    frame-ancestors 'none';
+    base-uri 'self';
+  ">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
+  <title>P-521 Curve Explorer · philly-bitdevs</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Philly BitDevs">
+  <meta property="og:url" content="https://bitdevs.magicinternetmath.com/content/p521-explorer">
+  <meta property="og:title" content="P-521 Curve Explorer · Philly BitDevs">
+  <meta property="og:description" content="Hover NIST P-521 (and the 512-bit y² = x³ + 7 comparison curve) over the reals, small prime fields and full size: exact coordinates of NIST's G through 200·G.">
+  <meta property="og:image" content="https://bitdevs.magicinternetmath.com/content/p521-explorer/og-image.png?v=1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="P-521 Curve Explorer · Philly BitDevs">
+  <meta name="twitter:description" content="Hover NIST P-521 (and the 512-bit y² = x³ + 7 comparison curve) over the reals, small prime fields and full size: exact coordinates of NIST's G through 200·G.">
+  <meta name="twitter:image" content="https://bitdevs.magicinternetmath.com/content/p521-explorer/og-image.png?v=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+:root {
+  --bg: #11141b; --panel: #151a22; --ink: #e6e9ef; --muted: #8b93a5; --grid: #1e2430; --axis: #3a4252;
+  --curve: #6ea8ff; --pt: #2bd5b3; --hot: #ffa53e; --warn: #ffa53e; --line: #2a2f3b;
+  --font-display: 'IBM Plex Mono', ui-monospace, monospace; --font-body: 'IBM Plex Mono', ui-monospace, monospace; --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+/* Layout: a curve switch, then one reading column of three "instrument panels" (real → toy field → full-size), each a canvas with a readout strip under it. */
+
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.6; }
+main.wrap { max-width: 960px; margin: 0 auto; padding-block: 3rem 5rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 24px; }
+header { display: grid; gap: 10px; }
+header h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.7rem, 4vw, 2.4rem); margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+header p { margin: 0; color: var(--muted); max-width: 68ch; }
+.eq { font-family: var(--font-mono); font-size: 0.92rem; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; white-space: nowrap; }
+.switch { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--panel); width: fit-content; gap: 2px; }
+.switch button { font: 600 0.9rem var(--font-display); border: 0; background: transparent; color: var(--muted); padding: 6px 16px; border-radius: 999px; cursor: pointer; }
+.switch button[aria-pressed="true"] { background: var(--curve); color: var(--panel); }
+section.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.panel h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.15rem; margin: 0; text-wrap: balance; }
+.panel .lede { margin: 0; color: var(--muted); max-width: 70ch; }
+.tag { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.canvas-box { position: relative; width: 100%; min-width: 0; }
+canvas { display: block; width: 100%; height: auto; border-radius: 6px; background: var(--bg); touch-action: none; cursor: crosshair; }
+.readout { font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.5; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; min-height: 3.2em; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.readout b { color: var(--hot); font-weight: 500; }
+.readout .k { color: var(--muted); }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.controls button { font: 500 0.82rem var(--font-mono); border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.controls button[aria-pressed="true"] { border-color: var(--pt); color: var(--pt); }
+.controls label { font: 500 0.82rem var(--font-mono); color: var(--muted); display: flex; gap: 8px; align-items: center; }
+.controls input[type=range] { width: min(240px, 50vw); accent-color: var(--curve); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--curve); outline-offset: 2px; }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 18px; font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); }
+.stats strong { color: var(--ink); font-weight: 500; }
+.flag { color: var(--warn); }
+.copy { font: 500 0.75rem var(--font-mono); border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 3px 9px; cursor: pointer; margin-top: 6px; }
+footer { color: var(--muted); font-size: 0.85rem; max-width: 72ch; display: grid; gap: 6px; }
+footer p { margin: 0; }
+  </style>
+  <link rel="stylesheet" href="/styles/site-chrome.css">
+  <link rel="stylesheet" href="/styles/terminal.css">
+</head>
+<body>
+<nav class="site-bar">
+  <div class="site-left">
+    <a class="site-logo-link" href="https://magicinternetmath.com" title="Magic Internet Math"><img class="site-logo" src="/mim-logo.png" alt="Magic Internet Math" width="28" height="28"></a>
+    <a class="site-brand" href="/"><span class="pre">~/</span>philly-bitdevs<span class="post">.network</span></a>
+  </div>
+  <a class="site-back" href="/#transactions">← all resources</a>
+</nav>
+<main class="wrap">
+  <header>
+    <div class="tx-header">// tool · p-521 curve explorer · see the <a href="/content/p521">P-521 research brief</a></div>
+    <h1 id="title">P-521 Curve Explorer</h1>
+    <p id="intro"></p>
+    <div class="switch" role="group" aria-label="Choose a curve">
+      <button type="button" id="sw-p521" data-c="p521">P-521</button>
+      <button type="button" id="sw-c512" data-c="c512">C512 (y² = x³ + 7)</button>
+    </div>
+  </header>
+
+  <section class="panel" aria-labelledby="h-real">
+    <span class="tag">1 · real numbers</span>
+    <h2 id="h-real"></h2>
+    <p class="lede" id="l-real"></p>
+    <div class="controls" id="realCtl"></div>
+    <div class="canvas-box"><canvas id="cReal" width="880" height="420" aria-label="Plot of the curve's equation over the real numbers"></canvas></div>
+    <div class="readout" id="rReal">Hover the plot to read a point on the curve.</div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-toy">
+    <span class="tag">2 · a small prime field</span>
+    <h2 id="h-toy">What "a curve over a finite field" really looks like</h2>
+    <p class="lede" id="l-toy"></p>
+    <div class="controls" id="primeBtns" role="group" aria-label="Choose a prime"></div>
+    <div class="stats" id="toyStats"></div>
+    <div class="canvas-box"><canvas id="cToy" width="880" height="880" aria-label="Scatter of curve points modulo a small prime"></canvas></div>
+    <div class="readout" id="rToy">Hover a dot to see its coordinates and which multiple of G it is.</div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-big">
+    <span class="tag" id="t-big"></span>
+    <h2 id="h-big"></h2>
+    <p class="lede" id="l-big"></p>
+    <div class="stats" id="bigStats">Loading points…</div>
+    <div class="canvas-box"><canvas id="cBig" width="880" height="880" aria-label="Scatter of the first 200 multiples of the base point"></canvas></div>
+    <div class="readout" id="rBig">Hover a dot to see its full coordinates.</div>
+  </section>
+
+  <footer>
+    <p><strong>P-521</strong> uses NIST's published parameters and base point G (SP 800-186 §3.2.1.5). All 200 plotted multiples were checked to satisfy the equation, and 200·G was cross-checked by an independent double-and-add.</p>
+    <p><strong>C512</strong> (y² = x³ + 7 over 2⁵¹² − 521577) is an evaluation curve from a research note, not a standard. Its base point uses our own rule: smallest x ≥ 1 with x³ + 7 a square, even y, giving G = (1, y).</p>
+    <p>Small-field points are recomputed in your browser. Toy base points use the same smallest-x, even-y rule.</p>
+  </footer>
+</main>
+<footer class="site-footer">
+  <a class="site-logo-link" href="https://magicinternetmath.com" title="Magic Internet Math"><img class="site-logo" src="/mim-logo.png" alt="Magic Internet Math" width="28" height="28"></a>
+  <span>philly-bitdevs.network · genesis 2026 · part of <a href="https://bitdevs.org/" target="_blank" rel="noopener">bitdevs.org</a> · hosted by <a href="https://magicinternetmath.com" target="_blank" rel="noopener">magicinternetmath.com</a></span>
+</footer>
+<script src="/content/p521-explorer/explorer.js"></script>
+</body>
+</html>

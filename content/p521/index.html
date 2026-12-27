@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<!--
+  Markdown article wrapper used by every /content/<id>/ that has a source.md.
+  Copy this file verbatim as the item's index.html; /scripts/article-loader.js fetches ./source.md
+  and renders with marked.js client-side. Trusted content only — not sanitized.
+  Mempool block-explorer aesthetic to match the rest of the site.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self' https://esm.sh;
+    style-src 'self' https://fonts.googleapis.com 'unsafe-inline';
+    font-src 'self' https://fonts.gstatic.com;
+    img-src 'self' data: https:;
+    connect-src 'self' https://esm.sh;
+    frame-ancestors 'none';
+    base-uri 'self';
+  ">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%2311141b'/><text y='.85em' x='50%25' text-anchor='middle' font-size='80' fill='%232bd5b3'>⛓</text></svg>">
+  <title>Loading…</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Philly BitDevs">
+  <meta property="og:url" content="https://bitdevs.magicinternetmath.com/content/p521">
+  <meta property="og:title" content="P-521: Research Brief · Philly BitDevs">
+  <meta property="og:description" content="P-521 checked from first principles: verified parameters, the 1997 lrand48 seed, CVEs, quantum cost, the Dec 2026 NSA advisory, and why a 512-bit y² = x³ + 7 trails it.">
+  <meta property="og:image" content="https://bitdevs.magicinternetmath.com/content/p521/og-image.png?v=1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="P-521: Research Brief · Philly BitDevs">
+  <meta name="twitter:description" content="P-521 checked from first principles: verified parameters, the 1997 lrand48 seed, CVEs, quantum cost, the Dec 2026 NSA advisory, and why a 512-bit y² = x³ + 7 trails it.">
+  <meta name="twitter:image" content="https://bitdevs.magicinternetmath.com/content/p521/og-image.png?v=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:        #11141b;
+      --bg-2:      #181c25;
+      --bg-3:      #20252f;
+      --line:      #2a2f3b;
+      --text:      #e6e9ef;
+      --muted:     #7d8597;
+      --subtle:    #4f5667;
+      --teal:      #2bd5b3;
+      --orange:    #ffa53e;
+      --purple:    #b48aff;
+      --magenta:   #ff5fa2;
+
+      --font-sans: 'Inter', system-ui, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 3rem 1.75rem 6rem;
+    }
+
+    /* Tx header (the "transaction detail" header for this article) */
+    .tx-header {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    main h1, main h2, main h3, main h4, main h5 {
+      font-family: var(--font-mono);
+      letter-spacing: -0.01em;
+      color: var(--text);
+      line-height: 1.25;
+    }
+    main h1 {
+      font-size: clamp(2rem, 4.5vw, 2.6rem);
+      font-weight: 700;
+      margin: 0 0 1.5rem;
+      color: var(--text);
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+    }
+    main h2 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin: 2.5rem 0 1rem;
+      padding-top: 0.5rem;
+    }
+    main h3 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin: 2rem 0 0.75rem;
+      color: var(--text);
+    }
+    main h4 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--orange);
+      margin: 1.5rem 0 0.5rem;
+    }
+
+    main p { margin: 0 0 1rem; color: var(--text); }
+    main p:first-child { margin-top: 0; }
+
+    main a {
+      color: var(--teal);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(43, 213, 179, 0.3);
+      transition: border-color 0.15s, color 0.15s;
+    }
+    main a:hover { color: var(--text); border-bottom-color: var(--text); }
+
+    main ul, main ol { padding-left: 1.5rem; margin: 0.75rem 0 1.25rem; }
+    main li { margin: 0.4rem 0; color: var(--text); }
+    main li::marker { color: var(--teal); }
+
+    main blockquote {
+      border-left: 3px solid var(--teal);
+      padding: 0.5rem 1rem;
+      margin: 1.25rem 0;
+      color: var(--muted);
+      background: rgba(43, 213, 179, 0.04);
+      border-radius: 0 4px 4px 0;
+    }
+    main blockquote p:last-child { margin-bottom: 0; }
+
+    main code {
+      background: var(--bg-3);
+      border: 1px solid var(--line);
+      padding: 0.1rem 0.4rem;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      color: var(--teal);
+    }
+    main pre {
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 1rem 1.25rem;
+      overflow-x: auto;
+      margin: 1.25rem 0;
+    }
+    main pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    main hr {
+      border: none;
+      border-top: 1px solid var(--line);
+      margin: 2.5rem 0;
+    }
+
+    main table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.25rem 0;
+      font-size: 0.92rem;
+    }
+    main th, main td {
+      padding: 0.6rem 0.85rem;
+      text-align: left;
+      border-bottom: 1px solid var(--line-soft, var(--line));
+    }
+    main th {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: var(--bg-3);
+      border-bottom: 1px solid var(--line);
+    }
+    main td { color: var(--text); }
+    main tr:hover td { background: rgba(43, 213, 179, 0.025); }
+
+    main img { max-width: 100%; height: auto; border-radius: 4px; }
+
+    .article-status {
+      color: var(--muted);
+      font-family: var(--font-mono);
+      padding: 4rem 1rem;
+      text-align: center;
+    }
+
+    /* keep wide tables and long reference URLs inside the column on phones */
+    #article table { display:block; max-width:100%; overflow-x:auto; }
+    #article a, #article p, #article li { overflow-wrap:anywhere; }
+
+    /* numbered citations + sources list */
+    #article sup.cite { font-family: var(--font-mono, monospace); font-size: 0.7em; color: var(--muted); margin-left: 1px; }
+    #article sup.cite a { color: var(--teal); text-decoration: none; }
+    #article sup.cite a:hover { text-decoration: underline; }
+    #article .sources-note { color: var(--muted); font-size: 0.9rem; }
+    #article ol.sources li { font-size: 0.9rem; margin-bottom: 0.5rem; scroll-margin-top: 5rem; }
+    #article ol.sources li:target { background: var(--bg-3); outline: 1px solid var(--teal); }
+    #article ol.sources li.src-missing { color: var(--muted); font-style: italic; }
+  </style>
+  <link rel="stylesheet" href="/styles/site-chrome.css">
+  <link rel="stylesheet" href="/styles/terminal.css">
+</head>
+<body>
+<nav class="site-bar">
+  <div class="site-left">
+    <a class="site-logo-link" href="https://magicinternetmath.com" title="Magic Internet Math"><img class="site-logo" src="/mim-logo.png" alt="Magic Internet Math" width="28" height="28"></a>
+    <a class="site-brand" href="/"><span class="pre">~/</span>philly-bitdevs<span class="post">.network</span></a>
+  </div>
+  <a class="site-back" href="/#transactions">← all resources</a>
+</nav>
+  <main>
+    <div class="tx-header">// transaction detail · resource</div>
+    <article id="article">
+      <p class="article-status">Loading…</p>
+    </article>
+  </main>
+  <script type="module" src="/scripts/article-loader.js"></script>
+<footer class="site-footer">
+  <a class="site-logo-link" href="https://magicinternetmath.com" title="Magic Internet Math"><img class="site-logo" src="/mim-logo.png" alt="Magic Internet Math" width="28" height="28"></a>
+  <span>philly-bitdevs.network · genesis 2026 · part of <a href="https://bitdevs.org/" target="_blank" rel="noopener">bitdevs.org</a> · hosted by <a href="https://magicinternetmath.com" target="_blank" rel="noopener">magicinternetmath.com</a></span>
+</footer>
+</body>
+</html>
