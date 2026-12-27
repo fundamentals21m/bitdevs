@@ -2,7 +2,7 @@
 
 *Dec 16, 2026 · Brian Hirschfield*
 
-secp256k1 is fast because of one property: a GLV endomorphism that costs a single field multiplication. SafeCurves marks it down for the same property. We set out to find larger curves that keep that speed, curves that are not Koblitz (*a* ≠ 0), and curves that pass the small-discriminant criterion secp256k1 fails. We built and vetted eleven curves at 256 and 512 bits, then checked the rbitcoin bk383/bk511 proposal against the results and compared eight standard and proposed curves on the same measures.
+secp256k1 is fast because of one property: a GLV endomorphism that costs a single field multiplication. SafeCurves marks it down for the same property. We set out to find larger curves that keep that speed, curves that are not Koblitz (*a* ≠ 0), and curves that pass the small-discriminant criterion secp256k1 fails. We built and vetted eleven curves at 256 and 512 bits, then checked the rbitcoin bk383/bk511 proposal against the results and compared eight standard and proposed curves on the same measures. Last, we found the most generic P-521-like curve: the smallest *b* giving a prime-order curve on P-521's field.
 
 **The short answer:**
 
@@ -49,13 +49,18 @@ The same measures for the curves most often proposed alongside or instead of sec
 | Ed448-Goldilocks | 2^448 − 2^224 − 1 | no | **yes** | 2^222.8 | 2^222.8 |
 | P-521 | 2^521 − 1 | no | **yes** | 2^260.3 | 2^230.1 |
 | **satp521d1** (Epoch) | 2^521 − 1 | no | **yes** | 2^260.3 | 2^260.3 |
+| P-521 field, smallest *b* | 2^521 − 1 | no | **yes** | 2^260.3 | open |
 | E-521 | 2^521 − 1 | no | unproven | 2^259.3 | 2^259.3 |
 
 - **Cofactor:** 8 for Curve25519, 4 for Ed448 and E-521, 392 for FourQ, 1 for the rest.
-- **|*D*|:** 254.7 bits for Curve25519, 258 for P-256, 386 for P-384, 447.5 for Ed448, 523 for P-521 and 522.8 for satp521d1. FourQ's is 40.
+- **|*D*|:** 254.7 bits for Curve25519, 258 for P-256, 386 for P-384, 447.5 for Ed448, 523 for P-521 and 522.8 for satp521d1. FourQ's is 40. For the P-521-field smallest-*b* curve it is ≥ 168 bits, a proven lower bound.
 - **FourQ confirms the pattern off the prime field.** Its speed comes from endomorphisms over F_p², and its CM discriminant is −40. Its maps cost more than one multiplication, and rho counts only negation.
 - **satp521d1** is y² = x³ − 3*x* + 167884 over P-521's field: P-521's *a* = −3, with *b* the smallest value giving a prime-order curve and a prime-order twist. Every constant in its spec checks out. Its spec left *t*² − 4*p* unfactored. It splits into six distinct proven primes, so |*D*| = 2^522.8.
 - **P-521 against satp521d1:** same field and same rho, but P-521's twist is 30 bits weaker (2^230.1). P-521's *b* comes from a seed; satp521d1's from a smallest-value rule.
+- **P-521 field, smallest *b*:** y² = x³ − 3*x* + 2104 over P-521's field, the most generic curve of that shape. *b* = 2104 is the smallest value giving a prime-order curve, with no twist condition. Every *b* from 1 to 2103 was tested.
+  - *n* is a proven prime, a full point count confirms it, and *n* < *p*, so the spare top bit is available.
+  - Its twist has small factors up to a 44-bit prime, plus a 406-bit cofactor not yet factored. Its twist rho is open until that cofactor is factored.
+  - Adding satp521d1's prime-twist condition is what moves the smallest *b* from 2104 to 167884.
 - **Twist rho** matters most for x-only ladders and for code that does not check that a received point is on the curve.
 
 ## Why GLV matters
@@ -300,9 +305,13 @@ The cofactor can never be 1, so **3 × prime is the minimum**. Checking it costs
   - its exact embedding degree needs a 307-bit cofactor of *n* − 1 factored;
   - |*D*| is a lower bound, not an exact value.
 - **Stage-2 curves:** *n* exceeds 2^*k*. A rule with *n* < *p*, as in bk-curves, would fix it.
-- **Rigidity:** for GLS and Stage-2, "smallest *B*" rests on PARI's SEA point counts. Nothing reproduced it independently.
+- **Rigidity:** for GLS, Stage-2 and the P-521-field curve, "smallest *B*" rests on PARI's SEA point counts. Nothing reproduced it independently.
 - **E-521's |*D*|:** *t*² − 4*p* is 523 bits with a 516-bit part unfactored.
 - **satp521d1's rule:** the spec says every *b* from 1 to 167884 was tested. That search was not re-run here.
+- **P-521 field, smallest *b* = 2104:**
+  - its twist rho needs the 406-bit twist cofactor factored;
+  - its exact embedding degree needs a 463-bit cofactor of *n* − 1 factored;
+  - |*D*| is a lower bound, not an exact value.
 - **Not measured:**
   - speed, for every curve built here;
   - Weil descent, for the GLS curves.
@@ -313,7 +322,7 @@ The cofactor can never be 1, so **3 × prime is the minimum**. Checking it costs
 - **Standard and proposed curves:** PARI/GP SEA from each equation. Orders matched OpenSSL's *n*·*h* (NIST, Brainpool), RFC 7748 (Curve25519), 392·*N* (FourQ) and satp521d1's spec. Each curve's cofactor came out as specified. A discriminant counts as proven only when `coredisc` finished within 300 s.
 - **Primality:** proven with FLINT.
 - **Factoring:** ECM, PARI's `factor`, and `coredisc` for *D*.
-- **Search:** eight independent GP workers with a coordinator that keeps "smallest *B*" exact and stops itself at preset limits. Every chosen curve was rechecked in independent pure-Python curve arithmetic.
+- **Search:** eight independent GP workers with a coordinator that keeps "smallest *B*" exact and stops itself at preset limits. For the P-521-field search, three helpers took over the slow workers' remaining *b* values, and a separate check confirmed from all the logs that every *b* below 2104 was tested. Every chosen curve was rechecked in independent pure-Python curve arithmetic.
 
 ## Sources
 
@@ -424,3 +433,12 @@ Gx   = 0x1
 Gy   = 0xdf42bca7ed075fea8ac77436d9753b1ac3030b28c492dde7882a1eee5a508f1c31d0e540928fe0ecb48649f2d094715614e6708ef36161eee64f2ac9ec1df4c8
 ```
 
+
+**P-521 field, smallest *b***: y² = x³ − 3x + 2104, p = 2^521 − 1
+
+```
+p    = 0x1ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+n    = 0x1ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeb388a138177f002fb948a5b72290b2ffd656e89b94a1d1b889f9e3493b252fc0b
+Gx   = 0x3
+Gy   = 0x1db5e0b66d86bbbf8be3a071ee46b483a33201f9a089de9211418839caaa7edec8a61c9277fc0cfa93a675c601724727458701a4fa2f2c75582427bbd51fa9228e3
+```
